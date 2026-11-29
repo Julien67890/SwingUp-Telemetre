@@ -4552,11 +4552,15 @@ if(fbReady){
       profileName = pendingName || user.displayName || Store.get('pname:'+user.uid) || (user.email?user.email.split('@')[0]:'Moi');
       pendingName=null;
       Store.set('pname:'+user.uid,profileName);
+      /* Affichage immédiat depuis l'appareil ; les lectures cloud suivent. */
+      try{const r=Store.get(dbLocalKey());dbCache=r?JSON.parse(r):{courses:[]};}catch(e){dbCache={courses:[]};}
+      readPremiumCache();
+      enterApp();
       await pullDB();
       await pullPremium();
       rattraperSync();
       Store.set('pname:'+user.uid,profileName);
-      enterApp();
+      try{updateAccountBtn();renderNames();refreshResume();}catch(e){}
       afterCheckout();
     }else{
       dbCache=null;profileName='';S=null;
