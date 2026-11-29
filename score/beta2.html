@@ -4913,9 +4913,9 @@ function consentBanner(){
 })();
 </script>
 <script>(function(){
-  var X={en:{'Nombre de joueurs':'Number of players','Moy. 18 trous':'Avg. 18 holes','Évolution du score':'Score trend','(écart au par)':'(vs par)','Coups':'Strokes'},
-    es:{'Nombre de joueurs':'Número de jugadores','Moy. 18 trous':'Media 18 hoyos','Évolution du score':'Evolución del resultado','(écart au par)':'(respecto al par)','Coups':'Golpes'},
-    de:{'Nombre de joueurs':'Anzahl Spieler','Moy. 18 trous':'Schnitt 18 Loch','Évolution du score':'Scoreverlauf','(écart au par)':'(zum Par)','Coups':'Schläge'}};
+  var X={en:{'Nombre de joueurs':'Number of players','Moy. 18 trous':'Avg. 18 holes','9 trous':'9 holes','18 trous':'18 holes','Évolution du score':'Score trend','(écart au par)':'(vs par)','Coups':'Strokes'},
+    es:{'Nombre de joueurs':'Número de jugadores','Moy. 18 trous':'Media 18 hoyos','9 trous':'9 hoyos','18 trous':'18 hoyos','Évolution du score':'Evolución del resultado','(écart au par)':'(respecto al par)','Coups':'Golpes'},
+    de:{'Nombre de joueurs':'Anzahl Spieler','Moy. 18 trous':'Schnitt 18 Loch','9 trous':'9 Löcher','18 trous':'18 Löcher','Évolution du score':'Scoreverlauf','(écart au par)':'(zum Par)','Coups':'Schläge'}};
   try{ for(var l in X) if(typeof LANGS!=='undefined'&&LANGS[l]) Object.assign(LANGS[l],X[l]); }catch(e){}
   try{ appliquerLangue(); }catch(e){}
   function dial(){ document.querySelectorAll('.dial').forEach(function(d){ d.setAttribute('data-c',T('Coups')); }); }

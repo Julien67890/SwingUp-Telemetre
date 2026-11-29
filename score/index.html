@@ -14,7 +14,7 @@
 <title>SwingUp - Carte de score</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
   /* Police d'affichage : une seule ligne à changer pour toute l'app.
@@ -667,7 +667,7 @@ html.su-embedded .app,html.su-embedded .overlay{
   --crm:linear-gradient(180deg,var(--cream),#efebdd);
   --line:#e6e0cd;--field:#fff}
 /* coins : 6 px partout sauf les éléments ronds */
-html.su-embedded .parpill,html.su-embedded .ptabs,html.su-embedded .ptab,html.su-embedded .scorecard,html.su-embedded .quick button,html.su-embedded .gvalid,html.su-embedded .recap9,html.su-embedded .rhead,html.su-embedded .rgrid .rh.rn,html.su-embedded .rgrid .rt b,html.su-embedded .btn-valid,html.su-embedded .tagm,html.su-embedded .propill,html.su-embedded .surface,html.su-embedded .modal,html.su-embedded .card-main,html.su-embedded .stepper,html.su-embedded .chip,html.su-embedded .pickfield,html.su-embedded .nrow,html.su-embedded .sel,html.su-embedded .field input,html.su-embedded .modal input,html.su-embedded .modal .list button,html.su-embedded .rk,html.su-embedded .rcard,html.su-embedded .btn,html.su-embedded .auth-tabs,html.su-embedded .auth-tabs button,html.su-embedded .resume,html.su-embedded .trend{border-radius:6px!important}
+html.su-embedded .parpill,html.su-embedded .ptabs,html.su-embedded .ptab,html.su-embedded .scorecard,html.su-embedded .quick button,html.su-embedded .gvalid,html.su-embedded .recap9,html.su-embedded .rhead,html.su-embedded .rgrid .rh.rn,html.su-embedded .rgrid .rt b,html.su-embedded .btn-valid,html.su-embedded .tagm,html.su-embedded .propill,html.su-embedded .surface,html.su-embedded .modal,html.su-embedded .card-main,html.su-embedded .stepper,html.su-embedded .chip,html.su-embedded .pickfield,html.su-embedded .nrow,html.su-embedded .sel,html.su-embedded .field input,html.su-embedded .modal input,html.su-embedded .modal .list button,html.su-embedded .rk,html.su-embedded .rcard,html.su-embedded .btn,html.su-embedded .auth-tabs,html.su-embedded .auth-tabs button,html.su-embedded .resume,html.su-embedded .trend{border-radius:6px}
 /* surfaces : crème mate, bordure fine, ombre du télémètre */
 html.su-embedded .surface,html.su-embedded .modal,html.su-embedded .scorecard,html.su-embedded .recap9,html.su-embedded .resume{background:var(--crm);border:1px solid rgba(255,255,255,.4);box-shadow:var(--shadow)}
 html.su-embedded .pickfield,html.su-embedded .nrow,html.su-embedded .sel,html.su-embedded .field input,html.su-embedded .modal input,html.su-embedded .modal .list button,html.su-embedded .rk,html.su-embedded .rcard{background:#fff;border:1.5px solid #e6e0cd;box-shadow:none}
@@ -799,6 +799,506 @@ html.su-embedded .quick button.q-tri.on svg,html.su-embedded .quick button.q-tri
 html.su-embedded .quick button.q-par.on svg path:first-child{fill:#9bd69c}
 /* --- même vert que le haut de la fiche --- */
 html.su-embedded,html.su-embedded body{background:#1b4332!important}
+
+/* ===== BÊTA 2 — carte de score, charte du Télémètre bêta 2 ===== */
+:root{
+  --su-forest:#073D25;--su-green:#126438;--su-lime:#80C936;--su-cream:#F7F2E5;
+  --su-sand:#E7DFC9;--su-ink:#17231D;--su-muted:#89918A;--su-white:#ffffff;
+  --su-flag:#D93632;--su-gold:#D5A62E;
+  --serif:'Montserrat',system-ui,sans-serif;
+  --d1:#073D25;--d2:#073D25;--d3:#1b7a46;--lime:#80C936;--soft:#e9f4d8;--soft2:#f3f9ec;
+  --cream:#F7F2E5;--paper:#fff;--ink:#17231D;--mut:#89918A;--line:#E7DFC9;--flag:#D93632;
+  --green-deep:#073D25;--green:#073D25;--green-mid:#1b7a46;--green-light:#80C936;--green-glow:#80C936;
+  --gold:#80C936;--sand:#F7F2E5;--ok-bg:#e9f4d8;
+}
+body,body *{font-family:'Montserrat',system-ui,-apple-system,sans-serif!important}
+body{background:transparent!important}
+.app,.overlay{--gl:#073D25;--glsh:0 10px 22px -14px rgba(4,25,14,.85);--crm:#F7F2E5;--line:#E7DFC9;--field:#fff}
+.gbg{display:none!important}
+.bootword{font-weight:800;color:#fff}
+.bootword em{font-style:normal;color:var(--lime)}
+.bootbar i{background:var(--lime)}
+/* barres de titre */
+header,.topbar{background:var(--d2)}
+.brand h1{font-weight:800;color:#fff;letter-spacing:-.01em}
+.brand p{color:rgba(255,255,255,.6);font-weight:600;letter-spacing:.12em}
+.betapill{background:var(--lime);color:#073D25;font-weight:800}
+.acctbtn{background:rgba(255,255,255,.13)}
+.acctbtn .av{background:var(--lime);color:#073D25;font-weight:800}
+.gtitle h2,.tbmeta .l1{color:#fff;font-weight:800;letter-spacing:-.02em;text-shadow:none}
+.tbmeta .l2{color:rgba(255,255,255,.62)}
+.gbtn,.iconbtn{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.16);
+  box-shadow:none;color:#fff;margin-top:0}
+.gbtn svg,.iconbtn svg{width:21px;height:21px}
+.footnote,.privlink{color:rgba(255,255,255,.52)}
+/* pilule par */
+.parpill{background:rgba(255,255,255,.94);border:0;box-shadow:0 8px 18px -12px rgba(0,0,0,.6);padding:4px;border-radius:999px}
+.parpill .pv{color:var(--d1);font-weight:800;font-size:1.15rem}
+.pp{border-radius:999px;width:38px;height:38px;border:0}
+.pp-m{background:#eceee8;color:var(--d1);box-shadow:none;border:0}
+.pp-p{background:var(--d1);color:#fff;box-shadow:none;border:0}
+/* onglets joueurs */
+.ptabs{background:rgba(255,255,255,.15);border:0;box-shadow:none;border-radius:999px;padding:5px;gap:4px}
+.ptab{background:transparent;border:0;box-shadow:none;border-radius:999px;font-weight:700}
+.ptab .pt span,.ptab .pt small{color:rgba(255,255,255,.8)}
+.ptab.on{background:var(--cream);box-shadow:none}
+.ptab.on .pt span,.ptab.on .pt small{color:var(--d1)}
+.ptab.on .pt span{font-weight:800}
+/* surfaces */
+.surface,.modal,.scorecard,.recap9,.resume{background:var(--cream);border:0;border-radius:24px;
+  box-shadow:0 18px 40px -22px rgba(4,25,14,.65)}
+.resume{background:var(--d2)}
+.resume b{color:#fff;font-weight:800}
+.resume span{color:rgba(255,255,255,.65)}
+.resume .ic{background:rgba(128,201,54,.2);color:var(--lime);border-radius:12px;box-shadow:none}
+.resume .arrow{color:var(--lime)}
+.pickfield,.nrow,.sel,.field input,.modal input,.modal .list button,.rk,.rcard{background:var(--paper);
+  border:0;border-radius:15px;box-shadow:0 3px 12px -9px rgba(0,0,0,.45);color:var(--d1);font-weight:600}
+.pickfield.empty span,.nrow input::placeholder{color:var(--mut)}
+.hero h2,.result h2,.modal h3,.emptybox h3,.sctitle{font-weight:800;color:var(--d1);letter-spacing:-.015em}
+.hero h2 em{font-style:normal;color:var(--d3)}
+.hero .badge,.badge{background:var(--d1);color:#fff;border:0;box-shadow:none;border-radius:999px;font-weight:800;letter-spacing:.12em}
+.flabel{color:var(--d3);font-weight:800;letter-spacing:.12em}
+.sub,.hintline{color:var(--mut)}
+.stepper{background:var(--paper);border:0;border-radius:18px;box-shadow:0 3px 12px -9px rgba(0,0,0,.45)}
+.stepper .val{font-weight:800;color:var(--d1)}
+.stepper .val small{color:var(--mut);font-weight:600}
+.big,.rnd,.nrow .pickbtn{background:var(--paper);border:0;color:var(--d3);box-shadow:0 3px 12px -9px rgba(0,0,0,.45)}
+#pPlus{background:var(--d1);color:#fff;border:0;box-shadow:none}
+.chip{background:var(--paper);border:0;border-radius:999px;box-shadow:0 3px 12px -9px rgba(0,0,0,.45)}
+.chip.on{background:var(--d1);color:#fff}
+.auth-tabs{background:#eceee8}
+.auth-tabs button.on{background:var(--paper);color:var(--d1)}
+/* boutons */
+.btn{border-radius:15px;font-weight:700;padding:16px}
+.gvalid,.btn-valid,.btn-primary{background:var(--d1);border:0;color:#fff;font-weight:800;
+  box-shadow:0 12px 24px -16px rgba(4,25,14,.95);border-radius:16px}
+.gvalid svg{width:21px;height:21px}
+.btn-ghost,.btn-google{background:var(--paper);color:var(--d1);border:1.5px solid var(--line);box-shadow:none}
+.btn-share{background:var(--lime);color:#073D25;border:0;box-shadow:none}
+/* compteur du trou */
+.scorecard{padding:16px 0 18px}
+.dial{background:var(--soft);border:0;box-shadow:inset 0 0 0 3px var(--lime)}
+.dial::before{display:none}
+.dial .num{color:var(--d1);font-weight:800}
+.quick button{border:0;border-radius:16px;box-shadow:0 3px 12px -9px rgba(0,0,0,.45);font-weight:700;color:var(--d1)}
+.q-bir{background:#e7f6e2}.q-par{background:var(--paper)}.q-bog{background:#e8f0fa}.q-dbl{background:#fdeee6}
+.quick button.on{background:var(--d1);color:#fff;border-color:transparent;box-shadow:0 8px 18px -12px rgba(4,25,14,.9)}
+.q-bir.on{background:#1f8a3c}.q-bog.on{background:#2f6fd0}.q-dbl.on{background:#D93632}
+.quick button.on svg,.quick button.on b,.quick button.on span{color:#fff}
+/* récapitulatif façon carte de score */
+.recap9{padding:12px 10px 14px}
+.rhead{background:none;border:0;box-shadow:none;color:var(--d1);font-weight:800;padding:4px 6px 12px;gap:10px;border-radius:0}
+.rhead svg{width:21px;height:21px;color:var(--d3)}
+.rgrid{color:var(--ink);font-weight:600}
+.rgrid > div{border-bottom:1px solid var(--line)}
+.rgrid .rh{background:var(--soft);color:var(--d3);font-weight:800;border-bottom:1px solid var(--line)}
+.rgrid .rn{background:var(--cream);font-weight:700;color:var(--d1)}
+.rgrid .rh.rn{background:var(--soft);border-radius:12px 0 0 0}
+.rgrid .rp{background:var(--soft2);color:var(--d3);font-weight:700}
+.rgrid .rp.rn{background:var(--soft2)}
+.rgrid .rc{border-left:1px solid var(--line)}
+.rgrid .hn{color:var(--d3);cursor:pointer}
+.rgrid .rh.hn.now{background:var(--d1);color:#fff;border-radius:10px;font-weight:800}
+.rgrid .rc.now{background:rgba(128,201,54,.2)}
+.rgrid .rc.rp.now{background:rgba(128,201,54,.28)}
+.rgrid .rt{background:var(--cream)}
+.rgrid .rt.rp{background:var(--soft2)}
+.rgrid .rt b{background:var(--d1);box-shadow:none;border-radius:11px;font-weight:800;color:#fff}
+.rgrid .rc.sc-good{background:var(--soft)}
+.rgrid .rc.sc-bad{background:#f2f0e5}
+.rgrid .rc.sc-bad2{background:#e6eade}
+.sclegend{display:flex;justify-content:center;flex-wrap:wrap;gap:15px;margin:13px 4px 2px;
+  font-size:.68rem;font-weight:700;color:var(--mut)}
+.sclegend span{display:inline-flex;align-items:center;gap:6px}
+.sclegend i{width:10px;height:10px;border-radius:50%;background:var(--lime)}
+.sclegend .b2 i{background:#cfcdbe}
+.sclegend .b3 i{background:var(--d1)}
+/* tableaux et statistiques */
+table.score th,table.score td{border-bottom:1px solid var(--line);color:#4a5a4f;font-weight:600}
+table.score thead th,table.score thead .hcol,table.score thead .totcol{background:var(--soft);color:var(--d3);font-weight:800}
+table.score .hcol{background:var(--cream);color:var(--d1);font-weight:800}
+table.score tbody .totcol,table.score tr.prow.act td.totcol{background:var(--d1);color:#fff;font-weight:800}
+.sumstrip{background:var(--line)}
+.sumstrip div{background:var(--cream)}
+.sumstrip .n{font-weight:800;color:var(--d1)}
+.sumstrip .n.under{color:var(--d3)}
+.sumstrip .l{color:var(--mut);font-weight:700}
+.rk .pos{border-radius:12px;font-weight:800}
+.rk .who b,.rk .sc2 b,.rcard .g,.rcard .foot b{font-weight:800;color:var(--d1)}
+.rk.win{background:#fbfdf6;box-shadow:0 0 0 1.5px var(--lime)}
+.advice{background:var(--soft2);border:0;border-radius:18px}
+.advice h4{font-weight:800;color:var(--d1)}
+.advice li b{color:var(--d3);font-weight:800}
+.modal .list b{font-weight:800;color:var(--d1)}
+.modal .list .gl{background:var(--d3);border-radius:12px}
+.toast{background:rgba(4,25,14,.95);border-radius:999px}
+.section{padding:0 16px}
+
+/* ---------- planche de référence : bandeau photo et cartes ---------- */
+.gbg{display:none!important}
+.subanner{display:block;width:100%;height:132px;border-radius:18px;overflow:hidden;
+  margin:0 0 14px;border:1px solid var(--su-sand);background:#dfe7d6}
+.subanner img{width:100%;height:100%;object-fit:cover;display:block}
+.surface,.modal,.scorecard,.recap9{border:1px solid var(--su-sand)}
+.pickfield,.nrow,.sel,.stepper,.chip,.big,.rnd,.rk,.rcard,.modal .list button{border:1px solid var(--su-sand)}
+.quick button{border:1px solid var(--su-sand)}
+.quick button.on{border-color:var(--su-forest)}
+.btn-primary{background:var(--su-forest);color:#fff}
+.btn-ghost{background:var(--su-cream);color:var(--su-forest);border:1px solid var(--su-sand)}
+.dial{box-shadow:inset 0 0 0 3px var(--su-forest);background:var(--su-cream)}
+.dial .num{color:var(--su-forest)}
+.rgrid .rc.sc-good{background:#e9f4d8}
+.sclegend i{background:var(--su-lime)}
+.sclegend .b3 i{background:var(--su-forest)}
+
+/* ---------- refonte v2 : Nouvelle partie, saisie, récap ---------- */
+#setup:not(.hidden){display:flex;flex-direction:column}
+#setup > .surface{order:2}
+#setup > #resume{order:1}
+#setup > #statsCard{order:3}
+#setup > .footnote{order:4}
+.subanner{height:158px;border:0;border-radius:22px;margin:0 0 8px;box-shadow:0 10px 26px -18px rgba(4,25,14,.7)}
+.hero{padding-top:0}
+.hero h2,.hero .sub{display:none}
+.hero .badge{display:inline-block;margin:0 auto}
+.pchips{display:flex;justify-content:center;gap:14px;margin:6px 0 12px}
+.pchips button{width:48px;height:48px;border-radius:50%;border:0;background:#e9f4d8;color:var(--su-forest);
+  font-weight:800;font-size:1.05rem;box-shadow:none;cursor:pointer}
+.pchips button.on{background:var(--su-forest);color:#fff;box-shadow:0 8px 16px -10px rgba(4,25,14,.9)}
+.stepper{display:none}
+.holetog{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+.holetog button{border:0;border-radius:999px;padding:13px;background:#e9f4d8;color:var(--su-forest);font-weight:800;font-size:.95rem;cursor:pointer}
+.holetog button.on{background:var(--su-forest);color:#fff;box-shadow:0 8px 16px -10px rgba(4,25,14,.9)}
+.nrow .pip{box-shadow:none}
+#resume{margin:0 0 12px;border-radius:18px;padding:14px 16px}
+#resume b{font-size:1.02rem}
+.dial{position:relative}
+.dial .num{transform:translateY(-9px)}
+.dial::after{content:attr(data-c);position:absolute;left:0;right:0;bottom:21%;text-align:center;font-size:.82rem;font-weight:700;color:var(--su-forest);letter-spacing:.02em}
+.holenav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 14px}
+.holenav button{border:1px solid var(--su-sand);background:var(--su-cream);color:var(--su-forest);font-weight:700;
+  font-size:.86rem;border-radius:14px;padding:13px 8px;cursor:pointer;box-shadow:0 10px 22px -18px rgba(4,25,14,.6)}
+.holenav button:active{transform:scale(.98)}
+#recap .action{grid-template-columns:1fr 1fr}
+#recap #btnSaveRound,#recap #btnNew{grid-column:1/-1}
+#recap .rank .rk{border-radius:16px}
+.sumstrip{border-radius:16px;overflow:hidden}
+.sel{font-weight:700;color:var(--su-forest)}
+html.su-embedded .parpill .pv{color:#fff}
+html.su-embedded .parpill{background:rgba(255,255,255,.14)}
+#suSum{padding:6px 2px 10px}
+.sumcards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sumcards div{background:var(--paper);border:1px solid var(--su-sand);border-radius:16px;padding:12px 14px;box-shadow:0 3px 12px -9px rgba(0,0,0,.45)}
+.sumcards span{display:block;font-size:.66rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.sumcards b{display:block;margin-top:4px;font-size:1.6rem;font-weight:800;color:var(--su-forest)}
+.suchart{width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--su-sand);border-radius:16px}
+
+/* ---------- plein écran dans le Télémètre ---------- */
+html.su-embedded #statsCard{display:none!important}
+html.su-embedded .app,html.su-embedded body{padding-bottom:96px}
+.holestep{display:flex;align-items:center;justify-content:space-between;background:var(--paper);border:1px solid var(--su-sand);border-radius:18px;padding:6px;margin:6px 0 10px}
+.holestep button{width:44px;height:44px;border-radius:50%;border:0;background:#eceee8;color:var(--su-forest);font-size:1.3rem;font-weight:800;cursor:pointer}
+.holestep button#hP{background:var(--su-forest);color:#fff}
+.holestep .hv{text-align:center}
+.holestep .hv b{display:block;font-size:1.4rem;font-weight:800;color:var(--su-forest);line-height:1}
+.holestep .hv small{font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+
+html.su-embedded .parpill .pv b{color:#fff}
+#holeExtra{margin-bottom:14px}
+
+/* ---------- v3 : demandes du 29/11 ---------- */
+#setup > #resume{order:3;margin:26px 0 0}
+#setup > .footnote{order:4}
+#setup > #statsCard{order:5}
+.dial::after{bottom:21%}
+#pstrip{display:none!important}
+html.su-embedded #setup,html.su-embedded #game,html.su-embedded #recap,html.su-embedded #stats{padding-bottom:120px}
+/* plus de vert clair, comme le télémètre */
+body{background:transparent!important}
+header,.topbar,.gtop{background:transparent}
+.ptabs{background:rgba(128,201,54,.2)}
+.gvalid,.btn-valid{background:var(--su-lime);color:#073D25}
+.gvalid svg{color:#073D25}
+.dial{background:var(--soft);box-shadow:inset 0 0 0 3px var(--su-lime)}
+.dial .num{color:var(--su-forest)}
+/* icônes en gris, comme sous « Évolution trou par trou » */
+.rgrid :is(svg,img,canvas),table.score :is(svg,img,canvas),.trend :is(svg,img,canvas){filter:grayscale(1) contrast(.85);opacity:.9}
+/* total « Vs par » plus discret */
+.rgrid .rt b{font-size:.72rem;font-weight:800;padding:0;border-radius:9px;display:grid;place-items:center;width:100%;height:28px;min-width:0;line-height:1}
+.rgrid .rh.rt b{font-size:.6rem;letter-spacing:0;white-space:nowrap;font-weight:800}
+.rgrid .rt{display:flex;align-items:center;justify-content:center;padding-left:3px;padding-right:3px}
+/* écran Nouvelle partie plus compact, bouton toujours visible */
+html.su-embedded .subanner{height:112px;margin-bottom:6px}
+html.su-embedded .hero{display:none}
+html.su-embedded #setup .action{position:static;transform:none;width:auto;margin:16px 0 0;padding:0}
+html.su-embedded #setup .action .btn{box-shadow:0 14px 26px -12px rgba(4,25,14,.9)}
+html.su-embedded #setup .surface{padding-bottom:18px}
+html.su-embedded .holetog{display:none}
+
+/* v4 : statistiques sans barre de titre en embarqué */
+html.su-embedded #stats>.topbar{display:none!important}
+html.su-embedded #stats{padding-bottom:150px}
+
+/* v5 : haut plus clair, stats centrées, légende icônes */
+body{background:transparent!important}
+.sumcards div{text-align:center}
+.sclegend.legend{padding:12px 6px 4px;gap:12px;margin:8px 0 0}
+html body,html.su-embedded body{background:transparent!important}
+
+/* v7 : boutons plus doux, bogey/double en verts, stats détachées du bandeau */
+.gvalid,.btn-valid{background:linear-gradient(180deg,#2c8f58,#1a7444)!important;color:#fff!important;box-shadow:0 12px 22px -14px rgba(4,25,14,.8)!important}
+.gvalid svg{color:#fff!important}
+.btn-primary{background:#2c8f58!important;color:#fff!important}
+.mk-bog{color:#4f9d69!important}.mk-dbl{color:#2e6e4e!important}
+html.su-embedded .q-bog svg,html.su-embedded .q-bog span{color:#4f9d69!important}
+html.su-embedded .q-dbl svg,html.su-embedded .q-dbl span{color:#2e6e4e!important}
+html.su-embedded .quick button.q-bog.on{background:#4f9d69!important}
+html.su-embedded .quick button.q-dbl.on{background:#2e6e4e!important}
+html.su-embedded .quick button.q-bog.on svg,html.su-embedded .quick button.q-bog.on span,html.su-embedded .quick button.q-dbl.on svg,html.su-embedded .quick button.q-dbl.on span{color:#fff!important}
+html.su-embedded #stats{padding-top:14px}
+html.su-embedded #stats>#stBody{margin:0 10px 0 16px}
+html.su-embedded #setup > #resume{margin-top:30px!important}
+html.su-embedded #setup .surface{margin-bottom:0}
+html.su-embedded #setup > #resume{order:3!important;margin:30px 0 0!important}
+html.su-embedded #setup > .footnote{order:4!important}
+html.su-embedded #setup > #statsCard{order:5!important}
+
+
+/* v8 */
+html,html.su-embedded{background:linear-gradient(180deg,#073D25 0,#0f5a35 45%,#2f8f57 100%) fixed no-repeat!important;min-height:100%}
+html.su-embedded #setup > #resume{order:-1!important;margin:0 0 20px!important}
+html.su-embedded .surface,html .surface{border-radius:16px!important;overflow:hidden}
+html.su-embedded .subanner,html .subanner,html.su-embedded .subanner img{border-radius:0!important;box-shadow:none!important;margin:0 0 6px!important}
+html.su-embedded #setup .action .btn,html.su-embedded #btnStart{background:#073D25!important;color:#fff!important}
+html.su-embedded #stats>#stBody{margin:0 8px!important}
+/* récap : chiffres sous les icônes en vert, ligne Par en gris */
+.rgrid .rc em,table.score td em{color:#2d8a50!important;font-weight:800}
+.rgrid .rp,.rgrid .rc.rp{color:#8e8c7c!important}
+.rgrid .rp.rt b{color:#fff!important}
+table.score tr.parrow td:not(.totcol){color:#8e8c7c}
+
+/* v9 : espaces du bas, bouton, onglets joueurs, totaux */
+html.su-embedded .app,html.su-embedded body{padding-bottom:0!important}
+html.su-embedded #setup,html.su-embedded #game,html.su-embedded #recap,html.su-embedded #stats{padding-bottom:79px!important}
+html.su-embedded #setup .action{margin:16px 16px 0!important}
+.ptabs{background:rgba(4,25,14,.32)!important;border:1px solid rgba(255,255,255,.1)}
+.rgrid .rt b{background:#2f3d36!important}
+table.score tbody .totcol,table.score tr.prow.act td.totcol{background:#2f3d36!important}
+
+/* v10 : résumé des stats aligné sur les marges de la fiche */
+#suSum{padding:18px 18px 0!important}
+#suSum .sumcards{gap:18px!important}
+
+/* fond gris autour du par (− / +) */
+html.su-embedded .parpill{background:#3a4640!important;border:1.5px solid rgba(255,255,255,.14)!important;box-shadow:none!important}
+html.su-embedded .parpill .pp{background:#56635b!important;color:#fff!important}
+html.su-embedded .parpill .pv,html.su-embedded .parpill .pv b,html.su-embedded .parpill b#parVal{color:#fff!important}
+html.su-embedded .gvalid,html.su-embedded #btnValid{background:#073D25!important;background-image:none!important;color:#fff!important}
+/* visuel validé : pastille par vert foncé + boutons ronds verts */
+html.su-embedded .parpill{background:rgba(5,45,26,.78)!important;border:1.5px solid rgba(255,255,255,.14)!important;box-shadow:none!important}
+html.su-embedded .parpill .pp,html.su-embedded .gbtn{background:#1f8f4a!important;color:#fff!important;border:0!important;box-shadow:none!important}
+html.su-embedded .parpill .pp{background:#fff!important;color:#126438!important;box-shadow:0 3px 10px -6px rgba(0,0,0,.5)!important}
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable=true]{-webkit-user-select:text!important;user-select:text!important}
+
+/* --- mêmes règles pour le mode embarqué (iframe du Télémètre) --- */
+html.su-embedded body,html.su-embedded body *{font-family:'Montserrat',system-ui,-apple-system,sans-serif!important}
+html.su-embedded body{background:transparent!important}
+html.su-embedded .app,html.su-embedded .overlay{--gl:#073D25;--glsh:0 10px 22px -14px rgba(4,25,14,.85);--crm:#F7F2E5;--line:#E7DFC9;--field:#fff}
+html.su-embedded .gbg{display:none!important}
+html.su-embedded .bootword{font-weight:800;color:#fff}
+html.su-embedded .bootword em{font-style:normal;color:var(--lime)}
+html.su-embedded .bootbar i{background:var(--lime)}
+html.su-embedded .brand h1{font-weight:800;color:#fff;letter-spacing:-.01em}
+html.su-embedded .brand p{color:rgba(255,255,255,.6);font-weight:600;letter-spacing:.12em}
+html.su-embedded .betapill{background:var(--lime);color:#073D25;font-weight:800}
+html.su-embedded .acctbtn{background:rgba(255,255,255,.13)}
+html.su-embedded .acctbtn .av{background:var(--lime);color:#073D25;font-weight:800}
+html.su-embedded .gtitle h2,html.su-embedded .tbmeta .l1{color:#fff;font-weight:800;letter-spacing:-.02em;text-shadow:none}
+html.su-embedded .tbmeta .l2{color:rgba(255,255,255,.62)}
+html.su-embedded .gbtn,html.su-embedded .iconbtn{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.16);
+  box-shadow:none;color:#fff;margin-top:0}
+html.su-embedded .gbtn svg,html.su-embedded .iconbtn svg{width:21px;height:21px}
+html.su-embedded .footnote,html.su-embedded .privlink{color:rgba(255,255,255,.52)}
+html.su-embedded .parpill .pv{color:var(--d1);font-weight:800;font-size:1.15rem}
+html.su-embedded .pp{border-radius:999px;width:38px;height:38px;border:0}
+html.su-embedded .pp-m{background:#eceee8;color:var(--d1);box-shadow:none;border:0}
+html.su-embedded .pp-p{background:var(--d1);color:#fff;box-shadow:none;border:0}
+html.su-embedded .ptab{background:transparent;border:0;box-shadow:none;border-radius:999px;font-weight:700}
+html.su-embedded .ptab .pt span,html.su-embedded .ptab .pt small{color:rgba(255,255,255,.8)}
+html.su-embedded .ptab.on{background:var(--cream);box-shadow:none}
+html.su-embedded .ptab.on .pt span,html.su-embedded .ptab.on .pt small{color:var(--d1)}
+html.su-embedded .ptab.on .pt span{font-weight:800}
+html.su-embedded .resume{background:var(--d2)}
+html.su-embedded .resume b{color:#fff;font-weight:800}
+html.su-embedded .resume span{color:rgba(255,255,255,.65)}
+html.su-embedded .resume .ic{background:rgba(128,201,54,.2);color:var(--lime);border-radius:12px;box-shadow:none}
+html.su-embedded .resume .arrow{color:var(--lime)}
+html.su-embedded .pickfield,html.su-embedded .nrow,html.su-embedded .sel,html.su-embedded .field input,html.su-embedded .modal input,html.su-embedded .modal .list button,html.su-embedded .rk,html.su-embedded .rcard{background:var(--paper);
+  border:0;border-radius:15px;box-shadow:0 3px 12px -9px rgba(0,0,0,.45);color:var(--d1);font-weight:600}
+html.su-embedded .pickfield.empty span,html.su-embedded .nrow input::placeholder{color:var(--mut)}
+html.su-embedded .hero h2,html.su-embedded .result h2,html.su-embedded .modal h3,html.su-embedded .emptybox h3,html.su-embedded .sctitle{font-weight:800;color:var(--d1);letter-spacing:-.015em}
+html.su-embedded .hero h2 em{font-style:normal;color:var(--d3)}
+html.su-embedded .hero .badge,html.su-embedded .badge{background:var(--d1);color:#fff;border:0;box-shadow:none;border-radius:999px;font-weight:800;letter-spacing:.12em}
+html.su-embedded .flabel{color:var(--d3);font-weight:800;letter-spacing:.12em}
+html.su-embedded .sub,html.su-embedded .hintline{color:var(--mut)}
+html.su-embedded .stepper{background:var(--paper);border:0;border-radius:18px;box-shadow:0 3px 12px -9px rgba(0,0,0,.45)}
+html.su-embedded .stepper .val{font-weight:800;color:var(--d1)}
+html.su-embedded .stepper .val small{color:var(--mut);font-weight:600}
+html.su-embedded .big,html.su-embedded .rnd,html.su-embedded .nrow .pickbtn{background:var(--paper);border:0;color:var(--d3);box-shadow:0 3px 12px -9px rgba(0,0,0,.45)}
+html.su-embedded #pPlus{background:var(--d1);color:#fff;border:0;box-shadow:none}
+html.su-embedded .chip{background:var(--paper);border:0;border-radius:999px;box-shadow:0 3px 12px -9px rgba(0,0,0,.45)}
+html.su-embedded .chip.on{background:var(--d1);color:#fff}
+html.su-embedded .auth-tabs{background:#eceee8}
+html.su-embedded .auth-tabs button.on{background:var(--paper);color:var(--d1)}
+html.su-embedded .gvalid,html.su-embedded .btn-valid,html.su-embedded .btn-primary{background:var(--d1);border:0;color:#fff;font-weight:800;
+  box-shadow:0 12px 24px -16px rgba(4,25,14,.95);border-radius:16px}
+html.su-embedded .gvalid svg{width:21px;height:21px}
+html.su-embedded .btn-ghost,html.su-embedded .btn-google{background:var(--paper);color:var(--d1);border:1.5px solid var(--line);box-shadow:none}
+html.su-embedded .btn-share{background:var(--lime);color:#073D25;border:0;box-shadow:none}
+html.su-embedded .dial{background:var(--soft);border:0;box-shadow:inset 0 0 0 3px var(--lime)}
+html.su-embedded .dial::before{display:none}
+html.su-embedded .dial .num{color:var(--d1);font-weight:800}
+html.su-embedded .quick button{border:0;border-radius:16px;box-shadow:0 3px 12px -9px rgba(0,0,0,.45);font-weight:700;color:var(--d1)}
+html.su-embedded .q-bir{background:#e7f6e2}
+html.su-embedded .q-par{background:var(--paper)}
+html.su-embedded .q-bog{background:#e8f0fa}
+html.su-embedded .q-dbl{background:#fdeee6}
+html.su-embedded .quick button.on{background:var(--d1);color:#fff;border-color:transparent;box-shadow:0 8px 18px -12px rgba(4,25,14,.9)}
+html.su-embedded .q-bir.on{background:#1f8a3c}
+html.su-embedded .q-bog.on{background:#2f6fd0}
+html.su-embedded .q-dbl.on{background:#D93632}
+html.su-embedded .quick button.on svg,html.su-embedded .quick button.on b,html.su-embedded .quick button.on span{color:#fff}
+html.su-embedded .rhead{background:none;border:0;box-shadow:none;color:var(--d1);font-weight:800;padding:4px 6px 12px;gap:10px;border-radius:0}
+html.su-embedded .rhead svg{width:21px;height:21px;color:var(--d3)}
+html.su-embedded .rgrid{color:var(--ink);font-weight:600}
+html.su-embedded .rgrid > div{border-bottom:1px solid var(--line)}
+html.su-embedded .rgrid .rh{background:var(--soft);color:var(--d3);font-weight:800;border-bottom:1px solid var(--line)}
+html.su-embedded .rgrid .rn{background:var(--cream);font-weight:700;color:var(--d1)}
+html.su-embedded .rgrid .rh.rn{background:var(--soft);border-radius:12px 0 0 0}
+html.su-embedded .rgrid .rp{background:var(--soft2);color:var(--d3);font-weight:700}
+html.su-embedded .rgrid .rp.rn{background:var(--soft2)}
+html.su-embedded .rgrid .rc{border-left:1px solid var(--line)}
+html.su-embedded .rgrid .hn{color:var(--d3);cursor:pointer}
+html.su-embedded .rgrid .rh.hn.now{background:var(--d1);color:#fff;border-radius:10px;font-weight:800}
+html.su-embedded .rgrid .rc.now{background:rgba(128,201,54,.2)}
+html.su-embedded .rgrid .rc.rp.now{background:rgba(128,201,54,.28)}
+html.su-embedded .rgrid .rt{background:var(--cream)}
+html.su-embedded .rgrid .rt.rp{background:var(--soft2)}
+html.su-embedded .rgrid .rt b{background:var(--d1);box-shadow:none;border-radius:11px;font-weight:800;color:#fff}
+html.su-embedded .rgrid .rc.sc-good{background:var(--soft)}
+html.su-embedded .rgrid .rc.sc-bad{background:#f2f0e5}
+html.su-embedded .rgrid .rc.sc-bad2{background:#e6eade}
+html.su-embedded .sclegend{display:flex;justify-content:center;flex-wrap:wrap;gap:15px;margin:13px 4px 2px;
+  font-size:.68rem;font-weight:700;color:var(--mut)}
+html.su-embedded .sclegend span{display:inline-flex;align-items:center;gap:6px}
+html.su-embedded .sclegend i{width:10px;height:10px;border-radius:50%;background:var(--lime)}
+html.su-embedded .sclegend .b2 i{background:#cfcdbe}
+html.su-embedded .sclegend .b3 i{background:var(--d1)}
+html.su-embedded table.score thead th,html.su-embedded table.score thead .hcol,html.su-embedded table.score thead .totcol{background:var(--soft);color:var(--d3);font-weight:800}
+html.su-embedded table.score .hcol{background:var(--cream);color:var(--d1);font-weight:800}
+html.su-embedded table.score tbody .totcol,html.su-embedded table.score tr.prow.act td.totcol{background:var(--d1);color:#fff;font-weight:800}
+html.su-embedded .sumstrip{background:var(--line)}
+html.su-embedded .sumstrip div{background:var(--cream)}
+html.su-embedded .sumstrip .n{font-weight:800;color:var(--d1)}
+html.su-embedded .sumstrip .n.under{color:var(--d3)}
+html.su-embedded .sumstrip .l{color:var(--mut);font-weight:700}
+html.su-embedded .rk .pos{border-radius:12px;font-weight:800}
+html.su-embedded .rk .who b,html.su-embedded .rk .sc2 b,html.su-embedded .rcard .g,html.su-embedded .rcard .foot b{font-weight:800;color:var(--d1)}
+html.su-embedded .rk.win{background:#fbfdf6;box-shadow:0 0 0 1.5px var(--lime)}
+html.su-embedded .advice{background:var(--soft2);border:0;border-radius:18px}
+html.su-embedded .advice h4{font-weight:800;color:var(--d1)}
+html.su-embedded .advice li b{color:var(--d3);font-weight:800}
+html.su-embedded .modal .list b{font-weight:800;color:var(--d1)}
+html.su-embedded .modal .list .gl{background:var(--d3);border-radius:12px}
+html.su-embedded .toast{background:rgba(4,25,14,.95);border-radius:999px}
+html.su-embedded .section{padding:0 16px}
+html.su-embedded .subanner{display:block;width:100%;height:132px;border-radius:18px;overflow:hidden;
+  margin:0 0 14px;border:1px solid var(--su-sand);background:#dfe7d6}
+html.su-embedded .subanner img{width:100%;height:100%;object-fit:cover;display:block}
+html.su-embedded .surface,html.su-embedded .modal,html.su-embedded .scorecard,html.su-embedded .recap9{border:1px solid var(--su-sand)}
+html.su-embedded .pickfield,html.su-embedded .nrow,html.su-embedded .sel,html.su-embedded .stepper,html.su-embedded .chip,html.su-embedded .big,html.su-embedded .rnd,html.su-embedded .rk,html.su-embedded .rcard,html.su-embedded .modal .list button{border:1px solid var(--su-sand)}
+html.su-embedded .quick button{border:1px solid var(--su-sand)}
+html.su-embedded .quick button.on{border-color:var(--su-forest)}
+html.su-embedded .btn-primary{background:var(--su-forest);color:#fff}
+html.su-embedded .btn-ghost{background:var(--su-cream);color:var(--su-forest);border:1px solid var(--su-sand)}
+html.su-embedded .dial{box-shadow:inset 0 0 0 3px var(--su-forest);background:var(--su-cream)}
+html.su-embedded .dial .num{color:var(--su-forest)}
+html.su-embedded .rgrid .rc.sc-good{background:#e9f4d8}
+html.su-embedded .sclegend i{background:var(--su-lime)}
+html.su-embedded .sclegend .b3 i{background:var(--su-forest)}
+html.su-embedded #setup > .surface{order:2}
+html.su-embedded #setup > #resume{order:1}
+html.su-embedded #setup > #statsCard{order:3}
+html.su-embedded #setup > .footnote{order:4}
+html.su-embedded .subanner{height:158px;border:0;border-radius:22px;margin:0 0 8px;box-shadow:0 10px 26px -18px rgba(4,25,14,.7)}
+html.su-embedded .hero{padding-top:0}
+html.su-embedded .hero h2,html.su-embedded .hero .sub{display:none}
+html.su-embedded .hero .badge{display:inline-block;margin:0 auto}
+html.su-embedded .pchips{display:flex;justify-content:center;gap:14px;margin:6px 0 12px}
+html.su-embedded .pchips button{width:48px;height:48px;border-radius:50%;border:0;background:#e9f4d8;color:var(--su-forest);
+  font-weight:800;font-size:1.05rem;box-shadow:none;cursor:pointer}
+html.su-embedded .pchips button.on{background:var(--su-forest);color:#fff;box-shadow:0 8px 16px -10px rgba(4,25,14,.9)}
+html.su-embedded .stepper{display:none}
+html.su-embedded .holetog{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+html.su-embedded .holetog button{border:0;border-radius:999px;padding:13px;background:#e9f4d8;color:var(--su-forest);font-weight:800;font-size:.95rem;cursor:pointer}
+html.su-embedded .holetog button.on{background:var(--su-forest);color:#fff;box-shadow:0 8px 16px -10px rgba(4,25,14,.9)}
+html.su-embedded .nrow .pip{box-shadow:none}
+html.su-embedded #resume{margin:0 0 12px;border-radius:18px;padding:14px 16px}
+html.su-embedded #resume b{font-size:1.02rem}
+html.su-embedded .dial{position:relative}
+html.su-embedded .dial .num{transform:translateY(-9px)}
+html.su-embedded .dial::after{content:attr(data-c);position:absolute;left:0;right:0;bottom:21%;text-align:center;font-size:.82rem;font-weight:700;color:var(--su-forest);letter-spacing:.02em}
+html.su-embedded .holenav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 14px}
+html.su-embedded .holenav button{border:1px solid var(--su-sand);background:var(--su-cream);color:var(--su-forest);font-weight:700;
+  font-size:.86rem;border-radius:14px;padding:13px 8px;cursor:pointer;box-shadow:0 10px 22px -18px rgba(4,25,14,.6)}
+html.su-embedded .holenav button:active{transform:scale(.98)}
+html.su-embedded #recap .action{grid-template-columns:1fr 1fr}
+html.su-embedded #recap #btnSaveRound,html.su-embedded #recap #btnNew{grid-column:1/-1}
+html.su-embedded #recap .rank .rk{border-radius:16px}
+html.su-embedded .sumstrip{border-radius:16px;overflow:hidden}
+html.su-embedded .sel{font-weight:700;color:var(--su-forest)}
+html.su-embedded #suSum{padding:6px 2px 10px}
+html.su-embedded .sumcards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html.su-embedded .sumcards div{background:var(--paper);border:1px solid var(--su-sand);border-radius:16px;padding:12px 14px;box-shadow:0 3px 12px -9px rgba(0,0,0,.45)}
+html.su-embedded .sumcards span{display:block;font-size:.66rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+html.su-embedded .sumcards b{display:block;margin-top:4px;font-size:1.6rem;font-weight:800;color:var(--su-forest)}
+html.su-embedded .suchart{width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--su-sand);border-radius:16px}
+html.su-embedded .holestep{display:flex;align-items:center;justify-content:space-between;background:var(--paper);border:1px solid var(--su-sand);border-radius:18px;padding:6px;margin:6px 0 10px}
+html.su-embedded .holestep button{width:44px;height:44px;border-radius:50%;border:0;background:#eceee8;color:var(--su-forest);font-size:1.3rem;font-weight:800;cursor:pointer}
+html.su-embedded .holestep button#hP{background:var(--su-forest);color:#fff}
+html.su-embedded .holestep .hv{text-align:center}
+html.su-embedded .holestep .hv b{display:block;font-size:1.4rem;font-weight:800;color:var(--su-forest);line-height:1}
+html.su-embedded .holestep .hv small{font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+html.su-embedded #holeExtra{margin-bottom:14px}
+html.su-embedded #setup > .footnote{order:4}
+html.su-embedded #setup > #statsCard{order:5}
+html.su-embedded .dial::after{bottom:21%}
+html.su-embedded #pstrip{display:none!important}
+html.su-embedded header,html.su-embedded .topbar,html.su-embedded .gtop{background:transparent}
+html.su-embedded .ptabs{background:rgba(128,201,54,.2)}
+html.su-embedded .gvalid,html.su-embedded .btn-valid{background:var(--su-lime);color:#073D25}
+html.su-embedded .gvalid svg{color:#073D25}
+html.su-embedded .dial{background:var(--soft);box-shadow:inset 0 0 0 3px var(--su-lime)}
+html.su-embedded .dial .num{color:var(--su-forest)}
+html.su-embedded .rgrid .rh.rt b{font-size:.6rem;letter-spacing:0;white-space:nowrap;font-weight:800}
+html.su-embedded .rgrid .rt{display:flex;align-items:center;justify-content:center;padding-left:3px;padding-right:3px}
+html.su-embedded .sumcards div{text-align:center}
+html.su-embedded .sclegend.legend{padding:12px 6px 4px;gap:12px;margin:8px 0 0}
+html.su-embedded .gvalid svg{color:#fff!important}
+html.su-embedded .btn-primary{background:#2c8f58!important;color:#fff!important}
+html.su-embedded .mk-bog{color:#4f9d69!important}
+html.su-embedded .mk-dbl{color:#2e6e4e!important}
+html.su-embedded .rgrid .rp,html.su-embedded .rgrid .rc.rp{color:#8e8c7c!important}
+html.su-embedded .rgrid .rp.rt b{color:#fff!important}
+html.su-embedded table.score tr.parrow td:not(.totcol){color:#8e8c7c}
+html.su-embedded .ptabs{background:rgba(4,25,14,.32)!important;border:1px solid rgba(255,255,255,.1)}
+html.su-embedded .rgrid .rt b{background:#2f3d36!important}
+html.su-embedded table.score tbody .totcol,html.su-embedded table.score tr.prow.act td.totcol{background:#2f3d36!important}
+html.su-embedded #suSum .sumcards{gap:18px!important}
+html.su-embedded body,html.su-embedded body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.su-embedded input,html.su-embedded textarea,html.su-embedded [contenteditable=true]{-webkit-user-select:text!important;user-select:text!important}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
@@ -868,6 +1368,7 @@ html.su-embedded,html.su-embedded body{background:#1b4332!important}
   </header>
 
   <div class="surface">
+    <figure class="subanner"><img src="../assets/golf-banner.webp" alt="" loading="lazy"></figure>
     <div class="hero">
       <span class="badge">Nouvelle partie</span>
       <h2>Qui joue,<br><em>et sur combien de trous ?</em></h2>
@@ -875,14 +1376,15 @@ html.su-embedded,html.su-embedded body{background:#1b4332!important}
     </div>
 
     <div class="section">
-      <p class="flabel">Joueurs</p>
+      <p class="flabel">Nombre de joueurs</p>
+      <div class="pchips" id="pChips"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button></div>
       <div class="stepper">
         <button class="rnd" id="pMinus">−</button>
         <div class="val"><span id="pVal">2</span><small>joueurs</small></div>
         <button class="rnd" id="pPlus">+</button>
       </div>
 
-      <p class="flabel">Noms</p>
+      <p class="flabel">Joueurs</p>
       <div class="names" id="names"></div>
 
       <p class="flabel">Golf</p>
@@ -892,6 +1394,7 @@ html.su-embedded,html.su-embedded body{background:#1b4332!important}
       <button class="pickfield" id="fLayout"><span>18 trous</span><svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
 
+    <div class="section"><p class="flabel">Nombre de trous</p><div class="holestep"><button type="button" id="hM" aria-label="Un trou de moins">−</button><div class="hv"><b id="hV">18</b><small>trous</small></div><button type="button" id="hP" aria-label="Un trou de plus">+</button></div><div class="holetog" id="holeTog"><button type="button" data-h="9">9 trous</button><button type="button" data-h="18">18 trous</button></div></div>
     <div class="action">
       <button class="btn btn-primary" id="btnStart">Commencer la partie
         <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -940,6 +1443,7 @@ html.su-embedded,html.su-embedded body{background:#1b4332!important}
   <div class="recap9">
     <div class="rhead"><svg viewBox="0 0 24 24" fill="none"><path d="M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8 21h8M9.5 18h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Récapitulatif des scores</span></div>
     <div class="rgrid" id="r9"></div>
+    <div class="sclegend"><span class="b1"><i></i>Par ou mieux</span><span class="b2"><i></i>Bogey</span><span class="b3"><i></i>Double bogey+</span></div>
   </div>
 </section>
 
@@ -2525,7 +3029,9 @@ function renderRecap9(){
   }
   S.players.forEach((p,k)=>{
     h+='<div class="rn"><i style="--pc:'+COLORS[k%COLORS.length]+'"></i><span>'+esc(p.name||('J'+(k+1)))+'</span></div>';
-    for(let i=from;i<to;i++){const v=p.scores[i];h+='<div class="rc'+(i===S.cur?' now':'')+'">'+(v===null?'':markHTML(v,S.pars[i],true))+'</div>';}
+    for(let i=from;i<to;i++){const v=p.scores[i];
+      const q=v===null?'':(v-S.pars[i]<=0?' sc-good':(v-S.pars[i]===1?' sc-bad':' sc-bad2'));
+      h+='<div class="rc'+(i===S.cur?' now':'')+q+'">'+(v===null?'':markHTML(v,S.pars[i],true))+'</div>';}
     h+='<div class="rt"><b>'+(p.scores.some(x=>x!==null)?dlab(vsPar(p)):'—')+'</b></div>';
   });
   g.innerHTML=h;
@@ -2966,7 +3472,7 @@ function renderStats(wantLayout){
     let body='<tbody><tr class="parrow"><th class="hcol">'+T('Par')+'</th>';
     for(let h=0;h<H;h++)body+='<td>'+(ref[h]||4)+'</td>';
     body+='<td class="totcol">'+ref.reduce((a,b)=>a+b,0)+'</td></tr>';
-    const avgDiff=rows.reduce((a,x)=>a+x.diff,0)/rows.length;
+    const avgDiff=rows.reduce((a,x)=>{const n=x.p.scores.filter(v=>typeof v==='number').length;return a+(n?x.diff*18/n:x.diff);},0)/rows.length;
     body+='<tr class="parrow"><th class="hcol">'+T('Moyenne')+'</th>';
     for(let h=0;h<H;h++){
       const vals=rows.map(x=>x.p.scores[h]).filter(s=>typeof s==='number');
@@ -4060,11 +4566,15 @@ if(fbReady){
       profileName = pendingName || user.displayName || Store.get('pname:'+user.uid) || (user.email?user.email.split('@')[0]:'Moi');
       pendingName=null;
       Store.set('pname:'+user.uid,profileName);
+      /* Affichage immédiat depuis l'appareil ; les lectures cloud suivent. */
+      try{const r=Store.get(dbLocalKey());dbCache=r?JSON.parse(r):{courses:[]};}catch(e){dbCache={courses:[]};}
+      readPremiumCache();
+      enterApp();
       await pullDB();
       await pullPremium();
       rattraperSync();
       Store.set('pname:'+user.uid,profileName);
-      enterApp();
+      try{updateAccountBtn();renderNames();refreshResume();}catch(e){}
       afterCheckout();
     }else{
       dbCache=null;profileName='';S=null;
@@ -4277,5 +4787,146 @@ function consentBanner(){
 })();
 </script>
 <script>try{Object.assign(LANGS.en,{'Égalité à {t} coups.':'Tie at {t} strokes.',"{n} l'emporte avec {t} coups.":'{n} wins with {t} strokes.','Total : {t} coups en {d}.':'Total: {t} strokes, {d}.','Albatros':'Albatross','Triple':'Triple bogey','Ma carte de score golf, faite avec SwingUp :':'My golf scorecard, made with SwingUp:'});Object.assign(LANGS.es,{'Égalité à {t} coups.':'Empate a {t} golpes.',"{n} l'emporte avec {t} coups.":'{n} gana con {t} golpes.','Total : {t} coups en {d}.':'Total: {t} golpes, {d}.','Triple':'Triple bogey','Ma carte de score golf, faite avec SwingUp :':'Mi tarjeta de golf, hecha con SwingUp:'});Object.assign(LANGS.de,{'Égalité à {t} coups.':'Gleichstand bei {t} Schlägen.',"{n} l'emporte avec {t} coups.":'{n} gewinnt mit {t} Schlägen.','Total : {t} coups en {d}.':'Gesamt: {t} Schläge, {d}.','Triple':'Triple-Bogey','Ma carte de score golf, faite avec SwingUp :':'Meine Golf-Scorekarte, erstellt mit SwingUp:'});Object.assign(LANGS.en,{"Choisir un golf":"Pick a course","Choisir un parcours":"Pick a layout","t":"h","Nom d'un nouveau golf":"New course name","pars non enregistrés":"pars not saved"," · déjà choisi":" · already picked","Choisis un golf déjà enregistré, ou crée-le. Ta partie y sera ajoutée en {n} trous.":"Pick a saved course, or create it. Your round will be added as {n} holes."});Object.assign(LANGS.es,{"Choisir un golf":"Elegir un campo","Choisir un parcours":"Elegir un recorrido","t":"h","Nom d'un nouveau golf":"Nombre del nuevo campo","pars non enregistrés":"pares sin guardar"," · déjà choisi":" · ya elegido","Choisis un golf déjà enregistré, ou crée-le. Ta partie y sera ajoutée en {n} trous.":"Elige un campo ya guardado, o créalo. Tu partida se añadirá con {n} hoyos."});Object.assign(LANGS.de,{"Choisir un golf":"Golfplatz wählen","Choisir un parcours":"Platz wählen","t":"L","Nom d'un nouveau golf":"Name des neuen Golfplatzes","pars non enregistrés":"Par nicht gespeichert"," · déjà choisi":" · bereits gewählt","Choisis un golf déjà enregistré, ou crée-le. Ta partie y sera ajoutée en {n} trous.":"Wähle einen gespeicherten Golfplatz oder lege ihn an. Deine Runde wird mit {n} Löchern hinzugefügt."});Object.assign(LANGS.en,{"{n} partie":"{n} round","{n} parties":"{n} rounds","Un golf <b>{b}</b> est déjà enregistré ({c}).":"A course named <b>{b}</b> is already saved ({c}).","Tu peux regrouper les deux : les {c} de « {a} » seront déplacées dedans.":"You can merge the two: the {c} from “{a}” will be moved into it.","Les parcours qui portent le même nom, le même nombre de trous et les mêmes pars sont réunis ; les autres sont conservés à part, tu pourras les fusionner ensuite.":"Layouts with the same name, number of holes and pars are combined; the others are kept separate, and you can merge them afterwards.","Supprimer {n} ?":"Delete {n}?","Ce golf, ses {l} parcours et ses {r} seront effacés. Action définitive.":"This course, its {l} layout(s) and its {r} will be deleted. This cannot be undone.","« {b} » existe déjà sur {c}, mais en <b>{h} trous</b> alors que celui-ci en compte <b>{g}</b>.":"“{b}” already exists on {c}, but with <b>{h} holes</b> while this one has <b>{g}</b>.","Impossible de les regrouper : choisis un autre nom pour les distinguer.":"They can’t be merged: pick another name to tell them apart.","« {b} » est déjà enregistré sur {c} en {h} trous, <b>avec exactement les mêmes pars</b>.":"“{b}” is already saved on {c} with {h} holes, <b>with exactly the same pars</b>.","Les {a} de ce parcours seront ajoutées aux {b} de « {n} ».":"The {a} from this layout will be added to the {b} of “{n}”.","« {b} » existe déjà sur {c} ({p}), mais <b>{d} trous ont un par différent</b>.":"“{b}” already exists on {c} ({p}), but <b>{d} holes have a different par</b>.","« {b} » existe déjà sur {c} ({p}), mais <b>{d} trou a un par différent</b>.":"“{b}” already exists on {c} ({p}), but <b>{d} hole has a different par</b>.","Pour chaque trou : le par à gauche, ton score à droite. Laisse le score vide si le trou n'a pas été joué.":"For each hole: par on the left, your score on the right. Leave the score empty if the hole wasn't played.","Ce parcours et ses {r} seront effacés. Action définitive.":"This layout and its {r} will be deleted. This cannot be undone.","Ce parcours sera effacé. Action définitive.":"This layout will be deleted. This cannot be undone.","Ajoutée à <b>{c}</b> · {l}, qui compte maintenant {r}.":"Added to <b>{c}</b> · {l}, which now has {r}.","Continue comme ça.":"Keep it up.","stable":"steady"});Object.assign(LANGS.es,{"{n} partie":"{n} partida","{n} parties":"{n} partidas","Un golf <b>{b}</b> est déjà enregistré ({c}).":"Ya hay un campo <b>{b}</b> guardado ({c}).","Tu peux regrouper les deux : les {c} de « {a} » seront déplacées dedans.":"Puedes unir los dos: las {c} de «{a}» se moverán a él.","Les parcours qui portent le même nom, le même nombre de trous et les mêmes pars sont réunis ; les autres sont conservés à part, tu pourras les fusionner ensuite.":"Los recorridos con el mismo nombre, el mismo número de hoyos y los mismos pares se unen; los demás se conservan aparte y podrás fusionarlos después.","Supprimer {n} ?":"¿Eliminar {n}?","Ce golf, ses {l} parcours et ses {r} seront effacés. Action définitive.":"Este campo, sus {l} recorrido(s) y sus {r} se eliminarán. Acción definitiva.","« {b} » existe déjà sur {c}, mais en <b>{h} trous</b> alors que celui-ci en compte <b>{g}</b>.":"«{b}» ya existe en {c}, pero con <b>{h} hoyos</b> mientras que este tiene <b>{g}</b>.","Impossible de les regrouper : choisis un autre nom pour les distinguer.":"No se pueden unir: elige otro nombre para distinguirlos.","« {b} » est déjà enregistré sur {c} en {h} trous, <b>avec exactement les mêmes pars</b>.":"«{b}» ya está guardado en {c} con {h} hoyos, <b>con exactamente los mismos pares</b>.","Les {a} de ce parcours seront ajoutées aux {b} de « {n} ».":"Las {a} de este recorrido se añadirán a las {b} de «{n}».","« {b} » existe déjà sur {c} ({p}), mais <b>{d} trous ont un par différent</b>.":"«{b}» ya existe en {c} ({p}), pero <b>{d} hoyos tienen un par distinto</b>.","« {b} » existe déjà sur {c} ({p}), mais <b>{d} trou a un par différent</b>.":"«{b}» ya existe en {c} ({p}), pero <b>{d} hoyo tiene un par distinto</b>.","Pour chaque trou : le par à gauche, ton score à droite. Laisse le score vide si le trou n'a pas été joué.":"Para cada hoyo: el par a la izquierda, tu resultado a la derecha. Deja el resultado vacío si no se jugó el hoyo.","Ce parcours et ses {r} seront effacés. Action définitive.":"Este recorrido y sus {r} se eliminarán. Acción definitiva.","Ce parcours sera effacé. Action définitive.":"Este recorrido se eliminará. Acción definitiva.","Ajoutée à <b>{c}</b> · {l}, qui compte maintenant {r}.":"Añadida a <b>{c}</b> · {l}, que ahora tiene {r}.","Continue comme ça.":"Sigue así.","stable":"estable"});Object.assign(LANGS.de,{"{n} partie":"{n} Runde","{n} parties":"{n} Runden","Un golf <b>{b}</b> est déjà enregistré ({c}).":"Ein Golfplatz <b>{b}</b> ist bereits gespeichert ({c}).","Tu peux regrouper les deux : les {c} de « {a} » seront déplacées dedans.":"Du kannst beide zusammenführen: die {c} von „{a}“ werden dorthin verschoben.","Les parcours qui portent le même nom, le même nombre de trous et les mêmes pars sont réunis ; les autres sont conservés à part, tu pourras les fusionner ensuite.":"Plätze mit gleichem Namen, gleicher Lochzahl und gleichem Par werden zusammengelegt; die anderen bleiben getrennt, du kannst sie danach zusammenführen.","Supprimer {n} ?":"{n} löschen?","Ce golf, ses {l} parcours et ses {r} seront effacés. Action définitive.":"Dieser Golfplatz, seine {l} Platz/Plätze und seine {r} werden gelöscht. Das kann nicht rückgängig gemacht werden.","« {b} » existe déjà sur {c}, mais en <b>{h} trous</b> alors que celui-ci en compte <b>{g}</b>.":"„{b}“ gibt es bereits bei {c}, aber mit <b>{h} Löchern</b>, während dieser <b>{g}</b> hat.","Impossible de les regrouper : choisis un autre nom pour les distinguer.":"Sie können nicht zusammengeführt werden: Wähle einen anderen Namen, um sie zu unterscheiden.","« {b} » est déjà enregistré sur {c} en {h} trous, <b>avec exactement les mêmes pars</b>.":"„{b}“ ist bei {c} bereits mit {h} Löchern gespeichert, <b>mit genau denselben Par-Werten</b>.","Les {a} de ce parcours seront ajoutées aux {b} de « {n} ».":"Die {a} dieses Platzes werden zu den {b} von „{n}“ hinzugefügt.","« {b} » existe déjà sur {c} ({p}), mais <b>{d} trous ont un par différent</b>.":"„{b}“ gibt es bereits bei {c} ({p}), aber <b>{d} Löcher haben ein anderes Par</b>.","« {b} » existe déjà sur {c} ({p}), mais <b>{d} trou a un par différent</b>.":"„{b}“ gibt es bereits bei {c} ({p}), aber <b>{d} Loch hat ein anderes Par</b>.","Pour chaque trou : le par à gauche, ton score à droite. Laisse le score vide si le trou n'a pas été joué.":"Für jedes Loch: Par links, dein Ergebnis rechts. Lass das Ergebnis leer, wenn das Loch nicht gespielt wurde.","Ce parcours et ses {r} seront effacés. Action définitive.":"Dieser Platz und seine {r} werden gelöscht. Das kann nicht rückgängig gemacht werden.","Ce parcours sera effacé. Action définitive.":"Dieser Platz wird gelöscht. Das kann nicht rückgängig gemacht werden.","Ajoutée à <b>{c}</b> · {l}, qui compte maintenant {r}.":"Hinzugefügt zu <b>{c}</b> · {l}, mit jetzt {r}.","Continue comme ça.":"Weiter so.","stable":"stabil"});Object.assign(LANGS.en,{"7 jours d'essai gratuit, puis sans engagement, résiliable à tout moment.":"7-day free trial, then no commitment, cancel anytime.","Un coup de moins":"One stroke less","Un coup de plus":"One stroke more","Configuration Firebase à compléter dans le fichier avant de pouvoir se connecter.":"Firebase configuration must be completed in the file before signing in.","Indique ton adresse e-mail.":"Enter your email address.","Mot de passe : 6 caractères minimum.":"Password: 6 characters minimum.","Choisis un prénom ou un pseudo.":"Pick a first name or nickname.","Un compte est déjà enregistré avec <b>{e}</b> et un mot de passe.":"An account is already registered with <b>{e}</b> and a password.","Ton mot de passe":"Your password","Indique ton mot de passe.":"Enter your password.","Entre d'abord ton e-mail, puis reclique sur « Mot de passe oublié ».":"Enter your email first, then tap “Forgot your password?” again.","Pour confirmer que c'est bien toi":"To confirm it’s really you","Nouveau mot de passe : 6 caractères minimum.":"New password: 6 characters minimum.","Les deux nouveaux mots de passe ne correspondent pas.":"The two new passwords don’t match.","Le nouveau mot de passe est identique à l'ancien.":"The new password is the same as the old one.","Un e-mail vient d'être envoyé à <b>{e}</b>. Clique sur le lien qu'il contient pour valider le changement.":"An email has just been sent to <b>{e}</b>. Tap the link inside to confirm the change.","Accès bêta-testeur":"Beta tester access","Accès complet conservé, sans abonnement. Merci d'avoir été là au début.":"Full access kept, no subscription. Thank you for being there at the start.","Période d'essai":"Trial period","Statistiques détaillées verrouillées":"Detailed statistics locked","Connecté·e en tant que":"Signed in as","Ton compte utilise la connexion Google : l'adresse e-mail et le mot de passe se gèrent depuis ton compte Google.":"Your account uses Google sign-in: email and password are managed from your Google account.","Mesure d'audience":"Usage measurement","On aimerait mesurer l'usage de l'app pour l'améliorer.":"We’d like to measure how the app is used to improve it.","En savoir plus":"Learn more"});Object.assign(LANGS.es,{"7 jours d'essai gratuit, puis sans engagement, résiliable à tout moment.":"7 días de prueba gratuita, luego sin compromiso, cancela cuando quieras.","Un coup de moins":"Un golpe menos","Un coup de plus":"Un golpe más","Configuration Firebase à compléter dans le fichier avant de pouvoir se connecter.":"Hay que completar la configuración de Firebase en el archivo antes de poder iniciar sesión.","Indique ton adresse e-mail.":"Introduce tu correo electrónico.","Mot de passe : 6 caractères minimum.":"Contraseña: mínimo 6 caracteres.","Choisis un prénom ou un pseudo.":"Elige un nombre o un apodo.","Un compte est déjà enregistré avec <b>{e}</b> et un mot de passe.":"Ya hay una cuenta registrada con <b>{e}</b> y una contraseña.","Ton mot de passe":"Tu contraseña","Indique ton mot de passe.":"Introduce tu contraseña.","Entre d'abord ton e-mail, puis reclique sur « Mot de passe oublié ».":"Introduce primero tu correo y vuelve a pulsar «¿Olvidaste tu contraseña?».","Pour confirmer que c'est bien toi":"Para confirmar que eres tú","Nouveau mot de passe : 6 caractères minimum.":"Nueva contraseña: mínimo 6 caracteres.","Les deux nouveaux mots de passe ne correspondent pas.":"Las dos contraseñas nuevas no coinciden.","Le nouveau mot de passe est identique à l'ancien.":"La nueva contraseña es igual a la anterior.","Un e-mail vient d'être envoyé à <b>{e}</b>. Clique sur le lien qu'il contient pour valider le changement.":"Se ha enviado un correo a <b>{e}</b>. Pulsa el enlace que contiene para confirmar el cambio.","Accès bêta-testeur":"Acceso de probador beta","Accès complet conservé, sans abonnement. Merci d'avoir été là au début.":"Acceso completo conservado, sin suscripción. Gracias por estar ahí desde el principio.","Période d'essai":"Período de prueba","Statistiques détaillées verrouillées":"Estadísticas detalladas bloqueadas","Connecté·e en tant que":"Sesión iniciada como","Ton compte utilise la connexion Google : l'adresse e-mail et le mot de passe se gèrent depuis ton compte Google.":"Tu cuenta usa el inicio de sesión con Google: el correo y la contraseña se gestionan desde tu cuenta de Google.","Mesure d'audience":"Medición de audiencia","On aimerait mesurer l'usage de l'app pour l'améliorer.":"Nos gustaría medir el uso de la app para mejorarla.","En savoir plus":"Más información"});Object.assign(LANGS.de,{"7 jours d'essai gratuit, puis sans engagement, résiliable à tout moment.":"7 Tage kostenlos testen, danach ohne Bindung, jederzeit kündbar.","Un coup de moins":"Ein Schlag weniger","Un coup de plus":"Ein Schlag mehr","Configuration Firebase à compléter dans le fichier avant de pouvoir se connecter.":"Die Firebase-Konfiguration muss in der Datei ergänzt werden, bevor du dich anmelden kannst.","Indique ton adresse e-mail.":"Gib deine E-Mail-Adresse ein.","Mot de passe : 6 caractères minimum.":"Passwort: mindestens 6 Zeichen.","Choisis un prénom ou un pseudo.":"Wähle einen Vornamen oder Spitznamen.","Un compte est déjà enregistré avec <b>{e}</b> et un mot de passe.":"Mit <b>{e}</b> ist bereits ein Konto mit Passwort registriert.","Ton mot de passe":"Dein Passwort","Indique ton mot de passe.":"Gib dein Passwort ein.","Entre d'abord ton e-mail, puis reclique sur « Mot de passe oublié ».":"Gib zuerst deine E-Mail-Adresse ein und tippe dann erneut auf „Passwort vergessen?“.","Pour confirmer que c'est bien toi":"Zur Bestätigung, dass du es bist","Nouveau mot de passe : 6 caractères minimum.":"Neues Passwort: mindestens 6 Zeichen.","Les deux nouveaux mots de passe ne correspondent pas.":"Die beiden neuen Passwörter stimmen nicht überein.","Le nouveau mot de passe est identique à l'ancien.":"Das neue Passwort ist mit dem alten identisch.","Un e-mail vient d'être envoyé à <b>{e}</b>. Clique sur le lien qu'il contient pour valider le changement.":"Eine E-Mail wurde an <b>{e}</b> gesendet. Tippe auf den Link darin, um die Änderung zu bestätigen.","Accès bêta-testeur":"Beta-Tester-Zugang","Accès complet conservé, sans abonnement. Merci d'avoir été là au début.":"Voller Zugang bleibt erhalten, ohne Abo. Danke, dass du von Anfang an dabei warst.","Période d'essai":"Testzeitraum","Statistiques détaillées verrouillées":"Detaillierte Statistiken gesperrt","Connecté·e en tant que":"Angemeldet als","Ton compte utilise la connexion Google : l'adresse e-mail et le mot de passe se gèrent depuis ton compte Google.":"Dein Konto nutzt die Google-Anmeldung: E-Mail-Adresse und Passwort werden über dein Google-Konto verwaltet.","Mesure d'audience":"Nutzungsmessung","On aimerait mesurer l'usage de l'app pour l'améliorer.":"Wir möchten die Nutzung der App messen, um sie zu verbessern.","En savoir plus":"Mehr erfahren"});}catch(e){}</script>
+<script>(function(){var l=document.querySelector("div.legend:not(.sclegend)");if(!l)return;document.querySelectorAll(".sclegend").forEach(function(x){x.className="legend";x.innerHTML=l.innerHTML;});})();</script>
+<script>
+/* Bêta 2 : saisie détaillée du trou (putts, fairway, green, club) pour le joueur actif. */
+(function(){
+  var $=function(q){return document.querySelector(q);};
+  var host=document.getElementById('holeExtra'); if(!host) return;
+  host.innerHTML=
+    '<div class="xputt"><span>Putts</span><div class="xst"><button type="button" id="xpM" aria-label="Un putt de moins">−</button><b id="xpV">—</b><button type="button" id="xpP" aria-label="Un putt de plus">+</button></div></div>'+
+    '<div class="xtiles">'+
+      '<button type="button" class="xt" id="xFw"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21v-6M7 15c-3 0-4-3-2.2-5 .2-3 3.200-4.200 5-2.600C11.800 5 15.500 5.600 16 8.500c2.500.6 3 4.500.5 5.800-1 .6-2.200.9-3.500.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Fairway</b><span id="xFwV">—</span></button>'+
+      '<button type="button" class="xt" id="xGr"><svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="18" rx="8" ry="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 17V5l6 2.500-6 2.500" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Green</b><span id="xGrV">—</span></button>'+
+      '<label class="xt" id="xCl"><svg viewBox="0 0 24 24" fill="none"><path d="M18 3l-7.500 13.500M10 17.500c-2.500.5-5 .5-5.500 2.500 1 1 4 1 6.500.2z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Club</b><input id="xClV" type="text" maxlength="10" placeholder="—" autocomplete="off"></label>'+
+    '</div>';
+  function key(){return S.active+':'+S.cur;}
+  function get(){ S.x=S.x||{}; return S.x[key()]||(S.x[key()]={}); }
+  function put(k,v){ var o=get(); if(v===null||v===''||v===undefined) delete o[k]; else o[k]=v; save(); render(); }
+  function yn(v){return v===1?'Oui':v===0?'Non':'—';}
+  function render(){
+    if(typeof S==='undefined'||!S||!S.players) return;
+    var o=(S.x&&S.x[key()])||{};
+    $('#xpV').textContent=(typeof o.pt==='number')?o.pt:'—';
+    $('#xFwV').textContent=yn(o.fw); $('#xGrV').textContent=yn(o.gr);
+    $('#xFw').classList.toggle('on',o.fw===1); $('#xGr').classList.toggle('on',o.gr===1);
+    $('#xFw').classList.toggle('no',o.fw===0); $('#xGr').classList.toggle('no',o.gr===0);
+    var inp=$('#xClV'); if(document.activeElement!==inp) inp.value=o.cl||'';
+  }
+  function cyc(v){ return v===undefined?1:(v===1?0:null); }
+  $('#xpM').addEventListener('click',function(){ var o=get(); var v=(typeof o.pt==='number')?o.pt-1:0; put('pt',v<0?null:v); });
+  $('#xpP').addEventListener('click',function(){ var o=get(); put('pt',(typeof o.pt==='number')?Math.min(9,o.pt+1):1); });
+  $('#xFw').addEventListener('click',function(){ put('fw',cyc(get().fw)); });
+  $('#xGr').addEventListener('click',function(){ put('gr',cyc(get().gr)); });
+  $('#xClV').addEventListener('change',function(){ put('cl',this.value.trim()); });
+  ['renderAll','renderDots'].forEach(function(n){
+    try{ var f=window[n]; if(typeof f==='function') window[n]=function(){ var r=f.apply(this,arguments); try{render();}catch(e){} return r; }; }catch(e){}
+  });
+  render();
+})();
+
+/* Bêta 2 : pastilles joueurs, choix 9/18 trous, navigation entre trous. */
+(function(){
+  var $=function(q){return document.querySelector(q);};
+  function nbJ(){return parseInt($('#pVal').textContent,10)||1;}
+  function syncChips(){
+    var n=nbJ(); document.querySelectorAll('#pChips button').forEach(function(b){b.classList.toggle('on',+b.dataset.n===n);});
+  }
+  document.querySelectorAll('#pChips button').forEach(function(b){
+    b.addEventListener('click',function(){
+      var t=+b.dataset.n,g=0;
+      while(nbJ()<t&&g++<6)$('#pPlus').click();
+      while(nbJ()>t&&g++<12)$('#pMinus').click();
+      syncChips();
+    });
+  });
+  new MutationObserver(syncChips).observe($('#pVal'),{childList:true,characterData:true,subtree:true});
+  syncChips();
+  function syncHoles(){
+    var h=(typeof nHoles!=='undefined')?nHoles:18;
+    if(typeof layoutSel!=='undefined'&&layoutSel&&layoutSel.holes)h=layoutSel.holes;
+    document.querySelectorAll('#holeTog button').forEach(function(b){b.classList.toggle('on',+b.dataset.h===h);});
+    var hv=document.getElementById('hV'); if(hv) hv.textContent=h;
+  }
+  function setN(n){ try{ nHoles=Math.min(36,Math.max(1,n)); layoutSel=null; fieldsUI(); }catch(e){} syncHoles(); }
+  $('#hM').addEventListener('click',function(){ setN((parseInt($('#hV').textContent,10)||18)-1); });
+  $('#hP').addEventListener('click',function(){ setN((parseInt($('#hV').textContent,10)||18)+1); });
+  document.querySelectorAll('#holeTog button').forEach(function(b){
+    b.addEventListener('click',function(){
+      try{ nHoles=+b.dataset.h; layoutSel=null; fieldsUI(); }catch(e){}
+      syncHoles();
+    });
+  });
+  new MutationObserver(syncHoles).observe($('#fLayout'),{childList:true,characterData:true,subtree:true});
+  syncHoles();
+})();
+
+
+/* Bêta 2 : résumé en tête des statistiques (parties, moyenne, évolution). */
+(function(){
+  function fmt(d){var v=Math.round(d*10)/10;return (v>0?'+':v<0?'\u2212':'')+Math.abs(v).toString().replace('.',',');}
+  function suExtra(){
+    var body=document.getElementById('stBody'); if(!body) return;
+    var old=document.getElementById('suSum'); if(old) old.remove();
+    var cid=document.getElementById('stCourse').value, lid=(document.getElementById('stLayout')||{}).value;
+    var pts=[];
+    allRounds().forEach(function(e){
+      if(cid!=='all'&&e.c.id!==cid) return;
+      if(lid&&lid!=='all'&&e.r.layoutId!==lid) return;
+      var p=e.r.players&&e.r.players[0]; if(!p||!Array.isArray(p.scores)) return;
+      var d=0,n=0; for(var h=0;h<e.H;h++){var s=p.scores[h]; if(typeof s==='number'){d+=s-(e.r.pars[h]||4);n++;}}
+      if(n) pts.push({t:+new Date(e.r.date)||0,d:d,n:n});
+    });
+    if(!pts.length) return;
+    pts.sort(function(a,b){return a.t-b.t;});
+    pts=pts.slice(-14);
+    var avg=pts.reduce(function(a,b){return a+(b.n?b.d*18/b.n:b.d);},0)/pts.length;
+    var W=320,H=150,L=34,R=10,T=10,Bm=26;
+    var mn=Math.min(0,Math.min.apply(null,pts.map(function(p){return p.d;}))), mx=Math.max(0,Math.max.apply(null,pts.map(function(p){return p.d;})));
+    mn=Math.floor(mn/2)*2; mx=Math.ceil(mx/2)*2; if(mx===mn){mx+=2;}
+    function Y(v){return T+(mx-v)*(H-T-Bm)/(mx-mn);}
+    function X(i){return L+(pts.length>1?i*(W-L-R)/(pts.length-1):(W-L-R)/2);}
+    var xy=pts.map(function(p,i){return [X(i),Y(p.d)];});
+    var line=xy.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
+    var y0=Y(0).toFixed(1);
+    var area='M'+xy[0][0].toFixed(1)+','+y0+' L'+line.replace(/ /g,' L')+' L'+xy[xy.length-1][0].toFixed(1)+','+y0+' Z';
+    var dots=xy.map(function(q){return '<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="3" fill="#073D25"/>';}).join('');
+    var grid='',step=Math.max(2,Math.round((mx-mn)/4/2)*2);
+    for(var v=mn;v<=mx;v+=step){ var yy=Y(v).toFixed(1);
+      grid+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" stroke="'+(v===0?'#126438':'#E7DFC9')+'" stroke-width="'+(v===0?1.4:1)+'"'+(v===0?' stroke-dasharray="4 3"':'')+'/>'+
+            '<text x="'+(L-6)+'" y="'+(+yy+3.5)+'" text-anchor="end" font-size="9.5" font-weight="700" fill="#89918A">'+(v>0?'+':v<0?'−':'')+Math.abs(v)+'</text>';
+    }
+    function dlab(t){ var d=new Date(t); return isNaN(d)?'':('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2); }
+    var xl='';
+    var idx=pts.length<=5?pts.map(function(_,i){return i;}):[0,Math.floor((pts.length-1)/3),Math.floor(2*(pts.length-1)/3),pts.length-1];
+    idx.forEach(function(i){ xl+='<text x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="'+(i===pts.length-1&&pts.length>1?'end':'middle')+'" font-size="9.5" font-weight="700" fill="#89918A">'+dlab(pts[i].t)+'</text>'; });
+    var el=document.createElement('div'); el.id='suSum';
+    el.innerHTML='<div class="sumcards"><div><span>'+window.T('Parties')+'</span><b>'+pts.length+'</b></div><div><span>'+window.T('Moy. 18 trous')+'</span><b>'+fmt(avg)+'</b></div></div>'+
+      '<p class="flabel" style="margin:14px 0 6px">'+window.T('Évolution du score')+' <small style="font-weight:600;letter-spacing:0;text-transform:none;color:#89918A">'+window.T('(écart au par)')+'</small></p>'+
+      '<svg class="suchart" viewBox="0 0 '+W+' '+H+'">'+grid+'<path d="'+area+'" fill="rgba(128,201,54,.22)"/><polyline points="'+line+'" fill="none" stroke="#126438" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>'+dots+xl+'</svg>';
+    body.insertBefore(el,body.firstChild);
+  }
+  if(typeof renderStats==='function'){
+    var _rs=renderStats;
+    renderStats=function(){var r=_rs.apply(this,arguments); try{suExtra();}catch(e){} return r;};
+  }
+})();
+</script>
+<script>(function(){
+  var X={en:{'Nombre de joueurs':'Number of players','Moy. 18 trous':'Avg. 18 holes','9 trous':'9 holes','18 trous':'18 holes','Évolution du score':'Score trend','(écart au par)':'(vs par)','Coups':'Strokes'},
+    es:{'Nombre de joueurs':'Número de jugadores','Moy. 18 trous':'Media 18 hoyos','9 trous':'9 hoyos','18 trous':'18 hoyos','Évolution du score':'Evolución del resultado','(écart au par)':'(respecto al par)','Coups':'Golpes'},
+    de:{'Nombre de joueurs':'Anzahl Spieler','Moy. 18 trous':'Schnitt 18 Loch','9 trous':'9 Löcher','18 trous':'18 Löcher','Évolution du score':'Scoreverlauf','(écart au par)':'(zum Par)','Coups':'Schläge'}};
+  try{ for(var l in X) if(typeof LANGS!=='undefined'&&LANGS[l]) Object.assign(LANGS[l],X[l]); }catch(e){}
+  try{ appliquerLangue(); }catch(e){}
+  function dial(){ document.querySelectorAll('.dial').forEach(function(d){ d.setAttribute('data-c',T('Coups')); }); }
+  dial(); try{ new MutationObserver(dial).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+})();</script>
+<script>
+/* Bêta 2 : l'onglet Stats du Télémètre demande l'écran des statistiques. */
+window.addEventListener('message', function(e){
+  if(e.data === 'su:stats'){ try{ openStats(); }catch(err){} try{ parent.postMessage({su:'shown',view:'stats'},'*'); }catch(err){} }
+  if(e.data === 'su:score'){ try{ closeModal(); (S&&S.players)?openGame():show('setup'); }catch(err){} try{ parent.postMessage({su:'shown',view:'score'},'*'); }catch(err){} }
+});
+</script>
 </body>
 </html>
