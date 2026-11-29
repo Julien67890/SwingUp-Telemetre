@@ -287,6 +287,7 @@ body.tuto-on #consent,body.tuto-on #freeBar{display:none!important}
 #cam{position:fixed;inset:0;z-index:3000;background:#000;color:#fff;font-family:'Outfit',sans-serif}
 #cam.hidden{display:none}
 #camVideo,#camOver{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#camVideo{transform-origin:50% 50%}
 #camTop{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;gap:8px;font-size:.85rem;pointer-events:none}
 #camTop span{background:rgba(0,0,0,.55);padding:4px 9px;border-radius:5px}
 #camMsg{position:absolute;left:10px;right:10px;bottom:64px;background:rgba(19,54,31,.92);border:1.5px solid var(--gold);
@@ -690,9 +691,10 @@ body.tuto-on #scPeek{display:none}
   <div id="camSet" class="hidden">
     <label><span data-t>Hauteur du téléphone</span><input type="number" id="camH" step="0.1" min="0.2" max="2.5"> m</label>
     <label><span data-t>Distance jusqu'à la balle</span><input type="number" id="camD" step="0.1" min="0.8" max="6"> m</label>
-    <label><span data-t>Champ de vision (côté long)</span><input type="number" id="camF" step="1" min="40" max="120"> °</label>
+    <label><span data-t>Champ de vision (côté long, sans zoom)</span><input type="number" id="camF" step="1" min="40" max="120"> °</label>
   </div>
   <div id="camBtns">
+    <button class="mini ghost" id="camZoom">Zoom 1×</button>
     <button class="mini ghost" id="camGear" data-t>Réglages</button>
     <button class="mini ghost" id="camRedo" data-t>Refaire</button>
     <button class="mini" id="camOk" data-t>Valider</button>
@@ -4037,6 +4039,7 @@ async function updateZoneAlti(zt){
 /* Bloc « club conseillé », commun au green et aux zones. */
 function zRender(target, where, dz){
   const p = pickClub(target);
+  S.conseil = p ? p.club : null;   /* club du coup pour « Où est ma balle » */
   if (!p){
     $("clubIcon").innerHTML = ""; $("clubName").textContent = L_("Sac vide"); $("clubPct").textContent = "";
     $("clubMeta").textContent = L_("Réglez vos distances dans SAC"); return;
@@ -4653,13 +4656,18 @@ function welford(o, v){ o.n = (o.n || 0) + 1; const d = v - (o.m || 0); o.m = (o
 const ecart = o => (o && o.n > 1) ? Math.sqrt(o.s / (o.n - 1)) : null;
 
 const ballClubs = () => S.bag.filter(c => c.on && c.d > 0).sort((a,b) => b.d - a.d);
+/* Cible du viseur : la zone visée si le coup en a une, sinon le centre du green. */
 function ballGreenBearing(){
   if (!S.sel || !B.start || !S.sel.coords || !S.sel.coords.length) return null;
-  const c = ctr(S.sel.coords), [x,y] = loc(c[0], c[1], B.start.lat, B.start.lon);
+  let c = ctr(S.sel.coords);
+  try{ const z = zPlan(S.sel).pts[0]; if (z) c = [z[0], z[1]]; }catch(e){}
+  const [x,y] = loc(c[0], c[1], B.start.lat, B.start.lon);
   return Math.hypot(x, y) > 5 ? { b:brg(x, y), d:Math.hypot(x, y) } : null;
 }
+/* Club joué = club conseillé affiché par le Télémètre. */
 function ballDefaultClub(){
   const list = ballClubs(); if (!list.length) return null;
+  if (S.conseil && list.some(c => c.n === S.conseil.n)) return S.conseil;
   const g = ballGreenBearing();
   if (g){ const p = pickClub(g.d); if (p && p.club) return p.club; }
   return list[0];
@@ -4715,9 +4723,10 @@ function ballGuide(){
 }
 const chip = (act, val, label, on) => '<button data-act="' + act + '" data-v="' + esc(val) + '"' + (on ? ' class="on"' : '') + '>' + esc(label) + '</button>';
 
+function ballFrappeTxt(f){ const x = FRAPPES.find(p => p[1] === f); return L_(x ? x[0] : "Pleine"); }
 function ballRender(){
   const el = $("ball"); if (!el) return;
-  if (!B.step){ el.classList.remove("on"); el.innerHTML = ""; return; }
+  if (!B.step || B.step === "camera"){ el.classList.remove("on"); el.innerHTML = ""; return; }
   let h = '<h4>' + esc(L_("Où est ma balle ?")) + '</h4>';
   if (B.step === "done" && B.result){
     const r = B.result, cote = Math.abs(r.lateral) < 2 ? L_("dans l'axe") : (uR(Math.abs(r.lateral)) + " " + UNITE + " " + (r.lateral > 0 ? L_("à droite") : L_("à gauche")));
@@ -4726,19 +4735,10 @@ function ballRender(){
       + '<div class="row"><button class="mini" data-act="again">' + esc(L_("Nouveau coup")) + '</button><button class="mini ghost" data-act="close">' + esc(L_("Fermer")) + '</button></div>';
     el.innerHTML = h; el.classList.add("on"); return;
   }
-  h += '<div><div class="bl">' + esc(L_("Club joué")) + '</div><div class="chips">'
-    + ballClubs().map(c => chip("club", c.n, L_(c.n), B.club && B.club.n === c.n)).join("") + '</div></div>';
-  h += '<div><div class="bl">' + esc(L_("Frappe")) + '</div><div class="chips">'
-    + FRAPPES.map(f => chip("frappe", f[1], L_(f[0]), B.frappe === f[1])).join("") + '</div></div>';
-  h += '<div><div class="bl">' + esc(L_("Direction de la balle")) + '</div><div class="chips">'
-    + (ballGreenBearing() ? chip("dir", "green", L_("Vers le green"), B.dirMode === "green") : "")
-    + (ballGreenBearing() ? chip("dir", "camera", L_("Caméra"), B.dirMode === "camera") : "")
-    + chip("dir", "compass", L_("Boussole"), B.dirMode === "compass")
-    + chip("dir", "tap", L_("Toucher la carte"), B.dirMode === "tap") + '</div></div>';
-  if (B.waitTap === "dir") h += '<div class="info">' + esc(L_("Touchez la carte dans la direction où la balle est partie.")) + '</div>';
-  else if (B.waitTap === "found") h += '<div class="info">' + esc(L_("Touchez la carte à l'endroit exact de la balle.")) + '</div>';
-  else if (B.dirMode === "compass" && B.bearing == null) h += '<div class="info">' + esc(L_("Pointez le haut du téléphone vers la balle, puis touchez Boussole.")) + '</div>';
-  if (B.dirMode === "camera" && B.cam) h += '<div class="info">' + esc(camResume(B.cam)) + '</div>';
+  h += '<div class="info"><b>' + esc(L_(B.club.n)) + '</b> · ' + esc(L_("frappe")) + ' ' + esc(ballFrappeTxt(B.frappe).toLowerCase())
+    + (B.frappeWhy ? ' (' + esc(B.frappeWhy) + ')' : '') + '</div>';
+  if (B.cam) h += '<div class="info">' + esc(camResume(B.cam)) + '</div>';
+  if (B.waitTap === "found") h += '<div class="info">' + esc(L_("Touchez la carte à l'endroit exact de la balle.")) + '</div>';
   if (B.bearing != null && B.pred){
     const g = ballGuide(), p = B.pred;
     h += '<div class="row" style="align-items:center">'
@@ -4748,15 +4748,14 @@ function ballRender(){
       + (p.n ? ' · ' + esc(L_("{n} coup(s) appris", { n:p.n })) : '') + '</div></div></div>'
       + '<div class="row"><button class="mini" data-act="found">' + esc(L_("Trouvée ici")) + '</button>'
       + '<button class="mini ghost" data-act="foundTap">' + esc(L_("Pointer")) + '</button>'
+      + '<button class="mini ghost" data-act="again">' + esc(L_("Refaire")) + '</button>'
       + '<button class="mini ghost" data-act="close">' + esc(L_("Fermer")) + '</button></div>';
-  } else {
-    h += '<div class="row"><button class="mini ghost" data-act="close">' + esc(L_("Fermer")) + '</button></div>';
   }
   el.innerHTML = h; el.classList.add("on");
 }
 
 function ballSetBearing(b, mode){
-  B.bearing = b; B.dirMode = mode; B.waitTap = null; B.found = null;
+  B.bearing = b; B.dirMode = mode; B.waitTap = null; B.found = null; B.step = "guide";
   ballDraw(true); ballRender();
 }
 function ballFound(lat, lon){
@@ -4778,16 +4777,20 @@ function ballFound(lat, lon){
   B.step = "done"; B.waitTap = null;
   ballDraw(false); ballRender();
 }
+/* BALLE : départ figé au GPS, club = club conseillé, puis caméra directe. */
 function ballOpen(){
   if (!S.pos){ toast(L_("Position GPS nécessaire.")); return; }
   B.start = { lat:S.pos.lat, lon:S.pos.lon };
-  B.club = ballDefaultClub(); B.frappe = 1; B.bearing = null; B.dirMode = null;
-  B.waitTap = null; B.found = null; B.result = null; B.pred = null; B.cam = null; B.step = "setup";
-  if (!B.club){ toast(L_("Sac vide")); B.step = null; return; }
+  B.club = ballDefaultClub(); B.frappe = 1; B.frappeWhy = ""; B.bearing = null; B.dirMode = null;
+  B.waitTap = null; B.found = null; B.result = null; B.pred = null; B.cam = null;
+  if (!B.club){ toast(L_("Sac vide")); B.start = null; return; }
+  if (!ballGreenBearing()){ toast(L_("Sélectionnez d'abord un green ou une zone : c'est la cible à viser avec la caméra.")); B.start = null; return; }
+  B.step = "camera";
   $("bBall").classList.add("armed");
   ballDraw(false); ballRender();
   clearInterval(B.timer);
-  B.timer = setInterval(() => { if (B.step === "setup" && B.bearing != null && !B.waitTap) ballRender(); }, 1000);
+  B.timer = setInterval(() => { if (B.step === "guide" && !B.waitTap) ballRender(); }, 1000);
+  camOpen();
 }
 function ballClose(){
   B.step = null; B.start = null; B.bearing = null; B.waitTap = null;
@@ -4798,12 +4801,8 @@ function ballClose(){
 }
 /* Appelé en tête de tap() : renvoie true si le toucher était pour nous. */
 function ballTap(ll){
-  if (!B.step || !B.waitTap) return false;
-  if (B.waitTap === "dir"){
-    const [x,y] = loc(ll.lat, ll.lng, B.start.lat, B.start.lon);
-    if (Math.hypot(x, y) < 5){ toast(L_("Touchez plus loin du départ.")); return true; }
-    ballSetBearing(brg(x, y), "tap");
-  } else if (B.waitTap === "found") ballFound(ll.lat, ll.lng);
+  if (!B.step || B.waitTap !== "found") return false;
+  ballFound(ll.lat, ll.lng);
   return true;
 }
 (function ballBind(){
@@ -4811,18 +4810,8 @@ function ballTap(ll){
   const el = $("ball"); if (!el) return;
   el.addEventListener("click", e => {
     const t = e.target.closest("[data-act]"); if (!t) return;
-    const act = t.dataset.act, v = t.dataset.v;
-    if (act === "club"){ B.club = ballClubs().find(c => c.n === v) || B.club; ballDraw(false); ballRender(); }
-    else if (act === "frappe"){ B.frappe = Number(v); ballDraw(false); ballRender(); }
-    else if (act === "dir"){
-      if (v === "green"){ const g = ballGreenBearing(); if (g) ballSetBearing(g.b, "green"); }
-      else if (v === "camera"){ camOpen(); }
-      else if (v === "compass"){
-        if (S.heading == null){ toast(L_("Boussole indisponible sur cet appareil.")); return; }
-        ballSetBearing(S.heading, "compass");
-      } else { B.dirMode = "tap"; B.waitTap = "dir"; ballRender(); }
-    }
-    else if (act === "found"){ if (S.pos) ballFound(S.pos.lat, S.pos.lon); else toast(L_("Position GPS nécessaire.")); }
+    const act = t.dataset.act;
+    if (act === "found"){ if (S.pos) ballFound(S.pos.lat, S.pos.lon); else toast(L_("Position GPS nécessaire.")); }
     else if (act === "foundTap"){ B.waitTap = "found"; ballRender(); }
     else if (act === "again") ballOpen();
     else if (act === "close") ballClose();
@@ -4934,7 +4923,10 @@ function camResume(c){
 
 /* ---------- image ---------- */
 function camGray(){
-  C.ctx.drawImage(C.video, 0, 0, C.W, C.H);
+  /* Zoom numérique : on analyse le centre de l'image, affiché agrandi
+     d'autant à l'écran (la correspondance écran ↔ analyse ne change pas). */
+  const v = C.video, z = C.dz || 1, sw = v.videoWidth / z, sh = v.videoHeight / z;
+  C.ctx.drawImage(v, (v.videoWidth - sw) / 2, (v.videoHeight - sh) / 2, sw, sh, 0, 0, C.W, C.H);
   const d = C.ctx.getImageData(0, 0, C.W, C.H).data, g = new Uint8Array(C.W * C.H);
   for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = (d[j]*77 + d[j+1]*150 + d[j+2]*29) >> 8;
   return g;
@@ -5000,11 +4992,47 @@ function camAnalyse(){
     bl.forEach(b => { n += b.n; sx += b.x * b.n; sy += b.y * b.n; });
     if (n >= 3) cents.push({ x:sx/n, y:sy/n });
   }
-  const sol = camSolve(pts, C.ball, C.set, C.W, C.H, camLaunchPrior(B.club));
+  const set = camSetEff();
+  const sol = camSolve(pts, C.ball, set, C.W, C.H, camLaunchPrior(B.club));
   if (!sol) return { err:L_("Balle perdue après l'impact ({n} point(s)). Essayez avec un fond plus sombre (arbres, haie) ou plus de lumière.", { n:pts.length }), pts };
-  const path = camPath(cents, C.ball, C.set, C.W, C.H);
-  const cb = camCourbe(sol.a, path);
-  return { pts, cents, alpha:sol.a, beta:sol.b, rms:sol.rms, path, face:cb.face, f2p:cb.f2p, curveFrac:cb.curveFrac, n:pts.length };
+  const path = camPath(cents, C.ball, set, C.W, C.H);
+  const cb = camCourbe(sol.a, path), fr2 = camFrappe(sol.b, C.peak);
+  return { pts, cents, alpha:sol.a, beta:sol.b, rms:sol.rms, path, face:cb.face, f2p:cb.f2p, curveFrac:cb.curveFrac,
+           n:pts.length, frappe:fr2.f, why:fr2.why };
+}
+
+function camSetEff(){
+  const z = (C.nz || 1) * (C.dz || 1);
+  return { h:C.set.h, D:C.set.D, fov:2 * Math.atan(Math.tan(C.set.fov * D2R / 2) / z) * R2D };
+}
+/* Qualité de frappe, sans saisie : balle restée basse = topée ; impact
+   nettement moins fort que les frappes pleines précédentes = moyenne.
+   Le niveau sonore des frappes pleines est mémorisé (15 derniers). */
+const CAM_SON = "ball.son.v1";
+function camSonHist(){ try{ const h = JSON.parse(Store.get(CAM_SON)); return Array.isArray(h) ? h : []; }catch(e){ return []; } }
+function camFrappe(beta, peak){
+  const h = camSonHist(), med = h.length >= 3 ? h.slice().sort((a,b) => a - b)[Math.floor(h.length / 2)] : null;
+  let r;
+  if (beta != null && beta < 4) r = { f:0.55, why:L_("balle restée basse") };
+  else if (peak && med && peak < 0.5 * med) r = { f:0.85, why:L_("impact plus faible que d'habitude") };
+  else r = { f:1, why:peak ? L_("détectée au son") : "" };
+  if (r.f === 1 && peak){ h.push(+peak.toFixed(4)); try{ Store.set(CAM_SON, JSON.stringify(h.slice(-15))); }catch(e){} }
+  return r;
+}
+const CAM_ZOOMS = [1, 1.5, 2, 3], CAM_ZKEY = "ball.camzoom.v1";
+async function camApplyZoom(z){
+  C.zoom = z; C.nz = 1; C.dz = z;
+  try{ Store.set(CAM_ZKEY, String(z)); }catch(e){}
+  const tr = C.stream && C.stream.getVideoTracks()[0];
+  const caps = tr && tr.getCapabilities ? tr.getCapabilities() : null;
+  /* Zoom de l'appareil photo s'il est proposé (plus net), sinon numérique. */
+  if (caps && caps.zoom && z >= caps.zoom.min && z <= caps.zoom.max){
+    try{ await tr.applyConstraints({ advanced:[{ zoom:z }] }); C.nz = z; C.dz = 1; }catch(e){}
+  }
+  C.video.style.transform = C.dz > 1 ? "scale(" + C.dz + ")" : "";
+  $("camZoom").textContent = "Zoom " + String(z).replace(".", LANG === "en" ? "." : ",") + "×";
+  C.W = 0; C.buf = []; C.ball = null; C.ref = null; C.res = null; $("camOk").style.display = "none";
+  if (C.on){ C.state = "aim"; camMsg(L_("Zoom {z}× : touchez la balle à l'écran.", { z:String(z).replace(".", ",") })); }
 }
 
 /* ---------- boucle vidéo ---------- */
@@ -5035,9 +5063,10 @@ function camFrame(now){
          passage du club à l'adresse ne dure pas assez pour déclencher. */
       C.absent = camPatch(g, C.ref, C.ball.x, C.ball.y, 3) > 22 ? (C.absent || 0) + 1 : 0;
       const place = C.absent >= 3;
-      if (son || place){ C.trig = t; C.after = 12; C.state = "post"; camMsg(L_("Analyse…")); }
+      if (son || place){ C.trig = t; C.after = 12; C.peak = C.an ? lv : null; C.state = "post"; camMsg(L_("Analyse…")); }
       else if (C.buf.length % 15 === 0 && camPatch(g, C.ref, C.ball.x, C.ball.y, 3) < 6) C.ref = g;
-    } else if (C.state === "post" && --C.after <= 0){
+    } else if (C.state === "post" && C.an && C.peak != null){ C.peak = Math.max(C.peak, camAudioLevel()); }
+    if (C.state === "post" && --C.after <= 0){
       C.res = camAnalyse(); C.state = "result"; camShowResult();
     }
   }
@@ -5076,7 +5105,8 @@ function camShowResult(){
   const r = C.res;
   $("camOk").style.display = (r && !r.err) ? "" : "none";
   if (!r || r.err){ camMsg(r ? r.err : L_("Aucun résultat.")); return; }
-  camMsg(camResume(r) + " · " + L_("{n} point(s) suivis", { n:r.n }) + ". " + L_("Validez pour placer la zone sur la carte."));
+  camMsg(camResume(r) + " · " + L_("frappe") + " " + ballFrappeTxt(r.frappe).toLowerCase() + (r.why ? " (" + r.why + ")" : "")
+    + " · " + L_("{n} point(s) suivis", { n:r.n }) + ". " + L_("Validez pour placer la zone sur la carte."));
 }
 function camArmText(){
   camMsg(C.an ? L_("Prêt. Frappez : l'impact est détecté au son ou quand la balle quitte sa place.") : L_("Prêt. Frappez : micro indisponible, l'impact est détecté quand la balle quitte sa place."));
@@ -5084,8 +5114,7 @@ function camArmText(){
 
 /* ---------- ouverture / fermeture ---------- */
 async function camOpen(){
-  if (!ballGreenBearing()){ toast(L_("Sélectionnez d'abord un green : il sert de cible au viseur.")); return; }
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast(L_("Caméra indisponible sur cet appareil.")); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast(L_("Caméra indisponible sur cet appareil.")); ballClose(); return; }
   C.set = camReglages(); C.buf = []; C.ball = null; C.ref = null; C.res = null; C.W = 0; C.trig = null;
   C.video = $("camVideo"); C.cv = C.cv || document.createElement("canvas"); C.ctx = C.cv.getContext("2d", { willReadFrequently:true });
   $("cam").classList.remove("hidden"); $("camOk").style.display = "none"; $("camSet").classList.add("hidden");
@@ -5093,12 +5122,16 @@ async function camOpen(){
   camMsg(L_("Ouverture de la caméra…"));
   try{
     C.stream = await navigator.mediaDevices.getUserMedia({
+      video:{ facingMode:{ ideal:"environment" }, frameRate:{ ideal:60 }, width:{ ideal:1280 }, height:{ ideal:720 }, zoom:true },
+      audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
+  }catch(e0){ try{
+    C.stream = await navigator.mediaDevices.getUserMedia({
       video:{ facingMode:{ ideal:"environment" }, frameRate:{ ideal:60 }, width:{ ideal:1280 }, height:{ ideal:720 } },
       audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
   }catch(e){
     try{ C.stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:"environment" }, frameRate:{ ideal:60 } }, audio:false }); }
     catch(e2){ camMsg(L_("Caméra refusée. Autorisez-la dans les réglages du navigateur.")); return; }
-  }
+  } }
   C.video.srcObject = C.stream;
   try{ await C.video.play(); }catch(e){}
   C.an = null;
@@ -5110,15 +5143,17 @@ async function camOpen(){
       src.connect(C.an); C.base = 0;
     }catch(e){ C.an = null; }
   }
-  C.on = true; C.state = "aim"; C.fpsT = performance.now() / 1000; C.fpsN = 0;
-  camMsg(L_("Posez le téléphone 2 m derrière vous, la ligne pointillée sur le drapeau, puis touchez la balle à l'écran."));
+  C.on = true; C.fpsT = performance.now() / 1000; C.fpsN = 0;
+  await camApplyZoom(parseFloat(Store.get(CAM_ZKEY)) || 1);
+  C.state = "aim";
+  camMsg(L_("{c} · posez le téléphone 2 m derrière vous, la ligne pointillée sur la cible, zoomez si besoin, puis touchez la balle à l'écran.", { c:L_(B.club ? B.club.n : "") }));
   C.loop = C.video.requestVideoFrameCallback ? C.video.requestVideoFrameCallback(camFrame) : requestAnimationFrame(camFrame);
 }
 function camClose(){
   C.on = false; C.state = "off";
   if (C.stream){ C.stream.getTracks().forEach(t => t.stop()); C.stream = null; }
   if (C.actx){ try{ C.actx.close(); }catch(e){} C.actx = null; C.an = null; }
-  if (C.video) C.video.srcObject = null;
+  if (C.video){ C.video.srcObject = null; C.video.style.transform = ""; }
   $("cam").classList.add("hidden");
 }
 (function camBind(){
@@ -5131,7 +5166,12 @@ function camClose(){
     C.ball = { x, y }; C.ref = C.buf.length ? C.buf[C.buf.length - 1].g : null; C.res = null;
     C.absent = 0; C.state = "armed"; camArmText();
   });
-  $("camX").addEventListener("click", camClose);
+  $("camX").addEventListener("click", () => { camClose(); if (B.step === "camera") ballClose(); });
+  $("camZoom").addEventListener("click", () => {
+    if (!C.on) return;
+    const i = CAM_ZOOMS.indexOf(C.zoom || 1);
+    camApplyZoom(CAM_ZOOMS[(i + 1) % CAM_ZOOMS.length]);
+  });
   $("camRedo").addEventListener("click", () => {
     if (!C.on) return;
     C.res = null; C.ball = null; C.state = "aim"; $("camOk").style.display = "none";
@@ -5141,6 +5181,7 @@ function camClose(){
     const r = C.res, g = ballGreenBearing();
     if (!r || r.err || !g) return;
     B.cam = { alpha:r.alpha, beta:r.beta, path:r.path, face:r.face, f2p:r.f2p, curveFrac:r.curveFrac, n:r.n };
+    B.frappe = r.frappe || 1; B.frappeWhy = r.why || "";
     camClose();
     ballSetBearing((g.b + r.alpha + 360) % 360, "camera");
   });
