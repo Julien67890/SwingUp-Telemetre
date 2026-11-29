@@ -674,7 +674,7 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 #clubPct{background:var(--d1);color:var(--lime);font-weight:800;font-size:.73rem;padding:3px 10px;border-radius:999px}
 #clubMeta{color:#5a6a5e;font-size:.63rem;margin-top:3px;line-height:1.35}
 #bBag{display:none}
-#seg{display:none!important}
+
 /* DÉTECTER · TRACER · POINTER, toujours visibles */
 /* outils de green : pastilles rondes dans la colonne de droite, sous AREA */
 #carto{flex-direction:column;gap:6px;margin:0}
@@ -937,6 +937,21 @@ body.areamode #areaHint{display:block}
 #tutoCard.wide #tutoDots,#tutoCard.wide #tutoNav{grid-column:1/3}
 #tutoCard.wide #tutoDots{grid-row:4}
 #tutoCard.wide #tutoNav{grid-row:5}
+
+/* v13 : AV / CEN / ARR à droite du club conseillé (comme avant) */
+#hud{display:none!important}
+#line1{display:flex;align-items:center}
+#seg{display:flex!important;margin-left:auto;background:rgba(7,61,37,.1);border-radius:999px;padding:2px;flex:0 0 auto}
+#seg button{border:0;background:none;cursor:pointer;font-family:inherit;font-size:.62rem;font-weight:800;letter-spacing:.04em;color:#3f6a52;padding:5px 9px;border-radius:999px}
+#seg button.on{background:var(--lime);color:#073D25}
+#tabMapSub{font-size:.52rem;font-weight:700;color:var(--su-green);opacity:.85;margin-top:-3px}
+#tabMapSub:empty{display:none}
+/* le sas de la carte de score masque l'ancienne vue pendant le changement d'onglet */
+#scCover{position:fixed;left:0;right:0;margin:0 auto;width:min(100%,560px);top:var(--hdr-h,64px);bottom:0;z-index:872;display:none;background:linear-gradient(180deg,#073D25 0,#0f5a35 45%,#2f8f57 100%)}
+#scCover.on{display:block}
+.sc-anim{transition:none!important}
+#seg button{font-size:.6rem!important;padding:5px 8px!important}
+#clubRow #line1{flex-wrap:nowrap}
 </style>
 </head>
 <body>
@@ -1114,13 +1129,13 @@ body.areamode #areaHint{display:block}
       </div>
     </div>
     <div id="seg" role="group">
-      <button data-t data-tt="front">Avant</button><button data-t data-tt="centre" class="on">Centre</button><button data-t data-tt="back">Arrière</button>
+      <button data-t data-tt="front">AV</button><button data-t data-tt="centre" class="on">CEN</button><button data-t data-tt="back">ARR</button>
     </div>
     <button id="bBag" data-t>SAC</button>
   </div>
 
   <nav id="tabbar" aria-label="Navigation">
-    <button id="tabMap" class="on" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8.2"/><path d="M12 1.6v3M12 19.2v3M1.6 12h3M19.2 12h3"/></svg><span id="tabMapT">Télémètre</span></button>
+    <button id="tabMap" class="on" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8.2"/><path d="M12 1.6v3M12 19.2v3M1.6 12h3M19.2 12h3"/></svg><span id="tabMapT">Télémètre</span><small id="tabMapSub"></small></button>
     <button id="tabSac" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 3h5.2l.9 4H8.5z"/><path d="M8.3 7 6.6 19.2A2 2 0 0 0 8.6 21.5h6.8a2 2 0 0 0 2-2.3L15.7 7"/><path d="M10.4 11v6M13.6 11v6"/></svg><span id="tabSacT">Mon sac</span></button>
     <button id="tabScore" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.4"/><path d="M8 8h8M8 12h8M8 16h4"/></svg><span id="tabScoreT">Carte de score</span><small id="tabScoreSub"></small></button>
     <button id="tabStats" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg><span id="tabStatsT">Stats</span></button>
@@ -1505,7 +1520,7 @@ en:{
 'Rayon':'Radius','Refaire':'Redo','Garder':'Keep','Fermer':'Close','Annuler':'Cancel','Enregistrer':'Save',
 'En attente de position':'Waiting for position','Coup aveugle':'Blind shot','Club conseillé':'Suggested club',
 'Choisissez un green':'Pick a green','SAC':'BAG','Avant':'Front','Arrière':'Back','Gauche':'Left','Droite':'Right',
-'Déniv.':'Elev.','AV':'FRT','ARR':'BCK','CEN':'CTR','COMPÉT.':'COMP.','Trou {n}':'Hole {n}',"Dans <b>Mon sac</b>, indiquez la distance que vous atteignez <b>régulièrement</b> avec chaque club, pas votre meilleur coup. Décochez les clubs que vous n'avez pas, ou <b>ajoutez les vôtres</b>.":"In <b>My bag</b>, enter the distance you <b>regularly</b> reach with each club, not your best shot. Untick the clubs you don't carry, or <b>add your own</b>.","Le club est choisi selon vos distances, <b>dénivelé compris</b>, avec le pourcentage de puissance à donner. <b>COMPÉT.</b> retire le dénivelé, interdit en compétition.":"The club is picked from your distances, <b>elevation included</b>, with the power percentage to use. <b>COMP.</b> removes elevation, which is not allowed in competition.","<b>Avant, arrière, gauche, droite</b> et <b>dénivelé</b> jusqu'au green sélectionné, mis à jour pendant que vous marchez. Touchez <b>Avant, Centre ou Arrière</b> à gauche de la carte pour viser le bord de votre choix.":"<b>Front, back, left, right</b> and <b>elevation</b> to the selected green, updated as you walk. Tap <b>Front, Center or Back</b> on the left of the map to aim at the edge you want.","Green sélectionné, touchez <b>+ AREA</b> pour placer une zone intermédiaire (jusqu'à 6, Ø 15 m par défaut) et glissez-la là où vous voulez jouer. <b>Touchez une zone ou le green</b> pour choisir la cible. <b>Appui long</b> sur une zone : la déplacer, changer son diamètre ou la supprimer.":"With a green selected, tap <b>+ AREA</b> to place a layup zone (up to 6, default Ø 15 m) and drag it where you want to play. <b>Tap a zone or the green</b> to choose your target. <b>Long-press</b> a zone to move it, change its diameter or delete it.","Réglages et compte":"Settings and account","Touchez la roue dentée pour régler l'unité, le plein écran et la vibration, ouvrir <b>Mon compte</b> (sauvegarde de vos greens, zones et sac), partager l'app ou <b>revoir ce tutoriel</b>.":"Tap the gear to set units, full screen and vibration, open <b>My account</b> (saving your greens, zones and bag), share the app or <b>replay this tutorial</b>.","Mon sac":"My bag",'Nom du trou':'Hole name','Sac non sauvegardé : réservé à Premium ou à l’essai gratuit.':'Bag not saved: Premium or free trial only.','ajoutez une zone (+ AREA)':'add a layup zone (+ AREA)','Green {n}':'Green {n}',
+'Déniv.':'Elev.','AV':'FRT','ARR':'BCK','CEN':'CTR','COMPÉT.':'COMP.','Trou {n}':'Hole {n}',"Dans <b>Mon sac</b>, indiquez la distance que vous atteignez <b>régulièrement</b> avec chaque club, pas votre meilleur coup. Décochez les clubs que vous n'avez pas, ou <b>ajoutez les vôtres</b>.":"In <b>My bag</b>, enter the distance you <b>regularly</b> reach with each club, not your best shot. Untick the clubs you don't carry, or <b>add your own</b>.","Le club est choisi selon vos distances, <b>dénivelé compris</b>, avec le pourcentage de puissance à donner. <b>COMPÉT.</b> retire le dénivelé, interdit en compétition.":"The club is picked from your distances, <b>elevation included</b>, with the power percentage to use. <b>COMP.</b> removes elevation, which is not allowed in competition.","<b>Avant, arrière, gauche, droite</b> et <b>dénivelé</b> jusqu'au green sélectionné, mis à jour pendant que vous marchez. Touchez <b>AV · CEN · ARR</b>, à droite du club conseillé, pour viser le bord de votre choix.":"<b>Front, back, left, right</b> and <b>elevation</b> to the selected green, updated as you walk. Tap <b>FRT · CTR · BCK</b>, to the right of the suggested club, to aim at the edge you want.","Green sélectionné, touchez <b>+ AREA</b> pour placer une zone intermédiaire (jusqu'à 6, Ø 15 m par défaut) et glissez-la là où vous voulez jouer. <b>Touchez une zone ou le green</b> pour choisir la cible. <b>Appui long</b> sur une zone : la déplacer, changer son diamètre ou la supprimer.":"With a green selected, tap <b>+ AREA</b> to place a layup zone (up to 6, default Ø 15 m) and drag it where you want to play. <b>Tap a zone or the green</b> to choose your target. <b>Long-press</b> a zone to move it, change its diameter or delete it.","Réglages et compte":"Settings and account","Touchez la roue dentée pour régler l'unité, le plein écran et la vibration, ouvrir <b>Mon compte</b> (sauvegarde de vos greens, zones et sac), partager l'app ou <b>revoir ce tutoriel</b>.":"Tap the gear to set units, full screen and vibration, open <b>My account</b> (saving your greens, zones and bag), share the app or <b>replay this tutorial</b>.","Mon sac":"My bag",'Nom du trou':'Hole name','Sac non sauvegardé : réservé à Premium ou à l’essai gratuit.':'Bag not saved: Premium or free trial only.','ajoutez une zone (+ AREA)':'add a layup zone (+ AREA)','Green {n}':'Green {n}',
 'Choisissez DÉTECT, TRACER ou POINTER, ou Fermer pour rétablir l\'ancien contour.':'Choose DETECT, DRAW or POINT, or Close to restore the previous outline.',
 'Il faut au moins trois points.':'You need at least three points.',
 'Rien à garder pour l\'instant.':'Nothing to keep yet.',
@@ -1635,7 +1650,7 @@ es:{
 'Enregistrer':'Guardar','En attente de position':'Esperando posición','Coup aveugle':'Golpe ciego',
 'Club conseillé':'Palo sugerido','Choisissez un green':'Elige un green','SAC':'BOLSA','Avant':'Delante',
 'Arrière':'Detrás','Gauche':'Izquierda','Droite':'Derecha','Déniv.':'Desn.','AV':'DEL','ARR':'DET','CEN':'CEN',
-'COMPÉT.':'COMPET.','Trou {n}':'Hoyo {n}',"Dans <b>Mon sac</b>, indiquez la distance que vous atteignez <b>régulièrement</b> avec chaque club, pas votre meilleur coup. Décochez les clubs que vous n'avez pas, ou <b>ajoutez les vôtres</b>.":"En <b>Mi bolsa</b>, indica la distancia que alcanzas <b>habitualmente</b> con cada palo, no tu mejor golpe. Desmarca los palos que no llevas o <b>añade los tuyos</b>.","Le club est choisi selon vos distances, <b>dénivelé compris</b>, avec le pourcentage de puissance à donner. <b>COMPÉT.</b> retire le dénivelé, interdit en compétition.":"El palo se elige según tus distancias, <b>desnivel incluido</b>, con el porcentaje de potencia a dar. <b>COMPET.</b> quita el desnivel, prohibido en competición.","<b>Avant, arrière, gauche, droite</b> et <b>dénivelé</b> jusqu'au green sélectionné, mis à jour pendant que vous marchez. Touchez <b>Avant, Centre ou Arrière</b> à gauche de la carte pour viser le bord de votre choix.":"<b>Delante, detrás, izquierda, derecha</b> y <b>desnivel</b> hasta el green seleccionado, actualizados mientras caminas. Toca <b>Delante, Centro o Detrás</b> a la izquierda del mapa para apuntar al borde que quieras.","Green sélectionné, touchez <b>+ AREA</b> pour placer une zone intermédiaire (jusqu'à 6, Ø 15 m par défaut) et glissez-la là où vous voulez jouer. <b>Touchez une zone ou le green</b> pour choisir la cible. <b>Appui long</b> sur une zone : la déplacer, changer son diamètre ou la supprimer.":"Con un green seleccionado, toca <b>+ AREA</b> para colocar una zona intermedia (hasta 6, Ø 15 m por defecto) y arrástrala donde quieras jugar. <b>Toca una zona o el green</b> para elegir el objetivo. <b>Pulsación larga</b> en una zona: moverla, cambiar su diámetro o eliminarla.","Réglages et compte":"Ajustes y cuenta","Touchez la roue dentée pour régler l'unité, le plein écran et la vibration, ouvrir <b>Mon compte</b> (sauvegarde de vos greens, zones et sac), partager l'app ou <b>revoir ce tutoriel</b>.":"Toca la rueda dentada para ajustar la unidad, la pantalla completa y la vibración, abrir <b>Mi cuenta</b> (guardado de tus greens, zonas y bolsa), compartir la app o <b>ver de nuevo este tutorial</b>.","Mon sac":"Mi bolsa",'Nom du trou':'Nombre del hoyo','Sac non sauvegardé : réservé à Premium ou à l’essai gratuit.':'Bolsa sin guardar: solo con Premium o la prueba gratuita.','ajoutez une zone (+ AREA)':'añade una zona (+ AREA)','Green {n}':'Green {n}',
+'COMPÉT.':'COMPET.','Trou {n}':'Hoyo {n}',"Dans <b>Mon sac</b>, indiquez la distance que vous atteignez <b>régulièrement</b> avec chaque club, pas votre meilleur coup. Décochez les clubs que vous n'avez pas, ou <b>ajoutez les vôtres</b>.":"En <b>Mi bolsa</b>, indica la distancia que alcanzas <b>habitualmente</b> con cada palo, no tu mejor golpe. Desmarca los palos que no llevas o <b>añade los tuyos</b>.","Le club est choisi selon vos distances, <b>dénivelé compris</b>, avec le pourcentage de puissance à donner. <b>COMPÉT.</b> retire le dénivelé, interdit en compétition.":"El palo se elige según tus distancias, <b>desnivel incluido</b>, con el porcentaje de potencia a dar. <b>COMPET.</b> quita el desnivel, prohibido en competición.","<b>Avant, arrière, gauche, droite</b> et <b>dénivelé</b> jusqu'au green sélectionné, mis à jour pendant que vous marchez. Touchez <b>AV · CEN · ARR</b>, à droite du club conseillé, pour viser le bord de votre choix.":"<b>Delante, detrás, izquierda, derecha</b> y <b>desnivel</b> hasta el green seleccionado, actualizados mientras caminas. Toca <b>DEL · CEN · DET</b>, a la derecha del palo recomendado, para apuntar al borde que quieras.","Green sélectionné, touchez <b>+ AREA</b> pour placer une zone intermédiaire (jusqu'à 6, Ø 15 m par défaut) et glissez-la là où vous voulez jouer. <b>Touchez une zone ou le green</b> pour choisir la cible. <b>Appui long</b> sur une zone : la déplacer, changer son diamètre ou la supprimer.":"Con un green seleccionado, toca <b>+ AREA</b> para colocar una zona intermedia (hasta 6, Ø 15 m por defecto) y arrástrala donde quieras jugar. <b>Toca una zona o el green</b> para elegir el objetivo. <b>Pulsación larga</b> en una zona: moverla, cambiar su diámetro o eliminarla.","Réglages et compte":"Ajustes y cuenta","Touchez la roue dentée pour régler l'unité, le plein écran et la vibration, ouvrir <b>Mon compte</b> (sauvegarde de vos greens, zones et sac), partager l'app ou <b>revoir ce tutoriel</b>.":"Toca la rueda dentada para ajustar la unidad, la pantalla completa y la vibración, abrir <b>Mi cuenta</b> (guardado de tus greens, zonas y bolsa), compartir la app o <b>ver de nuevo este tutorial</b>.","Mon sac":"Mi bolsa",'Nom du trou':'Nombre del hoyo','Sac non sauvegardé : réservé à Premium ou à l’essai gratuit.':'Bolsa sin guardar: solo con Premium o la prueba gratuita.','ajoutez une zone (+ AREA)':'añade una zona (+ AREA)','Green {n}':'Green {n}',
 'Choisissez DÉTECT, TRACER ou POINTER, ou Fermer pour rétablir l\'ancien contour.':'Elige DETECT, TRAZAR o PUNTO, o Cerrar para restablecer el contorno anterior.',
 'Il faut au moins trois points.':'Se necesitan al menos tres puntos.',
 'Rien à garder pour l\'instant.':'Nada que conservar por ahora.',
@@ -1768,7 +1783,7 @@ de:{
 'Annuler':'Abbrechen','Enregistrer':'Speichern','En attente de position':'Warte auf Position',
 'Coup aveugle':'Blinder Schlag','Club conseillé':'Empfohlener Schläger','Choisissez un green':'Wähle ein Green',
 'SAC':'BAG','Avant':'Vorne','Arrière':'Hinten','Gauche':'Links','Droite':'Rechts','Déniv.':'Höhe','AV':'VOR',
-'ARR':'HIN','CEN':'MIT','COMPÉT.':'WETTK.','Trou {n}':'Loch {n}',"Dans <b>Mon sac</b>, indiquez la distance que vous atteignez <b>régulièrement</b> avec chaque club, pas votre meilleur coup. Décochez les clubs que vous n'avez pas, ou <b>ajoutez les vôtres</b>.":"Trage in <b>Mein Bag</b> die Weite ein, die du mit jedem Schläger <b>regelmäßig</b> erreichst, nicht deinen besten Schlag. Entferne die Haken bei Schlägern, die du nicht hast, oder <b>füge eigene hinzu</b>.","Le club est choisi selon vos distances, <b>dénivelé compris</b>, avec le pourcentage de puissance à donner. <b>COMPÉT.</b> retire le dénivelé, interdit en compétition.":"Der Schläger wird nach deinen Weiten gewählt, <b>Höhenunterschied inklusive</b>, mit dem Kraftanteil in Prozent. <b>WETTK.</b> blendet den Höhenunterschied aus, der im Turnier verboten ist.","<b>Avant, arrière, gauche, droite</b> et <b>dénivelé</b> jusqu'au green sélectionné, mis à jour pendant que vous marchez. Touchez <b>Avant, Centre ou Arrière</b> à gauche de la carte pour viser le bord de votre choix.":"<b>Vorne, hinten, links, rechts</b> und <b>Höhenunterschied</b> zum gewählten Grün, aktualisiert während du gehst. Tippe links auf der Karte auf <b>Vorne, Mitte oder Hinten</b>, um den gewünschten Rand anzuvisieren.","Green sélectionné, touchez <b>+ AREA</b> pour placer une zone intermédiaire (jusqu'à 6, Ø 15 m par défaut) et glissez-la là où vous voulez jouer. <b>Touchez une zone ou le green</b> pour choisir la cible. <b>Appui long</b> sur une zone : la déplacer, changer son diamètre ou la supprimer.":"Bei ausgewähltem Green tippe auf <b>+ AREA</b>, um eine Zwischenzone zu setzen (bis zu 6, Standard Ø 15 m), und ziehe sie dorthin, wo du spielen willst. <b>Tippe auf eine Zone oder das Green</b>, um dein Ziel zu wählen. <b>Lange drücken</b> auf eine Zone: verschieben, Durchmesser ändern oder löschen.","Réglages et compte":"Einstellungen und Konto","Touchez la roue dentée pour régler l'unité, le plein écran et la vibration, ouvrir <b>Mon compte</b> (sauvegarde de vos greens, zones et sac), partager l'app ou <b>revoir ce tutoriel</b>.":"Tippe auf das Zahnrad, um Einheit, Vollbild und Vibration einzustellen, <b>Mein Konto</b> zu öffnen (Speichern von Grüns, Zonen und Bag), die App zu teilen oder <b>dieses Tutorial erneut anzusehen</b>.","Mon sac":"Mein Bag",'Nom du trou':'Name des Lochs','Sac non sauvegardé : réservé à Premium ou à l’essai gratuit.':'Bag wird nicht gespeichert: nur mit Premium oder der kostenlosen Testphase.','ajoutez une zone (+ AREA)':'setze eine Zwischenzone (+ AREA)','Green {n}':'Grün {n}',
+'ARR':'HIN','CEN':'MIT','COMPÉT.':'WETTK.','Trou {n}':'Loch {n}',"Dans <b>Mon sac</b>, indiquez la distance que vous atteignez <b>régulièrement</b> avec chaque club, pas votre meilleur coup. Décochez les clubs que vous n'avez pas, ou <b>ajoutez les vôtres</b>.":"Trage in <b>Mein Bag</b> die Weite ein, die du mit jedem Schläger <b>regelmäßig</b> erreichst, nicht deinen besten Schlag. Entferne die Haken bei Schlägern, die du nicht hast, oder <b>füge eigene hinzu</b>.","Le club est choisi selon vos distances, <b>dénivelé compris</b>, avec le pourcentage de puissance à donner. <b>COMPÉT.</b> retire le dénivelé, interdit en compétition.":"Der Schläger wird nach deinen Weiten gewählt, <b>Höhenunterschied inklusive</b>, mit dem Kraftanteil in Prozent. <b>WETTK.</b> blendet den Höhenunterschied aus, der im Turnier verboten ist.","<b>Avant, arrière, gauche, droite</b> et <b>dénivelé</b> jusqu'au green sélectionné, mis à jour pendant que vous marchez. Touchez <b>AV · CEN · ARR</b>, à droite du club conseillé, pour viser le bord de votre choix.":"<b>Vorne, hinten, links, rechts</b> und <b>Höhenunterschied</b> zum gewählten Grün, aktualisiert während du gehst. Tippe rechts neben dem empfohlenen Schläger auf <b>VOR · MIT · HIN</b>, um den gewünschten Rand anzuvisieren.","Green sélectionné, touchez <b>+ AREA</b> pour placer une zone intermédiaire (jusqu'à 6, Ø 15 m par défaut) et glissez-la là où vous voulez jouer. <b>Touchez une zone ou le green</b> pour choisir la cible. <b>Appui long</b> sur une zone : la déplacer, changer son diamètre ou la supprimer.":"Bei ausgewähltem Green tippe auf <b>+ AREA</b>, um eine Zwischenzone zu setzen (bis zu 6, Standard Ø 15 m), und ziehe sie dorthin, wo du spielen willst. <b>Tippe auf eine Zone oder das Green</b>, um dein Ziel zu wählen. <b>Lange drücken</b> auf eine Zone: verschieben, Durchmesser ändern oder löschen.","Réglages et compte":"Einstellungen und Konto","Touchez la roue dentée pour régler l'unité, le plein écran et la vibration, ouvrir <b>Mon compte</b> (sauvegarde de vos greens, zones et sac), partager l'app ou <b>revoir ce tutoriel</b>.":"Tippe auf das Zahnrad, um Einheit, Vollbild und Vibration einzustellen, <b>Mein Konto</b> zu öffnen (Speichern von Grüns, Zonen und Bag), die App zu teilen oder <b>dieses Tutorial erneut anzusehen</b>.","Mon sac":"Mein Bag",'Nom du trou':'Name des Lochs','Sac non sauvegardé : réservé à Premium ou à l’essai gratuit.':'Bag wird nicht gespeichert: nur mit Premium oder der kostenlosen Testphase.','ajoutez une zone (+ AREA)':'setze eine Zwischenzone (+ AREA)','Green {n}':'Grün {n}',
 'Choisissez DÉTECT, TRACER ou POINTER, ou Fermer pour rétablir l\'ancien contour.':'Wähle ERKENN, ZEICHN oder PUNKT, oder Schließen, um die vorherige Kontur wiederherzustellen.',
 'Il faut au moins trois points.':'Es werden mindestens drei Punkte benötigt.',
 'Rien à garder pour l\'instant.':'Noch nichts zu behalten.',
@@ -5170,7 +5185,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
       if(s) s.click();
     });
   });
-  var seg=g('seg');
+  var seg=g('seg'); g('line1').appendChild(seg);
   function paintHud(){
     Object.keys(SRC).forEach(function(id){
       var b=g(id), s=D.querySelector('#seg button[data-tt="'+b.dataset.tt+'"]');
@@ -5201,12 +5216,13 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   tm.addEventListener('click',function(){ closeSheets(); if(bagOn())g('bagClose').click(); if(scOn())g('scClose').click(); });
   ts.addEventListener('click',function(){
     closeSheets(); if(bagOn())return;
-    if(scOn()){ g('scClose').click(); setTimeout(function(){ g('bBag').click(); },380); }
+    if(scOn()){ g('bBag').click(); setTimeout(function(){ g('scClose').click(); },80); }
     else g('bBag').click();
   });
   var want=null, hideT=0;
-  function frHide(){ var f=g('scFrame'); f.style.transition='none'; f.style.opacity='0'; }
-  function frShow(){ var f=g('scFrame'); f.style.transition='opacity .12s'; f.style.opacity='1'; }
+  var cov=D.createElement('div'); cov.id='scCover'; D.body.appendChild(cov);
+  function frHide(){ cov.classList.add('on'); }
+  function frShow(){ cov.classList.remove('on'); }
   function ask(stats){
     want=stats?'stats':'score'; frHide();
     var m=stats?'su:stats':'su:score';
@@ -5220,7 +5236,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
     closeSheets();
     tst.classList.toggle('on',!!stats);
     function go(){ frHide(); g('scPeek').click(); ask(stats); setTimeout(paint,60); }
-    if(bagOn()){ g('bagClose').click(); setTimeout(go,380); }
+    if(bagOn()){ go(); setTimeout(function(){ g('bagClose').click(); },120); }
     else if(scOn()){ ask(stats); setTimeout(paint,60); }
     else go();
   }
@@ -5230,6 +5246,9 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   function syncHole(){ var v=(hole.textContent||'').trim(); sub.textContent=/\d/.test(v)?v:''; }
   new MutationObserver(syncHole).observe(hole,{childList:true,characterData:true,subtree:true});
   syncHole(); paint();
+  (function(){ var gn=g('gName'), ms=g('tabMapSub');
+    function syncM(){ var m=/^(?:Trou|Hole|Hoyo|Loch)\s+(\d+)/i.exec((gn.textContent||'').trim()); ms.textContent=m?L_("Trou {n}",{n:m[1]}):''; }
+    new MutationObserver(syncM).observe(gn,{childList:true,characterData:true,subtree:true}); syncM(); })();
 
   /* ---- sac : onglets, ajout et retrait de club ---- */
   g('bBag').addEventListener('click',function(){ g('bagBody').scrollTop=0; });
@@ -5265,8 +5284,8 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
     var STEPS=[
       {s:'a',hl:[]},
       {s:'a',hl:[[96,96,196,66],GT]},
-      {s:'a',hl:[[8,448,80,120],[14,586,362,92]]},
-      {s:'a',hl:[[15,686,360,84]]},
+      {s:'a',hl:[[14,580,362,94]]},
+      {s:'a',hl:[[15,680,360,92]]},
       {s:'b',hl:[[14,330,362,162],[97,780,98,64]]},
       {s:'c',hl:[BAR,[126,262,80,82]]},
       {s:'a',hl:[[330,106,52,100]]},
@@ -5274,8 +5293,8 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
     var TX=[
       ["Bienvenue sur SwingUp Télémètre","Distances au green, dénivelé et club conseillé, calculés depuis votre <b>position GPS</b> sur l'imagerie satellite. Voici l'essentiel en quelques étapes."],
       ["Sélectionner ou créer un green","<b>Touchez un green</b> pour le sélectionner, touchez la carte dans le vide pour le relâcher. Green absent ? Touchez <b>+ GREEN</b> puis <b>DÉTECT</b> (touchez le centre du green), <b>TRACER</b> (posez les points du contour) ou <b>POINTER</b> (le centre puis le rayon), et <b>Garder</b>. Appui long sur un green pour le renommer, le retracer ou le supprimer."],
-      ["Les distances","<b>Avant, arrière, gauche, droite</b> et <b>dénivelé</b> jusqu'au green sélectionné, mis à jour pendant que vous marchez. Touchez <b>Avant, Centre ou Arrière</b> à gauche de la carte pour viser le bord de votre choix."],
-      ["Le club conseillé","Le club est choisi selon vos distances, <b>dénivelé compris</b>, avec le pourcentage de puissance à donner. <b>COMPÉT.</b> retire le dénivelé, interdit en compétition."],
+      ["Les distances","<b>Avant, arrière, gauche, droite</b> et <b>dénivelé</b> jusqu'au green sélectionné, mis à jour pendant que vous marchez."],
+      ["Le club conseillé","Le club est choisi selon vos distances, <b>dénivelé compris</b>. Visez l'avant, le centre ou l'arrière avec <b>AV · CEN · ARR</b>. <b>COMPÉT.</b> retire le dénivelé, interdit en compétition."],
       ["Mon sac","Dans <b>Mon sac</b>, indiquez la distance que vous atteignez <b>régulièrement</b> avec chaque club, pas votre meilleur coup. Décochez les clubs que vous n'avez pas, ou <b>ajoutez les vôtres</b>."],
       ["+ AREA : vos zones de jeu","Green sélectionné, touchez <b>+ AREA</b> pour placer une zone intermédiaire (jusqu'à 6, Ø 15 m par défaut) et glissez-la là où vous voulez jouer. <b>Touchez une zone ou le green</b> pour choisir la cible. <b>Appui long</b> sur une zone : la déplacer, changer son diamètre ou la supprimer."],
       ["Orientation","<b>NORD</b> change le sens de la carte : nord en haut, rotation libre à deux doigts, ou boussole. <b>MOI</b> recentre la carte sur vous."],
