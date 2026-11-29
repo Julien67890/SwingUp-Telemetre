@@ -970,9 +970,12 @@ body.areamode #areaHint{display:block}
 /* badge précision GPS et attribution : entièrement au-dessus de la feuille beige (plus à moitié masqués) */
 #accBadge{bottom:24px!important}
 #attrib{bottom:20px!important;background:transparent!important;border-radius:0!important;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+/* pas de sélection de texte au toucher (sauf champs de saisie) */
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text}
 </style>
 </head>
-<body>
+<body class="nogreen">
 
 <!-- ====================== ECRAN DE DEMARRAGE ====================== -->
 <div id="boot">
