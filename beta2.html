@@ -919,6 +919,11 @@ body.areamode #areaHint{display:block}
 /* v10 : puces de trou — déjà pris / proposé */
 #askChips button.taken{opacity:.4;text-decoration:line-through}
 #askChips button.sug{border-color:var(--green-mid,#126438);background:#eaf6ee;font-weight:800}
+
+/* v11 : textes lisibles sur la fenêtre crème (Mon compte) */
+.modal .hintsm{color:#6d6a58!important}
+.modal .authlink:not(#mDel){color:var(--d1,#073D25)!important}
+#bagFree{margin:0 0 12px;font-size:.78rem;line-height:1.4;color:#5a5848;background:rgba(7,61,37,.08);border-radius:10px;padding:10px 12px}
 </style>
 </head>
 <body>
@@ -1128,8 +1133,9 @@ body.areamode #areaHint{display:block}
     <div class="swrow" id="setFsRow" style="display:none"><b data-t>Plein écran</b><span class="tg"><input type="checkbox" id="setFsTg"><i></i></span></div>
     <div class="swrow"><b data-t>Vibration</b><span class="tg"><input type="checkbox" id="setVibe"><i></i></span></div>
     <button class="linkrow" id="setAcct" type="button"><b data-t>Mon compte</b></button>
-    <a class="linkrow" href="confidentialite.html" target="_blank" rel="noopener"><b data-t>Politique de confidentialité</b></a>
-    <a class="linkrow" href="suppression-compte.html" target="_blank" rel="noopener"><b data-t>Supprimer mon compte</b></a>
+    <button class="linkrow" id="setShare" type="button"><b data-t>Partager SwingUp</b></button>
+    <button class="linkrow" id="setTuto" type="button"><b data-t>Revoir le tutoriel</b></button>
+    <a class="linkrow" id="setPriv" href="confidentialite.html" target="_blank" rel="noopener"><b data-t>Politique de confidentialité</b></a>
   </div>
 </section>
 
@@ -1486,7 +1492,7 @@ en:{
 'Rayon':'Radius','Refaire':'Redo','Garder':'Keep','Fermer':'Close','Annuler':'Cancel','Enregistrer':'Save',
 'En attente de position':'Waiting for position','Coup aveugle':'Blind shot','Club conseillé':'Suggested club',
 'Choisissez un green':'Pick a green','SAC':'BAG','Avant':'Front','Arrière':'Back','Gauche':'Left','Droite':'Right',
-'Déniv.':'Elev.','AV':'FRT','ARR':'BCK','CEN':'CTR','COMPÉT.':'COMP.','Trou {n}':'Hole {n}','Nom du trou':'Hole name','ajoutez une zone (+ AREA)':'add a layup zone (+ AREA)','Green {n}':'Green {n}',
+'Déniv.':'Elev.','AV':'FRT','ARR':'BCK','CEN':'CTR','COMPÉT.':'COMP.','Trou {n}':'Hole {n}','Nom du trou':'Hole name','Sac non sauvegardé : réservé à Premium ou à l’essai gratuit.':'Bag not saved: Premium or free trial only.','ajoutez une zone (+ AREA)':'add a layup zone (+ AREA)','Green {n}':'Green {n}',
 'Choisissez DÉTECT, TRACER ou POINTER, ou Fermer pour rétablir l\'ancien contour.':'Choose DETECT, DRAW or POINT, or Close to restore the previous outline.',
 'Il faut au moins trois points.':'You need at least three points.',
 'Rien à garder pour l\'instant.':'Nothing to keep yet.',
@@ -1616,7 +1622,7 @@ es:{
 'Enregistrer':'Guardar','En attente de position':'Esperando posición','Coup aveugle':'Golpe ciego',
 'Club conseillé':'Palo sugerido','Choisissez un green':'Elige un green','SAC':'BOLSA','Avant':'Delante',
 'Arrière':'Detrás','Gauche':'Izquierda','Droite':'Derecha','Déniv.':'Desn.','AV':'DEL','ARR':'DET','CEN':'CEN',
-'COMPÉT.':'COMPET.','Trou {n}':'Hoyo {n}','Nom du trou':'Nombre del hoyo','ajoutez une zone (+ AREA)':'añade una zona (+ AREA)','Green {n}':'Green {n}',
+'COMPÉT.':'COMPET.','Trou {n}':'Hoyo {n}','Nom du trou':'Nombre del hoyo','Sac non sauvegardé : réservé à Premium ou à l’essai gratuit.':'Bolsa sin guardar: solo con Premium o la prueba gratuita.','ajoutez une zone (+ AREA)':'añade una zona (+ AREA)','Green {n}':'Green {n}',
 'Choisissez DÉTECT, TRACER ou POINTER, ou Fermer pour rétablir l\'ancien contour.':'Elige DETECT, TRAZAR o PUNTO, o Cerrar para restablecer el contorno anterior.',
 'Il faut au moins trois points.':'Se necesitan al menos tres puntos.',
 'Rien à garder pour l\'instant.':'Nada que conservar por ahora.',
@@ -1749,7 +1755,7 @@ de:{
 'Annuler':'Abbrechen','Enregistrer':'Speichern','En attente de position':'Warte auf Position',
 'Coup aveugle':'Blinder Schlag','Club conseillé':'Empfohlener Schläger','Choisissez un green':'Wähle ein Green',
 'SAC':'BAG','Avant':'Vorne','Arrière':'Hinten','Gauche':'Links','Droite':'Rechts','Déniv.':'Höhe','AV':'VOR',
-'ARR':'HIN','CEN':'MIT','COMPÉT.':'WETTK.','Trou {n}':'Loch {n}','Nom du trou':'Name des Lochs','ajoutez une zone (+ AREA)':'setze eine Zwischenzone (+ AREA)','Green {n}':'Grün {n}',
+'ARR':'HIN','CEN':'MIT','COMPÉT.':'WETTK.','Trou {n}':'Loch {n}','Nom du trou':'Name des Lochs','Sac non sauvegardé : réservé à Premium ou à l’essai gratuit.':'Bag wird nicht gespeichert: nur mit Premium oder der kostenlosen Testphase.','ajoutez une zone (+ AREA)':'setze eine Zwischenzone (+ AREA)','Green {n}':'Grün {n}',
 'Choisissez DÉTECT, TRACER ou POINTER, ou Fermer pour rétablir l\'ancien contour.':'Wähle ERKENN, ZEICHN oder PUNKT, oder Schließen, um die vorherige Kontur wiederherzustellen.',
 'Il faut au moins trois points.':'Es werden mindestens drei Punkte benötigt.',
 'Rien à garder pour l\'instant.':'Noch nichts zu behalten.',
@@ -2415,11 +2421,7 @@ function ecranCompte(){
         : '<button class="btn btn-ghost" id="mClose">'+esc(T('Fermer'))+'</button><button class="btn btn-primary" id="mIn">'+esc(T('Créer un compte'))+'</button>')
     +'</div>'
     +(currentUser?'<button class="authlink" id="mDel" style="color:var(--bad)">'+esc(T('Supprimer mon compte'))+'</button>':'')
-    +'<button class="authlink" id="mShare">'+esc(T('Partager SwingUp'))+'</button>'
-    +'<button class="authlink" id="mTuto">'+esc(T('Revoir le tutoriel'))+'</button>'
-    +'<p class="modpriv"><a href="'+PAGE_POLITIQUE()+'" target="_blank" rel="noopener">'+esc(T('Politique de confidentialité'))+'</a></p>');
-  const tu=$id('mTuto'); if(tu)tu.onclick=()=>{closeModal();if(window.lancerTuto)window.lancerTuto(true);};
-  const sh=$id('mShare'); if(sh)sh.onclick=partagerApp;
+    );
   const del=$id('mDel'); if(del)del.onclick=ecranSuppression;
   const up=$id('mUp'); if(up)up.onclick=()=>{closeModal();ecranPremium();};
   const po=$id('mPortal'); if(po)po.onclick=openPortal;
@@ -2727,10 +2729,12 @@ function migrerSacCommun(){
 }
 function loadBag(){
   migrerSacCommun();
+  if (!peutSauvegarderCloud()) return preset("men");
   try{ const b = JSON.parse(Store.get(cleBag())); if (Array.isArray(b) && b.length) return b; }catch(e){}
   return preset("men");
 }
 const saveBag = () => {
+  if (!peutSauvegarderCloud()) return;
   try{ Store.set(cleBag(), JSON.stringify(S.bag)); }catch(e){}
   if (peutSauvegarderCloud()){
     fs.collection("users").doc(currentUser.uid).set({ bag:S.bag }, { merge:true }).catch(()=>{});
@@ -2739,6 +2743,7 @@ const saveBag = () => {
 /* Appelé depuis pullProfil() (autre bloc <script>, donc sans accès direct
    à S) pour appliquer le sac reçu du cloud à la connexion. */
 window.applyCloudBag = function(bag){
+  if (!peutSauvegarderCloud()) return;
   S.bag = bag;
   try{ Store.set(cleBag(), JSON.stringify(S.bag)); }catch(e){}
   if (typeof renderBag === "function") renderBag();
@@ -4073,12 +4078,7 @@ function majBandeauFree(){
   const titre = bar.querySelector(".ftx b");
   if (peutSauvegarderCloud()){
     /* Rappel après 3 semaines d'essai : sans Premium, les greens seront supprimés. */
-    const j = (typeof enEssai==="function" && enEssai() && !abonneActif()) ? joursEssaiRestants() : 99;
-    if (j > ESSAI.rappel){ bar.classList.add("hidden"); return; }
-    titre.textContent = L_("Sauvegarde offerte bientôt terminée");
-    $("freeSub").textContent = L_("Sans Premium, tes greens seront supprimés le {d}.",
-                                  {d:dateLoc(finEssai() + ESSAI.grace*JOUR)});
-    montrerBandeau(bar);
+    bar.classList.add("hidden");
     return;
   }
   const n = S.greens.filter(g => g.src === "draw").length;
@@ -5106,7 +5106,7 @@ function boot(){
   setTimeout(proposerAvis, 4000);
 }
 window.boot = boot;
-window.rechargerGreens = () => { if (map) { drawGreens(); refresh(); } };
+window.rechargerGreens = () => { S.bag = loadBag(); if (map) { drawGreens(); refresh(); } };
 /* Changement de compte sans rechargement : on repart des greens du NOUVEAU
    compte uniquement (copie locale), le cloud complète ensuite. */
 let uidAffiche = null;
@@ -5220,6 +5220,9 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
 
   /* ---- sac : onglets, ajout et retrait de club ---- */
   g('bBag').addEventListener('click',function(){ g('bagBody').scrollTop=0; });
+  (function(){ var n=D.createElement('p'); n.id='bagFree'; g('bagList').parentNode.insertBefore(n,g('bagList'));
+    function upd(){ var ok=true; try{ ok=peutSauvegarderCloud(); }catch(e){} n.textContent=ok?'':L_("Sac non sauvegardé : réservé à Premium ou à l’essai gratuit."); n.style.display=ok?'none':''; }
+    g('bBag').addEventListener('click',function(){ setTimeout(upd,30); }); upd(); })();
   var nType='';
   D.querySelectorAll('#bagNewType button').forEach(function(bt){ bt.addEventListener('click',function(){ nType=bt.dataset.k; D.querySelectorAll('#bagNewType button').forEach(function(x){ x.classList.toggle('on',x===bt); }); }); });
   var nw=g('bagNew'), nName=g('bagNewName'), nDist=g('bagNewDist');
@@ -5252,6 +5255,9 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   g('setBack').addEventListener('click',function(){ closeSheet(setS); });
   g('aboutBack').addEventListener('click',function(){ closeSheet(abS); });
   g('setAcct').addEventListener('click',function(){ closeSheet(setS); g('btnAcct').click(); });
+  g('setShare').addEventListener('click',function(){ if(window.partagerApp) window.partagerApp(); });
+  g('setTuto').addEventListener('click',function(){ closeSheet(setS); setTimeout(function(){ if(window.lancerTuto) window.lancerTuto(true); },350); });
+  g('setPriv').addEventListener('click',function(){ try{ if(window.PAGE_POLITIQUE) g('setPriv').href=window.PAGE_POLITIQUE(); }catch(e){} });
   (function(){ var d=D.documentElement, ok=!!(d.requestFullscreen||d.webkitRequestFullscreen),
       sa=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
     if(ok&&!sa) g('setFsRow').style.display='';
