@@ -1078,6 +1078,14 @@ html.su-embedded #stats>#stBody{margin:0 8px!important}
 .rgrid .rp.rt b{color:#fff!important}
 table.score tr.parrow td:not(.totcol){color:#8e8c7c}
 
+/* v9 : espaces du bas, bouton, onglets joueurs, totaux */
+html.su-embedded .app,html.su-embedded body{padding-bottom:0!important}
+html.su-embedded #setup,html.su-embedded #game,html.su-embedded #recap,html.su-embedded #stats{padding-bottom:79px!important}
+html.su-embedded #setup .action{margin:16px 16px 0!important}
+.ptabs{background:rgba(4,25,14,.32)!important;border:1px solid rgba(255,255,255,.1)}
+.rgrid .rt b{background:#2f3d36!important}
+table.score tbody .totcol,table.score tr.prow.act td.totcol{background:#2f3d36!important}
+
 /* --- mêmes règles pour le mode embarqué (iframe du Télémètre) --- */
 html.su-embedded body,html.su-embedded body *{font-family:'Montserrat',system-ui,-apple-system,sans-serif!important}
 html.su-embedded body{background:transparent!important}
@@ -1269,6 +1277,9 @@ html.su-embedded .mk-dbl{color:#2e6e4e!important}
 html.su-embedded .rgrid .rp,html.su-embedded .rgrid .rc.rp{color:#8e8c7c!important}
 html.su-embedded .rgrid .rp.rt b{color:#fff!important}
 html.su-embedded table.score tr.parrow td:not(.totcol){color:#8e8c7c}
+html.su-embedded .ptabs{background:rgba(4,25,14,.32)!important;border:1px solid rgba(255,255,255,.1)}
+html.su-embedded .rgrid .rt b{background:#2f3d36!important}
+html.su-embedded table.score tbody .totcol,html.su-embedded table.score tr.prow.act td.totcol{background:#2f3d36!important}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
