@@ -915,6 +915,10 @@ body.areamode #areaHint{display:block}
 
 /* v9 */
 #bagBody{padding-bottom:14px!important}
+
+/* v10 : puces de trou — déjà pris / proposé */
+#askChips button.taken{opacity:.4;text-decoration:line-through}
+#askChips button.sug{border-color:var(--green-mid,#126438);background:#eaf6ee;font-weight:800}
 </style>
 </head>
 <body>
@@ -1482,7 +1486,7 @@ en:{
 'Rayon':'Radius','Refaire':'Redo','Garder':'Keep','Fermer':'Close','Annuler':'Cancel','Enregistrer':'Save',
 'En attente de position':'Waiting for position','Coup aveugle':'Blind shot','Club conseillé':'Suggested club',
 'Choisissez un green':'Pick a green','SAC':'BAG','Avant':'Front','Arrière':'Back','Gauche':'Left','Droite':'Right',
-'Déniv.':'Elev.','AV':'FRT','ARR':'BCK','CEN':'CTR','COMPÉT.':'COMP.','Trou {n}':'Hole {n}','Green {n}':'Green {n}',
+'Déniv.':'Elev.','AV':'FRT','ARR':'BCK','CEN':'CTR','COMPÉT.':'COMP.','Trou {n}':'Hole {n}','Nom du trou':'Hole name','ajoutez une zone (+ AREA)':'add a layup zone (+ AREA)','Green {n}':'Green {n}',
 'Choisissez DÉTECT, TRACER ou POINTER, ou Fermer pour rétablir l\'ancien contour.':'Choose DETECT, DRAW or POINT, or Close to restore the previous outline.',
 'Il faut au moins trois points.':'You need at least three points.',
 'Rien à garder pour l\'instant.':'Nothing to keep yet.',
@@ -1612,7 +1616,7 @@ es:{
 'Enregistrer':'Guardar','En attente de position':'Esperando posición','Coup aveugle':'Golpe ciego',
 'Club conseillé':'Palo sugerido','Choisissez un green':'Elige un green','SAC':'BOLSA','Avant':'Delante',
 'Arrière':'Detrás','Gauche':'Izquierda','Droite':'Derecha','Déniv.':'Desn.','AV':'DEL','ARR':'DET','CEN':'CEN',
-'COMPÉT.':'COMPET.','Trou {n}':'Hoyo {n}','Green {n}':'Green {n}',
+'COMPÉT.':'COMPET.','Trou {n}':'Hoyo {n}','Nom du trou':'Nombre del hoyo','ajoutez une zone (+ AREA)':'añade una zona (+ AREA)','Green {n}':'Green {n}',
 'Choisissez DÉTECT, TRACER ou POINTER, ou Fermer pour rétablir l\'ancien contour.':'Elige DETECT, TRAZAR o PUNTO, o Cerrar para restablecer el contorno anterior.',
 'Il faut au moins trois points.':'Se necesitan al menos tres puntos.',
 'Rien à garder pour l\'instant.':'Nada que conservar por ahora.',
@@ -1745,7 +1749,7 @@ de:{
 'Annuler':'Abbrechen','Enregistrer':'Speichern','En attente de position':'Warte auf Position',
 'Coup aveugle':'Blinder Schlag','Club conseillé':'Empfohlener Schläger','Choisissez un green':'Wähle ein Green',
 'SAC':'BAG','Avant':'Vorne','Arrière':'Hinten','Gauche':'Links','Droite':'Rechts','Déniv.':'Höhe','AV':'VOR',
-'ARR':'HIN','CEN':'MIT','COMPÉT.':'WETTK.','Trou {n}':'Loch {n}','Green {n}':'Grün {n}',
+'ARR':'HIN','CEN':'MIT','COMPÉT.':'WETTK.','Trou {n}':'Loch {n}','Nom du trou':'Name des Lochs','ajoutez une zone (+ AREA)':'setze eine Zwischenzone (+ AREA)','Green {n}':'Grün {n}',
 'Choisissez DÉTECT, TRACER ou POINTER, ou Fermer pour rétablir l\'ancien contour.':'Wähle ERKENN, ZEICHN oder PUNKT, oder Schließen, um die vorherige Kontur wiederherzustellen.',
 'Il faut au moins trois points.':'Es werden mindestens drei Punkte benötigt.',
 'Rien à garder pour l\'instant.':'Noch nichts zu behalten.',
@@ -1965,7 +1969,7 @@ function appliquerLangue(){
   $id('auName').placeholder=T("Comment on t'appelle ?");
   $id('auEmail').placeholder=T('Adresse e-mail');
   $id('auPass').placeholder=T('Mot de passe');
-  $id('askInput').placeholder=T('Trou {n}',{n:7});
+  $id('askInput').placeholder=T('Nom du trou');
   $id('privLink').href=PAGE_POLITIQUE();
   if(typeof rafraichirCarte==='function')rafraichirCarte();
 }
@@ -4273,7 +4277,7 @@ function buildChips(){
   const box = $("askChips"); box.innerHTML = "";
   for (let i=1;i<=18;i++){
     const b = document.createElement("button");
-    b.type = "button"; b.textContent = L_("Trou {n}",{n:i});
+    b.type = "button"; b.textContent = L_("Trou {n}",{n:i}); b.dataset.n = i;
     b.addEventListener("click", () => { $("askInput").value = b.textContent; $("askInput").focus(); });
     box.appendChild(b);
   }
@@ -4283,6 +4287,20 @@ function askName(current, title){
     askResolve = res;
     $("askTitle").innerHTML = title || esc(L_("Comment s'appelle ce green ?"));
     $("askInput").value = current || "";
+    var _free = 0;
+    try{
+      var _used = {};
+      S.greens.forEach(function(g){ var m = /^(?:Trou|Hole|Hoyo|Loch)\s+(\d+)\s*$/i.exec((g.name||"").trim()); if(m) _used[+m[1]] = 1; });
+      var _chips = $("askChips").querySelectorAll("button");
+      _chips.forEach(function(b){ b.classList.toggle("taken", !!_used[+b.dataset.n]); b.classList.remove("sug"); });
+      if(!current){
+        _free = 1; while(_used[_free]) _free++;
+        $("askInput").value = L_("Trou {n}",{n:_free});
+        var _c = $("askChips").querySelector('button[data-n="'+_free+'"]');
+        if(_c){ _c.classList.add("sug"); setTimeout(function(){ try{ $("askChips").scrollLeft = Math.max(0, _c.offsetLeft - 60); }catch(e){} },140); }
+        else setTimeout(function(){ $("askChips").scrollLeft = 0; },140);
+      }
+    }catch(e){}
     fitModals();
     $("ask").classList.remove("hidden");
     setTimeout(() => { $("askInput").focus(); $("askInput").select(); fitModals(); }, 120);
@@ -4518,7 +4536,7 @@ function zRender(target, where, dz){
   const pct = p.short ? null : Math.min(100, Math.max(1, Math.round(target / p.club.d * 100)));
   $("clubPct").textContent = pct === null ? "" : pct + (LANG === "en" ? "%" : " %");
   if (p.short){
-    $("clubMeta").textContent = L_("Hors de portée : {d} m {w}, il manque {g} m",{d:uR(target),w:where,g:uR(p.gap)});
+    $("clubMeta").textContent = L_("Hors de portée : {d} m {w}, il manque {g} m",{d:uR(target),w:where,g:uR(p.gap)}) + " — " + L_("ajoutez une zone (+ AREA)");
   } else {
     const head = uR(target) + " " + UNITE + " " + where + (dz ? " " + L_("(dénivelé compris)") : "") + " · " + L_("porte {d} m",{d:uR(p.club.d)}) + " · " + L_("{p} % de puissance",{p:pct});
     $("clubMeta").textContent = p.gap <= 4 && p.alt
@@ -5173,20 +5191,24 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
     if(scOn()){ g('scClose').click(); setTimeout(function(){ g('bBag').click(); },380); }
     else g('bBag').click();
   });
+  var want=null, hideT=0;
+  function frHide(){ var f=g('scFrame'); f.style.transition='none'; f.style.opacity='0'; }
+  function frShow(){ var f=g('scFrame'); f.style.transition='opacity .12s'; f.style.opacity='1'; }
+  function ask(stats){
+    want=stats?'stats':'score'; frHide();
+    var m=stats?'su:stats':'su:score';
+    [0,250,600,1000].forEach(function(t){ setTimeout(function(){ if(want){ try{ g('scFrame').contentWindow.postMessage(m,'*'); }catch(e){} } },t); });
+    clearTimeout(hideT); hideT=setTimeout(function(){ want=null; frShow(); },1700);
+  }
+  window.addEventListener('message',function(e){
+    if(e.data&&e.data.su==='shown'&&e.data.view===want){ want=null; clearTimeout(hideT); frShow(); }
+  });
   function openScore(stats){
     closeSheets();
     tst.classList.toggle('on',!!stats);
-    function go(){
-      g('scPeek').click();
-      if(!stats) setTimeout(function(){ try{ g('scFrame').contentWindow.postMessage('su:score','*'); }catch(e){} },700);
-      if(stats) setTimeout(function(){
-        var f=g('scFrame');
-        try{ f.contentWindow.postMessage('su:stats','*'); }catch(e){}
-      },900);
-      setTimeout(paint,60);
-    }
+    function go(){ frHide(); g('scPeek').click(); ask(stats); setTimeout(paint,60); }
     if(bagOn()){ g('bagClose').click(); setTimeout(go,380); }
-    else if(scOn()){ try{ g('scFrame').contentWindow.postMessage(stats?'su:stats':'su:score','*'); }catch(e){} ; setTimeout(paint,60); }
+    else if(scOn()){ ask(stats); setTimeout(paint,60); }
     else go();
   }
   tc.addEventListener('click',function(){ openScore(false); });
