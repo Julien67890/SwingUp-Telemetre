@@ -975,7 +975,7 @@ table.score tbody .totcol,table.score tr.prow.act td.totcol{background:var(--d1)
 #resume b{font-size:1.02rem}
 .dial{position:relative}
 .dial .num{transform:translateY(-9px)}
-.dial::after{content:'Coups';position:absolute;left:0;right:0;bottom:21%;text-align:center;font-size:.82rem;font-weight:700;color:var(--su-forest);letter-spacing:.02em}
+.dial::after{content:attr(data-c);position:absolute;left:0;right:0;bottom:21%;text-align:center;font-size:.82rem;font-weight:700;color:var(--su-forest);letter-spacing:.02em}
 .holenav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 14px}
 .holenav button{border:1px solid var(--su-sand);background:var(--su-cream);color:var(--su-forest);font-weight:700;
   font-size:.86rem;border-radius:14px;padding:13px 8px;cursor:pointer;box-shadow:0 10px 22px -18px rgba(4,25,14,.6)}
@@ -1085,6 +1085,10 @@ html.su-embedded #setup .action{margin:16px 16px 0!important}
 .ptabs{background:rgba(4,25,14,.32)!important;border:1px solid rgba(255,255,255,.1)}
 .rgrid .rt b{background:#2f3d36!important}
 table.score tbody .totcol,table.score tr.prow.act td.totcol{background:#2f3d36!important}
+
+/* v10 : résumé des stats aligné sur les marges de la fiche */
+#suSum{padding:18px 18px 0!important}
+#suSum .sumcards{gap:18px!important}
 
 /* --- mêmes règles pour le mode embarqué (iframe du Télémètre) --- */
 html.su-embedded body,html.su-embedded body *{font-family:'Montserrat',system-ui,-apple-system,sans-serif!important}
@@ -1233,7 +1237,7 @@ html.su-embedded #resume{margin:0 0 12px;border-radius:18px;padding:14px 16px}
 html.su-embedded #resume b{font-size:1.02rem}
 html.su-embedded .dial{position:relative}
 html.su-embedded .dial .num{transform:translateY(-9px)}
-html.su-embedded .dial::after{content:'Coups';position:absolute;left:0;right:0;bottom:21%;text-align:center;font-size:.82rem;font-weight:700;color:var(--su-forest);letter-spacing:.02em}
+html.su-embedded .dial::after{content:attr(data-c);position:absolute;left:0;right:0;bottom:21%;text-align:center;font-size:.82rem;font-weight:700;color:var(--su-forest);letter-spacing:.02em}
 html.su-embedded .holenav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 14px}
 html.su-embedded .holenav button{border:1px solid var(--su-sand);background:var(--su-cream);color:var(--su-forest);font-weight:700;
   font-size:.86rem;border-radius:14px;padding:13px 8px;cursor:pointer;box-shadow:0 10px 22px -18px rgba(4,25,14,.6)}
@@ -1280,6 +1284,7 @@ html.su-embedded table.score tr.parrow td:not(.totcol){color:#8e8c7c}
 html.su-embedded .ptabs{background:rgba(4,25,14,.32)!important;border:1px solid rgba(255,255,255,.1)}
 html.su-embedded .rgrid .rt b{background:#2f3d36!important}
 html.su-embedded table.score tbody .totcol,html.su-embedded table.score tr.prow.act td.totcol{background:#2f3d36!important}
+html.su-embedded #suSum .sumcards{gap:18px!important}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
@@ -4876,10 +4881,10 @@ function consentBanner(){
     function dlab(t){ var d=new Date(t); return isNaN(d)?'':('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2); }
     var xl='';
     var idx=pts.length<=5?pts.map(function(_,i){return i;}):[0,Math.floor((pts.length-1)/3),Math.floor(2*(pts.length-1)/3),pts.length-1];
-    idx.forEach(function(i){ xl+='<text x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="#89918A">'+dlab(pts[i].t)+'</text>'; });
+    idx.forEach(function(i){ xl+='<text x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="'+(i===pts.length-1&&pts.length>1?'end':'middle')+'" font-size="9.5" font-weight="700" fill="#89918A">'+dlab(pts[i].t)+'</text>'; });
     var el=document.createElement('div'); el.id='suSum';
-    el.innerHTML='<div class="sumcards"><div><span>Parties</span><b>'+pts.length+'</b></div><div><span>Moy. 18 trous</span><b>'+fmt(avg)+'</b></div></div>'+
-      '<p class="flabel" style="margin:14px 0 6px">Évolution du score <small style="font-weight:600;letter-spacing:0;text-transform:none;color:#89918A">(écart au par)</small></p>'+
+    el.innerHTML='<div class="sumcards"><div><span>'+window.T('Parties')+'</span><b>'+pts.length+'</b></div><div><span>'+window.T('Moy. 18 trous')+'</span><b>'+fmt(avg)+'</b></div></div>'+
+      '<p class="flabel" style="margin:14px 0 6px">'+window.T('Évolution du score')+' <small style="font-weight:600;letter-spacing:0;text-transform:none;color:#89918A">'+window.T('(écart au par)')+'</small></p>'+
       '<svg class="suchart" viewBox="0 0 '+W+' '+H+'">'+grid+'<path d="'+area+'" fill="rgba(128,201,54,.22)"/><polyline points="'+line+'" fill="none" stroke="#126438" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>'+dots+xl+'</svg>';
     body.insertBefore(el,body.firstChild);
   }
@@ -4889,6 +4894,15 @@ function consentBanner(){
   }
 })();
 </script>
+<script>(function(){
+  var X={en:{'Nombre de joueurs':'Number of players','Moy. 18 trous':'Avg. 18 holes','Évolution du score':'Score trend','(écart au par)':'(vs par)','Coups':'Strokes'},
+    es:{'Nombre de joueurs':'Número de jugadores','Moy. 18 trous':'Media 18 hoyos','Évolution du score':'Evolución del resultado','(écart au par)':'(respecto al par)','Coups':'Golpes'},
+    de:{'Nombre de joueurs':'Anzahl Spieler','Moy. 18 trous':'Schnitt 18 Loch','Évolution du score':'Scoreverlauf','(écart au par)':'(zum Par)','Coups':'Schläge'}};
+  try{ for(var l in X) if(typeof LANGS!=='undefined'&&LANGS[l]) Object.assign(LANGS[l],X[l]); }catch(e){}
+  try{ appliquerLangue(); }catch(e){}
+  function dial(){ document.querySelectorAll('.dial').forEach(function(d){ d.setAttribute('data-c',T('Coups')); }); }
+  dial(); try{ new MutationObserver(dial).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+})();</script>
 <script>
 /* Bêta 2 : l'onglet Stats du Télémètre demande l'écran des statistiques. */
 window.addEventListener('message', function(e){
