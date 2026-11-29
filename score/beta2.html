@@ -994,6 +994,43 @@ html.su-embedded .parpill{background:rgba(255,255,255,.14)}
 .sumcards b{display:block;margin-top:4px;font-size:1.6rem;font-weight:800;color:var(--su-forest)}
 .suchart{width:100%;height:96px;display:block;background:var(--paper);border:1px solid var(--su-sand);border-radius:16px}
 
+/* ---------- plein écran dans le Télémètre ---------- */
+html.su-embedded #statsCard{display:none!important}
+html.su-embedded .app,html.su-embedded body{padding-bottom:96px}
+.holestep{display:flex;align-items:center;justify-content:space-between;background:var(--paper);border:1px solid var(--su-sand);border-radius:18px;padding:6px;margin:6px 0 10px}
+.holestep button{width:44px;height:44px;border-radius:50%;border:0;background:#eceee8;color:var(--su-forest);font-size:1.3rem;font-weight:800;cursor:pointer}
+.holestep button#hP{background:var(--su-forest);color:#fff}
+.holestep .hv{text-align:center}
+.holestep .hv b{display:block;font-size:1.4rem;font-weight:800;color:var(--su-forest);line-height:1}
+.holestep .hv small{font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+/* saisie du trou, comme la planche */
+.sctitle{display:none}
+.scorecard{padding:18px 0 16px}
+.dial{width:196px;height:196px}
+.dial .num{font-size:5.2rem}
+.quick{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 14px;margin-top:12px}
+.quick button{flex-direction:row!important;padding:9px 2px!important;min-height:0!important;border-radius:999px!important;gap:3px}
+.quick button svg{display:none!important}
+.quick button b{font-size:.66rem;font-weight:800}
+.quick button span{font-size:.6rem}
+#holeExtra{padding:0 14px;margin-top:14px}
+.xputt{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:10px}
+.xputt > span{font-weight:700;color:var(--su-forest);font-size:.9rem}
+.xst{display:flex;align-items:center;gap:10px}
+.xst button{width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:var(--su-forest);font-weight:800;font-size:1.1rem;box-shadow:0 3px 10px -7px rgba(0,0,0,.5);cursor:pointer}
+.xst b{min-width:22px;text-align:center;font-size:1.25rem;font-weight:800;color:var(--su-forest)}
+.xtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.xt{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:1px solid var(--su-sand);border-radius:16px;padding:10px 4px;
+  color:var(--su-forest);cursor:pointer;box-shadow:0 3px 12px -9px rgba(0,0,0,.45);font:inherit}
+.xt svg{width:26px;height:26px;color:var(--su-green)}
+.xt b{font-size:.74rem;font-weight:700}
+.xt span,.xt input{font-size:.82rem;font-weight:800;color:var(--su-forest);border:0;background:none;text-align:center;width:100%;padding:0;outline:0}
+.xt.on{background:#e9f4d8;border-color:var(--su-lime)}
+.xt.no{background:#fdeee6}
+.xt.no span{color:#D93632}
+html.su-embedded .parpill .pv b{color:#fff}
+#holeExtra{margin-bottom:14px}
+
 /* --- mêmes règles pour le mode embarqué (iframe du Télémètre) --- */
 html.su-embedded body,html.su-embedded body *{font-family:'Montserrat',system-ui,-apple-system,sans-serif!important}
 html.su-embedded body{background:linear-gradient(170deg,#073D25 0%,#073D25 70%)!important;background-attachment:fixed}
@@ -1157,6 +1194,36 @@ html.su-embedded .sumcards div{background:var(--paper);border:1px solid var(--su
 html.su-embedded .sumcards span{display:block;font-size:.66rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
 html.su-embedded .sumcards b{display:block;margin-top:4px;font-size:1.6rem;font-weight:800;color:var(--su-forest)}
 html.su-embedded .suchart{width:100%;height:96px;display:block;background:var(--paper);border:1px solid var(--su-sand);border-radius:16px}
+html.su-embedded .holestep{display:flex;align-items:center;justify-content:space-between;background:var(--paper);border:1px solid var(--su-sand);border-radius:18px;padding:6px;margin:6px 0 10px}
+html.su-embedded .holestep button{width:44px;height:44px;border-radius:50%;border:0;background:#eceee8;color:var(--su-forest);font-size:1.3rem;font-weight:800;cursor:pointer}
+html.su-embedded .holestep button#hP{background:var(--su-forest);color:#fff}
+html.su-embedded .holestep .hv{text-align:center}
+html.su-embedded .holestep .hv b{display:block;font-size:1.4rem;font-weight:800;color:var(--su-forest);line-height:1}
+html.su-embedded .holestep .hv small{font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+html.su-embedded .scorecard{padding:18px 0 16px}
+html.su-embedded .dial{width:196px;height:196px}
+html.su-embedded .dial .num{font-size:5.2rem}
+html.su-embedded .quick{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 14px;margin-top:12px}
+html.su-embedded .quick button{flex-direction:row!important;padding:9px 2px!important;min-height:0!important;border-radius:999px!important;gap:3px}
+html.su-embedded .quick button svg{display:none!important}
+html.su-embedded .quick button b{font-size:.66rem;font-weight:800}
+html.su-embedded .quick button span{font-size:.6rem}
+html.su-embedded #holeExtra{padding:0 14px;margin-top:14px}
+html.su-embedded .xputt{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:10px}
+html.su-embedded .xputt > span{font-weight:700;color:var(--su-forest);font-size:.9rem}
+html.su-embedded .xst{display:flex;align-items:center;gap:10px}
+html.su-embedded .xst button{width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:var(--su-forest);font-weight:800;font-size:1.1rem;box-shadow:0 3px 10px -7px rgba(0,0,0,.5);cursor:pointer}
+html.su-embedded .xst b{min-width:22px;text-align:center;font-size:1.25rem;font-weight:800;color:var(--su-forest)}
+html.su-embedded .xtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+html.su-embedded .xt{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:1px solid var(--su-sand);border-radius:16px;padding:10px 4px;
+  color:var(--su-forest);cursor:pointer;box-shadow:0 3px 12px -9px rgba(0,0,0,.45);font:inherit}
+html.su-embedded .xt svg{width:26px;height:26px;color:var(--su-green)}
+html.su-embedded .xt b{font-size:.74rem;font-weight:700}
+html.su-embedded .xt span,html.su-embedded .xt input{font-size:.82rem;font-weight:800;color:var(--su-forest);border:0;background:none;text-align:center;width:100%;padding:0;outline:0}
+html.su-embedded .xt.on{background:#e9f4d8;border-color:var(--su-lime)}
+html.su-embedded .xt.no{background:#fdeee6}
+html.su-embedded .xt.no span{color:#D93632}
+html.su-embedded #holeExtra{margin-bottom:14px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
@@ -1252,7 +1319,7 @@ html.su-embedded .suchart{width:100%;height:96px;display:block;background:var(--
       <button class="pickfield" id="fLayout"><span>18 trous</span><svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
 
-    <div class="section"><p class="flabel">Nombre de trous</p><div class="holetog" id="holeTog"><button type="button" data-h="9">9 trous</button><button type="button" data-h="18">18 trous</button></div></div>
+    <div class="section"><p class="flabel">Nombre de trous</p><div class="holestep"><button type="button" id="hM" aria-label="Un trou de moins">−</button><div class="hv"><b id="hV">18</b><small>trous</small></div><button type="button" id="hP" aria-label="Un trou de plus">+</button></div><div class="holetog" id="holeTog"><button type="button" data-h="9">9 trous</button><button type="button" data-h="18">18 trous</button></div></div>
     <div class="action">
       <button class="btn btn-primary" id="btnStart">Commencer la partie
         <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -1295,6 +1362,7 @@ html.su-embedded .suchart{width:100%;height:96px;display:block;background:var(--
   <div class="scorecard">
     <h3 class="sctitle">Score du trou</h3>
     <div class="carousel" id="carousel"><div class="track" id="track"></div></div>
+    <div id="holeExtra"></div>
     <button class="gvalid" id="btnValid"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 12.5l5 5L20 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="validTxt">Valider le score</span></button>
   </div>
 
@@ -4644,6 +4712,42 @@ function consentBanner(){
 </script>
 <script>try{Object.assign(LANGS.en,{'Égalité à {t} coups.':'Tie at {t} strokes.',"{n} l'emporte avec {t} coups.":'{n} wins with {t} strokes.','Total : {t} coups en {d}.':'Total: {t} strokes, {d}.','Albatros':'Albatross','Triple':'Triple bogey','Ma carte de score golf, faite avec SwingUp :':'My golf scorecard, made with SwingUp:'});Object.assign(LANGS.es,{'Égalité à {t} coups.':'Empate a {t} golpes.',"{n} l'emporte avec {t} coups.":'{n} gana con {t} golpes.','Total : {t} coups en {d}.':'Total: {t} golpes, {d}.','Triple':'Triple bogey','Ma carte de score golf, faite avec SwingUp :':'Mi tarjeta de golf, hecha con SwingUp:'});Object.assign(LANGS.de,{'Égalité à {t} coups.':'Gleichstand bei {t} Schlägen.',"{n} l'emporte avec {t} coups.":'{n} gewinnt mit {t} Schlägen.','Total : {t} coups en {d}.':'Gesamt: {t} Schläge, {d}.','Triple':'Triple-Bogey','Ma carte de score golf, faite avec SwingUp :':'Meine Golf-Scorekarte, erstellt mit SwingUp:'});Object.assign(LANGS.en,{"Choisir un golf":"Pick a course","Choisir un parcours":"Pick a layout","t":"h","Nom d'un nouveau golf":"New course name","pars non enregistrés":"pars not saved"," · déjà choisi":" · already picked","Choisis un golf déjà enregistré, ou crée-le. Ta partie y sera ajoutée en {n} trous.":"Pick a saved course, or create it. Your round will be added as {n} holes."});Object.assign(LANGS.es,{"Choisir un golf":"Elegir un campo","Choisir un parcours":"Elegir un recorrido","t":"h","Nom d'un nouveau golf":"Nombre del nuevo campo","pars non enregistrés":"pares sin guardar"," · déjà choisi":" · ya elegido","Choisis un golf déjà enregistré, ou crée-le. Ta partie y sera ajoutée en {n} trous.":"Elige un campo ya guardado, o créalo. Tu partida se añadirá con {n} hoyos."});Object.assign(LANGS.de,{"Choisir un golf":"Golfplatz wählen","Choisir un parcours":"Platz wählen","t":"L","Nom d'un nouveau golf":"Name des neuen Golfplatzes","pars non enregistrés":"Par nicht gespeichert"," · déjà choisi":" · bereits gewählt","Choisis un golf déjà enregistré, ou crée-le. Ta partie y sera ajoutée en {n} trous.":"Wähle einen gespeicherten Golfplatz oder lege ihn an. Deine Runde wird mit {n} Löchern hinzugefügt."});Object.assign(LANGS.en,{"{n} partie":"{n} round","{n} parties":"{n} rounds","Un golf <b>{b}</b> est déjà enregistré ({c}).":"A course named <b>{b}</b> is already saved ({c}).","Tu peux regrouper les deux : les {c} de « {a} » seront déplacées dedans.":"You can merge the two: the {c} from “{a}” will be moved into it.","Les parcours qui portent le même nom, le même nombre de trous et les mêmes pars sont réunis ; les autres sont conservés à part, tu pourras les fusionner ensuite.":"Layouts with the same name, number of holes and pars are combined; the others are kept separate, and you can merge them afterwards.","Supprimer {n} ?":"Delete {n}?","Ce golf, ses {l} parcours et ses {r} seront effacés. Action définitive.":"This course, its {l} layout(s) and its {r} will be deleted. This cannot be undone.","« {b} » existe déjà sur {c}, mais en <b>{h} trous</b> alors que celui-ci en compte <b>{g}</b>.":"“{b}” already exists on {c}, but with <b>{h} holes</b> while this one has <b>{g}</b>.","Impossible de les regrouper : choisis un autre nom pour les distinguer.":"They can’t be merged: pick another name to tell them apart.","« {b} » est déjà enregistré sur {c} en {h} trous, <b>avec exactement les mêmes pars</b>.":"“{b}” is already saved on {c} with {h} holes, <b>with exactly the same pars</b>.","Les {a} de ce parcours seront ajoutées aux {b} de « {n} ».":"The {a} from this layout will be added to the {b} of “{n}”.","« {b} » existe déjà sur {c} ({p}), mais <b>{d} trous ont un par différent</b>.":"“{b}” already exists on {c} ({p}), but <b>{d} holes have a different par</b>.","« {b} » existe déjà sur {c} ({p}), mais <b>{d} trou a un par différent</b>.":"“{b}” already exists on {c} ({p}), but <b>{d} hole has a different par</b>.","Pour chaque trou : le par à gauche, ton score à droite. Laisse le score vide si le trou n'a pas été joué.":"For each hole: par on the left, your score on the right. Leave the score empty if the hole wasn't played.","Ce parcours et ses {r} seront effacés. Action définitive.":"This layout and its {r} will be deleted. This cannot be undone.","Ce parcours sera effacé. Action définitive.":"This layout will be deleted. This cannot be undone.","Ajoutée à <b>{c}</b> · {l}, qui compte maintenant {r}.":"Added to <b>{c}</b> · {l}, which now has {r}.","Continue comme ça.":"Keep it up.","stable":"steady"});Object.assign(LANGS.es,{"{n} partie":"{n} partida","{n} parties":"{n} partidas","Un golf <b>{b}</b> est déjà enregistré ({c}).":"Ya hay un campo <b>{b}</b> guardado ({c}).","Tu peux regrouper les deux : les {c} de « {a} » seront déplacées dedans.":"Puedes unir los dos: las {c} de «{a}» se moverán a él.","Les parcours qui portent le même nom, le même nombre de trous et les mêmes pars sont réunis ; les autres sont conservés à part, tu pourras les fusionner ensuite.":"Los recorridos con el mismo nombre, el mismo número de hoyos y los mismos pares se unen; los demás se conservan aparte y podrás fusionarlos después.","Supprimer {n} ?":"¿Eliminar {n}?","Ce golf, ses {l} parcours et ses {r} seront effacés. Action définitive.":"Este campo, sus {l} recorrido(s) y sus {r} se eliminarán. Acción definitiva.","« {b} » existe déjà sur {c}, mais en <b>{h} trous</b> alors que celui-ci en compte <b>{g}</b>.":"«{b}» ya existe en {c}, pero con <b>{h} hoyos</b> mientras que este tiene <b>{g}</b>.","Impossible de les regrouper : choisis un autre nom pour les distinguer.":"No se pueden unir: elige otro nombre para distinguirlos.","« {b} » est déjà enregistré sur {c} en {h} trous, <b>avec exactement les mêmes pars</b>.":"«{b}» ya está guardado en {c} con {h} hoyos, <b>con exactamente los mismos pares</b>.","Les {a} de ce parcours seront ajoutées aux {b} de « {n} ».":"Las {a} de este recorrido se añadirán a las {b} de «{n}».","« {b} » existe déjà sur {c} ({p}), mais <b>{d} trous ont un par différent</b>.":"«{b}» ya existe en {c} ({p}), pero <b>{d} hoyos tienen un par distinto</b>.","« {b} » existe déjà sur {c} ({p}), mais <b>{d} trou a un par différent</b>.":"«{b}» ya existe en {c} ({p}), pero <b>{d} hoyo tiene un par distinto</b>.","Pour chaque trou : le par à gauche, ton score à droite. Laisse le score vide si le trou n'a pas été joué.":"Para cada hoyo: el par a la izquierda, tu resultado a la derecha. Deja el resultado vacío si no se jugó el hoyo.","Ce parcours et ses {r} seront effacés. Action définitive.":"Este recorrido y sus {r} se eliminarán. Acción definitiva.","Ce parcours sera effacé. Action définitive.":"Este recorrido se eliminará. Acción definitiva.","Ajoutée à <b>{c}</b> · {l}, qui compte maintenant {r}.":"Añadida a <b>{c}</b> · {l}, que ahora tiene {r}.","Continue comme ça.":"Sigue así.","stable":"estable"});Object.assign(LANGS.de,{"{n} partie":"{n} Runde","{n} parties":"{n} Runden","Un golf <b>{b}</b> est déjà enregistré ({c}).":"Ein Golfplatz <b>{b}</b> ist bereits gespeichert ({c}).","Tu peux regrouper les deux : les {c} de « {a} » seront déplacées dedans.":"Du kannst beide zusammenführen: die {c} von „{a}“ werden dorthin verschoben.","Les parcours qui portent le même nom, le même nombre de trous et les mêmes pars sont réunis ; les autres sont conservés à part, tu pourras les fusionner ensuite.":"Plätze mit gleichem Namen, gleicher Lochzahl und gleichem Par werden zusammengelegt; die anderen bleiben getrennt, du kannst sie danach zusammenführen.","Supprimer {n} ?":"{n} löschen?","Ce golf, ses {l} parcours et ses {r} seront effacés. Action définitive.":"Dieser Golfplatz, seine {l} Platz/Plätze und seine {r} werden gelöscht. Das kann nicht rückgängig gemacht werden.","« {b} » existe déjà sur {c}, mais en <b>{h} trous</b> alors que celui-ci en compte <b>{g}</b>.":"„{b}“ gibt es bereits bei {c}, aber mit <b>{h} Löchern</b>, während dieser <b>{g}</b> hat.","Impossible de les regrouper : choisis un autre nom pour les distinguer.":"Sie können nicht zusammengeführt werden: Wähle einen anderen Namen, um sie zu unterscheiden.","« {b} » est déjà enregistré sur {c} en {h} trous, <b>avec exactement les mêmes pars</b>.":"„{b}“ ist bei {c} bereits mit {h} Löchern gespeichert, <b>mit genau denselben Par-Werten</b>.","Les {a} de ce parcours seront ajoutées aux {b} de « {n} ».":"Die {a} dieses Platzes werden zu den {b} von „{n}“ hinzugefügt.","« {b} » existe déjà sur {c} ({p}), mais <b>{d} trous ont un par différent</b>.":"„{b}“ gibt es bereits bei {c} ({p}), aber <b>{d} Löcher haben ein anderes Par</b>.","« {b} » existe déjà sur {c} ({p}), mais <b>{d} trou a un par différent</b>.":"„{b}“ gibt es bereits bei {c} ({p}), aber <b>{d} Loch hat ein anderes Par</b>.","Pour chaque trou : le par à gauche, ton score à droite. Laisse le score vide si le trou n'a pas été joué.":"Für jedes Loch: Par links, dein Ergebnis rechts. Lass das Ergebnis leer, wenn das Loch nicht gespielt wurde.","Ce parcours et ses {r} seront effacés. Action définitive.":"Dieser Platz und seine {r} werden gelöscht. Das kann nicht rückgängig gemacht werden.","Ce parcours sera effacé. Action définitive.":"Dieser Platz wird gelöscht. Das kann nicht rückgängig gemacht werden.","Ajoutée à <b>{c}</b> · {l}, qui compte maintenant {r}.":"Hinzugefügt zu <b>{c}</b> · {l}, mit jetzt {r}.","Continue comme ça.":"Weiter so.","stable":"stabil"});Object.assign(LANGS.en,{"7 jours d'essai gratuit, puis sans engagement, résiliable à tout moment.":"7-day free trial, then no commitment, cancel anytime.","Un coup de moins":"One stroke less","Un coup de plus":"One stroke more","Configuration Firebase à compléter dans le fichier avant de pouvoir se connecter.":"Firebase configuration must be completed in the file before signing in.","Indique ton adresse e-mail.":"Enter your email address.","Mot de passe : 6 caractères minimum.":"Password: 6 characters minimum.","Choisis un prénom ou un pseudo.":"Pick a first name or nickname.","Un compte est déjà enregistré avec <b>{e}</b> et un mot de passe.":"An account is already registered with <b>{e}</b> and a password.","Ton mot de passe":"Your password","Indique ton mot de passe.":"Enter your password.","Entre d'abord ton e-mail, puis reclique sur « Mot de passe oublié ».":"Enter your email first, then tap “Forgot your password?” again.","Pour confirmer que c'est bien toi":"To confirm it’s really you","Nouveau mot de passe : 6 caractères minimum.":"New password: 6 characters minimum.","Les deux nouveaux mots de passe ne correspondent pas.":"The two new passwords don’t match.","Le nouveau mot de passe est identique à l'ancien.":"The new password is the same as the old one.","Un e-mail vient d'être envoyé à <b>{e}</b>. Clique sur le lien qu'il contient pour valider le changement.":"An email has just been sent to <b>{e}</b>. Tap the link inside to confirm the change.","Accès bêta-testeur":"Beta tester access","Accès complet conservé, sans abonnement. Merci d'avoir été là au début.":"Full access kept, no subscription. Thank you for being there at the start.","Période d'essai":"Trial period","Statistiques détaillées verrouillées":"Detailed statistics locked","Connecté·e en tant que":"Signed in as","Ton compte utilise la connexion Google : l'adresse e-mail et le mot de passe se gèrent depuis ton compte Google.":"Your account uses Google sign-in: email and password are managed from your Google account.","Mesure d'audience":"Usage measurement","On aimerait mesurer l'usage de l'app pour l'améliorer.":"We’d like to measure how the app is used to improve it.","En savoir plus":"Learn more"});Object.assign(LANGS.es,{"7 jours d'essai gratuit, puis sans engagement, résiliable à tout moment.":"7 días de prueba gratuita, luego sin compromiso, cancela cuando quieras.","Un coup de moins":"Un golpe menos","Un coup de plus":"Un golpe más","Configuration Firebase à compléter dans le fichier avant de pouvoir se connecter.":"Hay que completar la configuración de Firebase en el archivo antes de poder iniciar sesión.","Indique ton adresse e-mail.":"Introduce tu correo electrónico.","Mot de passe : 6 caractères minimum.":"Contraseña: mínimo 6 caracteres.","Choisis un prénom ou un pseudo.":"Elige un nombre o un apodo.","Un compte est déjà enregistré avec <b>{e}</b> et un mot de passe.":"Ya hay una cuenta registrada con <b>{e}</b> y una contraseña.","Ton mot de passe":"Tu contraseña","Indique ton mot de passe.":"Introduce tu contraseña.","Entre d'abord ton e-mail, puis reclique sur « Mot de passe oublié ».":"Introduce primero tu correo y vuelve a pulsar «¿Olvidaste tu contraseña?».","Pour confirmer que c'est bien toi":"Para confirmar que eres tú","Nouveau mot de passe : 6 caractères minimum.":"Nueva contraseña: mínimo 6 caracteres.","Les deux nouveaux mots de passe ne correspondent pas.":"Las dos contraseñas nuevas no coinciden.","Le nouveau mot de passe est identique à l'ancien.":"La nueva contraseña es igual a la anterior.","Un e-mail vient d'être envoyé à <b>{e}</b>. Clique sur le lien qu'il contient pour valider le changement.":"Se ha enviado un correo a <b>{e}</b>. Pulsa el enlace que contiene para confirmar el cambio.","Accès bêta-testeur":"Acceso de probador beta","Accès complet conservé, sans abonnement. Merci d'avoir été là au début.":"Acceso completo conservado, sin suscripción. Gracias por estar ahí desde el principio.","Période d'essai":"Período de prueba","Statistiques détaillées verrouillées":"Estadísticas detalladas bloqueadas","Connecté·e en tant que":"Sesión iniciada como","Ton compte utilise la connexion Google : l'adresse e-mail et le mot de passe se gèrent depuis ton compte Google.":"Tu cuenta usa el inicio de sesión con Google: el correo y la contraseña se gestionan desde tu cuenta de Google.","Mesure d'audience":"Medición de audiencia","On aimerait mesurer l'usage de l'app pour l'améliorer.":"Nos gustaría medir el uso de la app para mejorarla.","En savoir plus":"Más información"});Object.assign(LANGS.de,{"7 jours d'essai gratuit, puis sans engagement, résiliable à tout moment.":"7 Tage kostenlos testen, danach ohne Bindung, jederzeit kündbar.","Un coup de moins":"Ein Schlag weniger","Un coup de plus":"Ein Schlag mehr","Configuration Firebase à compléter dans le fichier avant de pouvoir se connecter.":"Die Firebase-Konfiguration muss in der Datei ergänzt werden, bevor du dich anmelden kannst.","Indique ton adresse e-mail.":"Gib deine E-Mail-Adresse ein.","Mot de passe : 6 caractères minimum.":"Passwort: mindestens 6 Zeichen.","Choisis un prénom ou un pseudo.":"Wähle einen Vornamen oder Spitznamen.","Un compte est déjà enregistré avec <b>{e}</b> et un mot de passe.":"Mit <b>{e}</b> ist bereits ein Konto mit Passwort registriert.","Ton mot de passe":"Dein Passwort","Indique ton mot de passe.":"Gib dein Passwort ein.","Entre d'abord ton e-mail, puis reclique sur « Mot de passe oublié ».":"Gib zuerst deine E-Mail-Adresse ein und tippe dann erneut auf „Passwort vergessen?“.","Pour confirmer que c'est bien toi":"Zur Bestätigung, dass du es bist","Nouveau mot de passe : 6 caractères minimum.":"Neues Passwort: mindestens 6 Zeichen.","Les deux nouveaux mots de passe ne correspondent pas.":"Die beiden neuen Passwörter stimmen nicht überein.","Le nouveau mot de passe est identique à l'ancien.":"Das neue Passwort ist mit dem alten identisch.","Un e-mail vient d'être envoyé à <b>{e}</b>. Clique sur le lien qu'il contient pour valider le changement.":"Eine E-Mail wurde an <b>{e}</b> gesendet. Tippe auf den Link darin, um die Änderung zu bestätigen.","Accès bêta-testeur":"Beta-Tester-Zugang","Accès complet conservé, sans abonnement. Merci d'avoir été là au début.":"Voller Zugang bleibt erhalten, ohne Abo. Danke, dass du von Anfang an dabei warst.","Période d'essai":"Testzeitraum","Statistiques détaillées verrouillées":"Detaillierte Statistiken gesperrt","Connecté·e en tant que":"Angemeldet als","Ton compte utilise la connexion Google : l'adresse e-mail et le mot de passe se gèrent depuis ton compte Google.":"Dein Konto nutzt die Google-Anmeldung: E-Mail-Adresse und Passwort werden über dein Google-Konto verwaltet.","Mesure d'audience":"Nutzungsmessung","On aimerait mesurer l'usage de l'app pour l'améliorer.":"Wir möchten die Nutzung der App messen, um sie zu verbessern.","En savoir plus":"Mehr erfahren"});}catch(e){}</script>
 <script>
+/* Bêta 2 : saisie détaillée du trou (putts, fairway, green, club) pour le joueur actif. */
+(function(){
+  var $=function(q){return document.querySelector(q);};
+  var host=document.getElementById('holeExtra'); if(!host) return;
+  host.innerHTML=
+    '<div class="xputt"><span>Putts</span><div class="xst"><button type="button" id="xpM" aria-label="Un putt de moins">−</button><b id="xpV">—</b><button type="button" id="xpP" aria-label="Un putt de plus">+</button></div></div>'+
+    '<div class="xtiles">'+
+      '<button type="button" class="xt" id="xFw"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21v-6M7 15c-3 0-4-3-2.2-5 .2-3 3.200-4.200 5-2.600C11.800 5 15.500 5.600 16 8.500c2.500.6 3 4.500.5 5.800-1 .6-2.200.9-3.500.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Fairway</b><span id="xFwV">—</span></button>'+
+      '<button type="button" class="xt" id="xGr"><svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="18" rx="8" ry="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 17V5l6 2.500-6 2.500" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Green</b><span id="xGrV">—</span></button>'+
+      '<label class="xt" id="xCl"><svg viewBox="0 0 24 24" fill="none"><path d="M18 3l-7.500 13.500M10 17.500c-2.500.5-5 .5-5.500 2.500 1 1 4 1 6.500.2z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Club</b><input id="xClV" type="text" maxlength="10" placeholder="—" autocomplete="off"></label>'+
+    '</div>';
+  function key(){return S.active+':'+S.cur;}
+  function get(){ S.x=S.x||{}; return S.x[key()]||(S.x[key()]={}); }
+  function put(k,v){ var o=get(); if(v===null||v===''||v===undefined) delete o[k]; else o[k]=v; save(); render(); }
+  function yn(v){return v===1?'Oui':v===0?'Non':'—';}
+  function render(){
+    if(typeof S==='undefined'||!S||!S.players) return;
+    var o=(S.x&&S.x[key()])||{};
+    $('#xpV').textContent=(typeof o.pt==='number')?o.pt:'—';
+    $('#xFwV').textContent=yn(o.fw); $('#xGrV').textContent=yn(o.gr);
+    $('#xFw').classList.toggle('on',o.fw===1); $('#xGr').classList.toggle('on',o.gr===1);
+    $('#xFw').classList.toggle('no',o.fw===0); $('#xGr').classList.toggle('no',o.gr===0);
+    var inp=$('#xClV'); if(document.activeElement!==inp) inp.value=o.cl||'';
+  }
+  function cyc(v){ return v===undefined?1:(v===1?0:null); }
+  $('#xpM').addEventListener('click',function(){ var o=get(); var v=(typeof o.pt==='number')?o.pt-1:0; put('pt',v<0?null:v); });
+  $('#xpP').addEventListener('click',function(){ var o=get(); put('pt',(typeof o.pt==='number')?Math.min(9,o.pt+1):1); });
+  $('#xFw').addEventListener('click',function(){ put('fw',cyc(get().fw)); });
+  $('#xGr').addEventListener('click',function(){ put('gr',cyc(get().gr)); });
+  $('#xClV').addEventListener('change',function(){ put('cl',this.value.trim()); });
+  ['renderAll','renderDots'].forEach(function(n){
+    try{ var f=window[n]; if(typeof f==='function') window[n]=function(){ var r=f.apply(this,arguments); try{render();}catch(e){} return r; }; }catch(e){}
+  });
+  render();
+})();
+
 /* Bêta 2 : pastilles joueurs, choix 9/18 trous, navigation entre trous. */
 (function(){
   var $=function(q){return document.querySelector(q);};
@@ -4665,7 +4769,11 @@ function consentBanner(){
     var h=(typeof nHoles!=='undefined')?nHoles:18;
     if(typeof layoutSel!=='undefined'&&layoutSel&&layoutSel.holes)h=layoutSel.holes;
     document.querySelectorAll('#holeTog button').forEach(function(b){b.classList.toggle('on',+b.dataset.h===h);});
+    var hv=document.getElementById('hV'); if(hv) hv.textContent=h;
   }
+  function setN(n){ try{ nHoles=Math.min(36,Math.max(1,n)); layoutSel=null; fieldsUI(); }catch(e){} syncHoles(); }
+  $('#hM').addEventListener('click',function(){ setN((parseInt($('#hV').textContent,10)||18)-1); });
+  $('#hP').addEventListener('click',function(){ setN((parseInt($('#hV').textContent,10)||18)+1); });
   document.querySelectorAll('#holeTog button').forEach(function(b){
     b.addEventListener('click',function(){
       try{ nHoles=+b.dataset.h; layoutSel=null; fieldsUI(); }catch(e){}
@@ -4720,6 +4828,7 @@ function consentBanner(){
 /* Bêta 2 : l'onglet Stats du Télémètre demande l'écran des statistiques. */
 window.addEventListener('message', function(e){
   if(e.data === 'su:stats'){ try{ openStats(); }catch(err){} }
+  if(e.data === 'su:score'){ try{ closeModal(); (S&&S.players)?openGame():show('setup'); }catch(err){} }
 });
 </script>
 </body>
