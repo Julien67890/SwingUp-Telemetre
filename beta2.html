@@ -520,7 +520,7 @@ body{background:var(--d1);color:var(--ink)}
 .auth-wrap{max-width:440px;justify-content:center;
   padding:calc(26px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom))}
 .auth-head{text-align:center;margin-bottom:22px}
-.auth-head .mark{width:92px;height:92px;margin:0 auto 12px;border-radius:24px;
+.auth-head .mark{width:104px;height:104px;margin:0 auto 12px;border-radius:50%;
   background:none;padding:0;box-shadow:0 18px 34px -18px rgba(0,0,0,.85)}
 .auth-head .mark .sulogo{width:100%;height:100%;display:block;border-radius:24px}
 .auth-head h1{font-size:2rem;font-weight:800;letter-spacing:-.035em;color:#fff;text-shadow:0 2px 16px rgba(4,25,14,.6)}
@@ -563,7 +563,7 @@ body{background:var(--d1);color:var(--ink)}
 #app{max-width:none;background:var(--d1)}
 header{background:var(--d1);padding:calc(9px + env(safe-area-inset-top)) 12px 9px;gap:10px;
   max-width:560px;width:100%;margin:0 auto}
-header .mark{width:38px;height:38px;background:none;padding:0;box-shadow:none;flex:0 0 auto;border-radius:11px;overflow:hidden}
+header .mark{width:46px;height:46px;background:none;padding:0;box-shadow:0 4px 12px -4px rgba(0,0,0,.6);flex:0 0 auto;border-radius:50%;overflow:hidden}
 header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 .brand{text-align:center;min-width:0}
 .brand h1{font-size:1.3rem;font-weight:800;letter-spacing:-.03em;color:#fff;line-height:1.05}
@@ -581,9 +581,10 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 #gName{font-weight:700;font-size:.86rem;color:#fff;text-align:center;max-width:62%}
 #gSub{margin-left:0;font-size:.68rem;color:rgba(255,255,255,.55);font-weight:600}
 #blind{background:rgba(128,201,54,.22);color:var(--lime);border-radius:999px;font-weight:800}
-#compet{position:absolute;right:10px;top:50%;transform:translateY(-50%);margin-left:0;border-radius:999px;
-  border:1.5px solid rgba(255,255,255,.22);background:transparent;color:rgba(255,255,255,.65);font-weight:800;padding:4px 9px}
-#compet.on{border-color:var(--lime);background:rgba(128,201,54,.2);color:var(--lime)}
+#distSide{position:absolute;right:14px;top:6px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#compet{border-radius:999px;border:1.5px solid #cfe5b4;background:var(--soft);color:#3f7a3a;font-weight:800;font-size:.66rem;
+  letter-spacing:.06em;padding:4px 11px;margin:0;position:static;transform:none}
+#compet.on{border-color:transparent;background:var(--d1);color:var(--lime)}
 
 /* ================= CARTE ================= */
 #map,#strip{max-width:560px;width:100%;margin-left:auto;margin-right:auto}
@@ -606,9 +607,9 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 /* outils ronds, à droite */
 #mtools{right:10px;top:8px;gap:6px;max-height:calc(100% - 16px);overflow-y:auto;scrollbar-width:none;padding:2px}
 #mtools::-webkit-scrollbar{display:none}
-.tool{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.95);
-  color:var(--d1);font-weight:800;font-size:6.4px;box-shadow:0 8px 18px -9px rgba(0,0,0,.6)}
-.tool svg{width:17px;height:17px}
+.tool{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.95);
+  color:var(--d1);font-weight:800;font-size:8.4px;box-shadow:0 8px 18px -9px rgba(0,0,0,.6)}
+.tool svg{width:19px;height:19px}
 .tool:active{background:var(--soft);transform:scale(.93)}
 .tool.armed{background:var(--lime);color:#073D25;box-shadow:0 0 0 3px rgba(128,201,54,.35),0 8px 18px -9px rgba(0,0,0,.6)}
 .tool.t-nav{background:rgba(255,255,255,.95);color:var(--d1)}
@@ -639,7 +640,7 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 /* ================= PANNEAU DU BAS ================= */
 #strip{background:var(--cream);border-radius:24px 24px 0 0;margin-top:-18px;position:relative;z-index:850;
   padding:12px 15px 10px;box-shadow:0 -16px 34px -16px rgba(0,0,0,.6)}
-#distHero{text-align:center;padding:2px 0 9px}
+#distHero{text-align:center;padding:2px 74px 9px 0;position:relative}
 #bigDist{display:block;font-weight:800;font-size:3.4rem;line-height:1;letter-spacing:-.045em;
   color:var(--d1);font-variant-numeric:tabular-nums}
 #bigDist small{font-size:1.35rem;font-weight:700;letter-spacing:0;margin-left:4px}
@@ -650,9 +651,11 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 
 #cells{display:grid;grid-template-columns:1fr;gap:0;margin:0;background:none;border:0;border-radius:0;overflow:visible}
 #cells .c.front,#cells .c.centre,#cells .c.back,#cells .c.side{display:none}
-#cells #cElev{grid-column:1;display:flex;align-items:baseline;justify-content:center;gap:7px;
-  padding:9px 4px;border-top:1px solid var(--line)}
-#cells #cElev b{margin-top:0;font-size:1.1rem}
+#cElev{display:inline-flex;align-items:center;gap:6px;background:var(--d1);color:var(--lime);border-radius:999px;padding:5px 11px;border:0;min-width:0}
+#cElev .l{display:inline;font-size:.55rem;letter-spacing:.1em;color:rgba(255,255,255,.7);font-weight:700;text-transform:uppercase}
+#cElev b{display:inline;margin:0;font-size:.85rem;font-weight:800;color:var(--lime);font-variant-numeric:tabular-nums}
+#cElev b i{font-style:normal;font-size:.62rem;margin-left:1px;opacity:.85}
+#cElev.up b{color:#ff8d8a}
 #cells .c{background:none;min-width:0;text-align:center;padding:9px 4px;border-top:1px solid var(--line)}
 #cells .c .l{display:block;font-size:.62rem;letter-spacing:.09em;color:var(--mut);font-weight:700;text-transform:uppercase}
 #cells .c b{display:block;margin-top:3px;font-weight:800;font-size:1.25rem;color:var(--d1);
@@ -678,7 +681,7 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 /* DÉTECTER · TRACER · POINTER, toujours visibles */
 /* outils de green : pastilles rondes dans la colonne de droite, sous AREA */
 #carto{flex-direction:column;gap:6px;margin:0}
-#carto .tool{font-size:5.6px;letter-spacing:-.2px;background:var(--d1);color:#fff;border:1.5px solid rgba(128,201,54,.45)}
+#carto .tool{font-size:7.1px;letter-spacing:-.3px;background:var(--d1);color:#fff;border:1.5px solid rgba(128,201,54,.45)}
 #carto .tool.armed{background:var(--lime);color:var(--su-forest);border-color:transparent}
 #freeBar{border-radius:16px;border:1.5px solid var(--lime);background:var(--paper)}
 #freeBar .fic{background:var(--soft);color:var(--d1);border-radius:10px}
@@ -824,7 +827,8 @@ body.has-peek #app{height:calc(100dvh - var(--tab-h))}
 
 /* ---------- écrans courts ---------- */
 @media (max-height:760px){
-  .tool{width:36px;height:36px}
+  .tool{width:40px;height:40px;font-size:7.4px}
+  #carto .tool{font-size:6.2px}
   #mtools{gap:5px}
   #carto{gap:5px}
   #strip{padding:9px 14px 7px}
@@ -870,7 +874,7 @@ body.disp-centre #cells .c:nth-child(1),body.disp-centre #cells .c:nth-child(3){
     <div id="authPhoto" aria-hidden="true"><img src="assets/golf-portrait.webp" alt=""></div>
   <div class="auth-wrap">
     <div class="auth-head">
-      <div class="mark"><svg class="sulogo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Icône SwingUp"> <rect width="512" height="512" rx="112" fill="#073D25"/> <path d="M85 350 A180 180 0 0 1 425 150" fill="none" stroke="#80C936" stroke-width="24" stroke-linecap="round"/> <circle cx="270" cy="140" r="24" fill="#F7F2E5"/> <path d="M265 166 208 246 245 280 300 230 345 276 385 255 325 185 285 180Z" fill="#F7F2E5"/> <path d="M208 246 160 360 200 372 250 280M345 276 335 390 390 390 400 260" fill="#F7F2E5"/> <path d="M285 180 425 105" stroke="#F7F2E5" stroke-width="15" stroke-linecap="round"/> <path d="M425 105 450 90" stroke="#F7F2E5" stroke-width="7" stroke-linecap="round"/> </svg></div>
+      <div class="mark"><img src="icons/icon-192.png" alt="SwingUp Golf Rangefinder"></div>
       <h1>Swing<em>Up</em></h1>
       <p class="authkick" data-t>Votre compagnon golf</p>
       <p id="authTagline" data-t>Connecte-toi pour retrouver tes parcours</p>
@@ -917,7 +921,7 @@ body.disp-centre #cells .c:nth-child(1),body.disp-centre #cells .c:nth-child(3){
 <div id="app" class="hidden">
 
   <header>
-    <div class="mark"><svg class="sulogo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Icône SwingUp"> <rect width="512" height="512" rx="112" fill="#073D25"/> <path d="M85 350 A180 180 0 0 1 425 150" fill="none" stroke="#80C936" stroke-width="24" stroke-linecap="round"/> <circle cx="270" cy="140" r="24" fill="#F7F2E5"/> <path d="M265 166 208 246 245 280 300 230 345 276 385 255 325 185 285 180Z" fill="#F7F2E5"/> <path d="M208 246 160 360 200 372 250 280M345 276 335 390 390 390 400 260" fill="#F7F2E5"/> <path d="M285 180 425 105" stroke="#F7F2E5" stroke-width="15" stroke-linecap="round"/> <path d="M425 105 450 90" stroke="#F7F2E5" stroke-width="7" stroke-linecap="round"/> </svg></div>
+    <div class="mark"><img src="icons/icon-192.png" alt="SwingUp Golf Rangefinder"></div>
     <div class="brand"><h1>Swing<em>Up</em></h1><p id="courseName" data-t>Chargement des parcours…</p></div>
     <span class="betapill hidden" id="betaPill" data-t>Bêta</span>
     <button class="acctbtn" id="btnAcct" aria-label="Mon compte"><span class="who" id="acctWho">—</span><span class="av" id="acctAv">?</span></button>
@@ -929,7 +933,7 @@ body.disp-centre #cells .c:nth-child(1),body.disp-centre #cells .c:nth-child(3){
   <div id="sHead">
       <span id="gName" data-t>En attente de position</span>
       <span id="blind" data-t>Coup aveugle</span>
-      <button id="compet" aria-pressed="false" title="Mode compétition"><span data-t>COMPÉT.</span></button>
+      
       <span id="gSub"></span>
   </div>
 
@@ -1005,14 +1009,16 @@ body.disp-centre #cells .c:nth-child(1),body.disp-centre #cells .c:nth-child(3){
       <span class="farr">›</span>
       <span class="fx" id="freeX" role="button" aria-label="Fermer">×</span>
     </div>
-    <div id="distHero"><span id="bigDist">—</span><span id="bigWhere"></span></div>
+    <div id="distHero"><span id="bigDist">—</span><span id="bigWhere"></span>
+      <div id="distSide"><div class="c" id="cElev"><span class="l" data-t>Déniv.</span><b id="dElev">—</b></div>
+      <button id="compet" aria-pressed="false" title="Mode compétition"><span data-t>COMPÉT.</span></button></div>
+    </div>
     <div id="cells">
       <div class="c front"><span class="l" data-t>Avant</span><b id="dFront">—</b></div>
       <div class="c centre"><span class="l" data-t>Centre</span><b id="dCentre">—</b></div>
       <div class="c back"><span class="l" data-t>Arrière</span><b id="dBack">—</b></div>
       <div class="c side"><span class="l" data-t>Gauche</span><b id="dLeft">—</b></div>
       <div class="c side"><span class="l" data-t>Droite</span><b id="dRight">—</b></div>
-      <div class="c" id="cElev"><span class="l" data-t>Déniv.</span><b id="dElev">—</b></div>
     </div>
     <div id="clubRow">
       <div id="clubIconCol"><div id="clubIcon" aria-hidden="true"></div></div>
@@ -1083,7 +1089,7 @@ body.disp-centre #cells .c:nth-child(1),body.disp-centre #cells .c:nth-child(3){
 <!-- ====================== SAC ====================== -->
 <div id="bag" role="dialog">
   <div id="bagTop">
-    <div class="mark"><svg class="sulogo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Icône SwingUp"> <rect width="512" height="512" rx="112" fill="#073D25"/> <path d="M85 350 A180 180 0 0 1 425 150" fill="none" stroke="#80C936" stroke-width="24" stroke-linecap="round"/> <circle cx="270" cy="140" r="24" fill="#F7F2E5"/> <path d="M265 166 208 246 245 280 300 230 345 276 385 255 325 185 285 180Z" fill="#F7F2E5"/> <path d="M208 246 160 360 200 372 250 280M345 276 335 390 390 390 400 260" fill="#F7F2E5"/> <path d="M285 180 425 105" stroke="#F7F2E5" stroke-width="15" stroke-linecap="round"/> <path d="M425 105 450 90" stroke="#F7F2E5" stroke-width="7" stroke-linecap="round"/> </svg></div>
+    <div class="mark"><img src="icons/icon-192.png" alt="SwingUp Golf Rangefinder"></div>
     <h2 data-t>Mon sac</h2>
     <button class="tbtn" id="bagClose" data-t>Fermer</button>
   </div>
