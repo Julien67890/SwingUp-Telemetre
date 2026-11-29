@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Icône SwingUp">
+<rect width="512" height="512" rx="112" fill="#073D25"/>
+<path d="M85 350 A180 180 0 0 1 425 150" fill="none" stroke="#80C936" stroke-width="24" stroke-linecap="round"/>
+<circle cx="270" cy="140" r="24" fill="#F7F2E5"/>
+<path d="M265 166 208 246 245 280 300 230 345 276 385 255 325 185 285 180Z" fill="#F7F2E5"/>
+<path d="M208 246 160 360 200 372 250 280M345 276 335 390 390 390 400 260" fill="#F7F2E5"/>
+<path d="M285 180 425 105" stroke="#F7F2E5" stroke-width="15" stroke-linecap="round"/>
+<path d="M425 105 450 90" stroke="#F7F2E5" stroke-width="7" stroke-linecap="round"/>
+</svg>

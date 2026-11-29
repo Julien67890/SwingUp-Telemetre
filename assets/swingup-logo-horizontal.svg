@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 692 262" role="img" aria-labelledby="title desc">
+<title id="title">SwingUp</title><desc id="desc">Logo SwingUp avec silhouette stylisée d'un golfeur et arc vert.</desc>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#80C936"/><stop offset="1" stop-color="#126438"/></linearGradient></defs>
+<g transform="translate(24 8)">
+ <path d="M58 148 A112 112 0 0 1 270 74" fill="none" stroke="url(#g)" stroke-width="15" stroke-linecap="round"/>
+ <circle cx="185" cy="73" r="9" fill="#073D25"/>
+ <path d="M181 82 L151 121 L168 139 L195 117 L217 139 L237 130 L208 97 L190 93 Z" fill="#073D25"/>
+ <path d="M151 121 L128 169 L146 175 L174 140" fill="#073D25"/>
+ <path d="M216 139 L212 183 L238 183 L243 132" fill="#073D25"/>
+ <path d="M184 91 L253 48" stroke="#073D25" stroke-width="7" stroke-linecap="round"/>
+ <path d="M253 48 L270 36" stroke="#073D25" stroke-width="3" stroke-linecap="round"/>
+ <path d="M120 173 L112 194 M235 182 L243 197" stroke="#073D25" stroke-width="9" stroke-linecap="round"/>
+</g>
+<text x="300" y="156" font-family="Montserrat,Arial,sans-serif" font-size="94" font-weight="800" letter-spacing="-5" fill="#073D25">Swing</text>
+<text x="548" y="156" font-family="Montserrat,Arial,sans-serif" font-size="94" font-weight="800" letter-spacing="-5" fill="#80C936">Up</text>
+<path d="M305 188 H610" stroke="#80C936" stroke-width="5" stroke-linecap="round"/>
+<text x="457" y="225" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-size="22" font-weight="600" letter-spacing="3" fill="#073D25">TÉLÉMÈTRE • CARTE DE SCORE</text>
+</svg>
