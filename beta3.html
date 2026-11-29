@@ -284,6 +284,21 @@ body.tuto-on #consent,body.tuto-on #freeBar{display:none!important}
 #ballArrow{width:34px;height:34px;flex:0 0 auto;transition:transform .2s linear}
 .ball-land{background:none!important;border:0!important}
 .ball-land div{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #e33;box-shadow:0 1px 5px rgba(0,0,0,.6)}
+#cam{position:fixed;inset:0;z-index:3000;background:#000;color:#fff;font-family:'Outfit',sans-serif}
+#cam.hidden{display:none}
+#camVideo,#camOver{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#camTop{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;gap:8px;font-size:.85rem;pointer-events:none}
+#camTop span{background:rgba(0,0,0,.55);padding:4px 9px;border-radius:5px}
+#camMsg{position:absolute;left:10px;right:10px;bottom:64px;background:rgba(19,54,31,.92);border:1.5px solid var(--gold);
+  border-radius:6px;padding:9px 11px;font-size:.88rem;line-height:1.35}
+#camMsg:empty{display:none}
+#camBtns{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:7px}
+#camSet{position:absolute;left:10px;right:10px;top:46px;display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.75);
+  padding:10px;border-radius:6px;font-size:.85rem}
+#camSet.hidden{display:none}
+#camSet label{display:flex;align-items:center;gap:8px}
+#camSet label span{flex:1}
+#camSet input{width:70px;padding:4px;border-radius:4px;border:1px solid #888;background:#111;color:#fff}
 #barMsg{font-size:.78rem;line-height:1.4;color:var(--cream)}
 #barMsg b{color:#f0d878;font-weight:600}
 .slide{display:none;align-items:center;gap:10px}
@@ -663,6 +678,25 @@ body.tuto-on #scPeek{display:none}
       <div class="c"><span class="l" data-t>Droite</span><b id="dRight">—</b></div>
       <div class="c" id="cElev"><span class="l" data-t>Déniv.</span><b id="dElev">—</b></div>
     </div>
+  </div>
+</div>
+
+<!-- ====================== CAMÉRA (bêta 3, expérimental) ====================== -->
+<div id="cam" class="hidden" role="dialog">
+  <video id="camVideo" playsinline muted autoplay></video>
+  <canvas id="camOver"></canvas>
+  <div id="camTop"><span id="camStat"></span><span id="camFps"></span></div>
+  <div id="camMsg"></div>
+  <div id="camSet" class="hidden">
+    <label><span data-t>Hauteur du téléphone</span><input type="number" id="camH" step="0.1" min="0.2" max="2.5"> m</label>
+    <label><span data-t>Distance jusqu'à la balle</span><input type="number" id="camD" step="0.1" min="0.8" max="6"> m</label>
+    <label><span data-t>Champ de vision (côté long)</span><input type="number" id="camF" step="1" min="40" max="120"> °</label>
+  </div>
+  <div id="camBtns">
+    <button class="mini ghost" id="camGear" data-t>Réglages</button>
+    <button class="mini ghost" id="camRedo" data-t>Refaire</button>
+    <button class="mini" id="camOk" data-t>Valider</button>
+    <button class="mini ghost" id="camX" data-t>Fermer</button>
   </div>
 </div>
 
@@ -4641,10 +4675,14 @@ function ballPredict(){
   /* Peu de coups : on reste proche du sac (2 coups « virtuels » à 100 %). */
   const ratio = n ? (n * st.r.m + 2) / (n + 2) : 1;
   const latF = nt ? (nt * st.t.m) / (nt + 2) : 0;
-  const dist = base * ratio, lat = dist * latF;
+  const dist = base * ratio;
+  /* Caméra : la courbe estimée (face/chemin) remplace la tendance apprise. */
+  const camera = B.dirMode === "camera" && B.cam;
+  const lat = camera ? dist * B.cam.curveFrac : dist * latF;
   const sR = n >= 3 ? ecart(st.r) : null, sT = nt >= 3 ? ecart(st.t) : null;
   const eLong = Math.max(6, sR != null ? sR * base : 0.10 * dist) * (B.frappe < 1 ? 1.6 : 1);
-  const eLat = Math.max(5, sT != null ? sT * dist : 0.07 * dist) + (B.dirMode === "compass" ? 0.05 * dist : 0);
+  const eLat = camera ? Math.max(4, 0.05 * dist)
+    : Math.max(5, sT != null ? sT * dist : 0.07 * dist) + (B.dirMode === "compass" ? 0.05 * dist : 0);
   return { base, dist, lat, eLong, eLat, n };
 }
 
@@ -4694,11 +4732,13 @@ function ballRender(){
     + FRAPPES.map(f => chip("frappe", f[1], L_(f[0]), B.frappe === f[1])).join("") + '</div></div>';
   h += '<div><div class="bl">' + esc(L_("Direction de la balle")) + '</div><div class="chips">'
     + (ballGreenBearing() ? chip("dir", "green", L_("Vers le green"), B.dirMode === "green") : "")
+    + (ballGreenBearing() ? chip("dir", "camera", L_("Caméra"), B.dirMode === "camera") : "")
     + chip("dir", "compass", L_("Boussole"), B.dirMode === "compass")
     + chip("dir", "tap", L_("Toucher la carte"), B.dirMode === "tap") + '</div></div>';
   if (B.waitTap === "dir") h += '<div class="info">' + esc(L_("Touchez la carte dans la direction où la balle est partie.")) + '</div>';
   else if (B.waitTap === "found") h += '<div class="info">' + esc(L_("Touchez la carte à l'endroit exact de la balle.")) + '</div>';
   else if (B.dirMode === "compass" && B.bearing == null) h += '<div class="info">' + esc(L_("Pointez le haut du téléphone vers la balle, puis touchez Boussole.")) + '</div>';
+  if (B.dirMode === "camera" && B.cam) h += '<div class="info">' + esc(camResume(B.cam)) + '</div>';
   if (B.bearing != null && B.pred){
     const g = ballGuide(), p = B.pred;
     h += '<div class="row" style="align-items:center">'
@@ -4742,7 +4782,7 @@ function ballOpen(){
   if (!S.pos){ toast(L_("Position GPS nécessaire.")); return; }
   B.start = { lat:S.pos.lat, lon:S.pos.lon };
   B.club = ballDefaultClub(); B.frappe = 1; B.bearing = null; B.dirMode = null;
-  B.waitTap = null; B.found = null; B.result = null; B.pred = null; B.step = "setup";
+  B.waitTap = null; B.found = null; B.result = null; B.pred = null; B.cam = null; B.step = "setup";
   if (!B.club){ toast(L_("Sac vide")); B.step = null; return; }
   $("bBall").classList.add("armed");
   ballDraw(false); ballRender();
@@ -4776,6 +4816,7 @@ function ballTap(ll){
     else if (act === "frappe"){ B.frappe = Number(v); ballDraw(false); ballRender(); }
     else if (act === "dir"){
       if (v === "green"){ const g = ballGreenBearing(); if (g) ballSetBearing(g.b, "green"); }
+      else if (v === "camera"){ camOpen(); }
       else if (v === "compass"){
         if (S.heading == null){ toast(L_("Boussole indisponible sur cet appareil.")); return; }
         ballSetBearing(S.heading, "compass");
@@ -4786,6 +4827,328 @@ function ballTap(ll){
     else if (act === "again") ballOpen();
     else if (act === "close") ballClose();
   });
+})();
+
+/* =========================================================================
+   MODE CAMÉRA (bêta 3, expérimental)
+   Le téléphone est posé ~2 m derrière le joueur, dans l'axe de la cible.
+   1. Le joueur aligne la ligne verticale du viseur sur le drapeau (l'axe
+      de la caméra = direction du green sélectionné), puis touche la balle.
+   2. L'impact est détecté au son (micro) ou, à défaut, quand la balle
+      disparaît de sa place. On garde les ~40 dernières images en mémoire.
+   3. Après l'impact, la balle est suivie image par image (petite tache qui
+      s'éclaircit, dans un cône au-dessus de sa position de départ). Avant
+      l'impact, le mouvement autour de la balle donne le chemin du club.
+   4. Géométrie : hauteur du téléphone et distance à la balle donnent
+      l'inclinaison de la caméra et la position 3D de la balle. On cherche
+      la direction (gauche/droite) et l'envol qui collent le mieux aux
+      rayons de la caméra passant par les positions suivies.
+   5. Courbe estimée : face ≈ (départ − ¼ chemin) / ¾, courbe ∝ face − chemin.
+   Repère monde : x à droite, y en haut, z vers la cible.
+   ========================================================================= */
+const CAM_KEY = "ball.cam.v1", CAM_BUF = 40, CAM_W = 320;
+function camReglages(){
+  try{ const c = JSON.parse(Store.get(CAM_KEY)); if (c && c.h > 0 && c.D > 0 && c.fov > 0) return c; }catch(e){}
+  return { h:1.0, D:2.0, fov:69 };
+}
+const C = { on:false, stream:null, video:null, cv:null, ctx:null, W:0, H:0, buf:[], idx:0, ball:null, ref:null,
+            state:"off", actx:null, an:null, td:null, base:0, trig:null, after:0, res:null,
+            fpsN:0, fpsT:0, fps:0, loop:0, set:camReglages() };
+
+/* ---------- géométrie (sans DOM, testée à part) ---------- */
+function camF(W, H, fov){ return (Math.max(W, H) / 2) / Math.tan(fov * D2R / 2); }
+function camRay(px, py, W, H, f, phi){
+  const u = px - W/2, v = H/2 - py, c = Math.cos(phi), s = Math.sin(phi);
+  const x = u, y = v*c - f*s, z = v*s + f*c, n = Math.hypot(x, y, z);
+  return [x/n, y/n, z/n];
+}
+function camPitch(ball, W, H, f, set){
+  const e = Math.atan2(H/2 - ball.y, Math.hypot(ball.x - W/2, f));
+  return e + Math.atan(set.h / set.D);
+}
+function camGround(px, py, W, H, f, phi, h){
+  const r = camRay(px, py, W, H, f, phi);
+  if (r[1] >= -1e-6) return null;
+  const k = -h / r[1]; return [r[0]*k, r[2]*k];
+}
+/* Direction de départ (a, degrés, + = droite) et envol (b, degrés). */
+function camSolve(pts, ball, set, W, H, betaPrior){
+  if (!pts || pts.length < 2) return null;
+  const f = camF(W, H, set.fov), phi = camPitch(ball, W, H, f, set);
+  const r0 = camRay(ball.x, ball.y, W, H, f, phi);
+  if (r0[1] >= -1e-6) return null;
+  const k0 = -set.h / r0[1], P = [r0[0]*k0, r0[1]*k0, r0[2]*k0];
+  const rays = pts.map(p => camRay(p.x, p.y, W, H, f, phi));
+  const sig = 0.03;
+  let best = null;
+  for (let a = -30; a <= 30.001; a += 0.25){
+    const ca = Math.cos(a*D2R), sa = Math.sin(a*D2R);
+    for (let b = 0; b <= 45.001; b += 0.5){
+      const cb = Math.cos(b*D2R), sb = Math.sin(b*D2R), d = [sa*cb, sb, ca*cb];
+      const dd = d[0]*P[0] + d[1]*P[1] + d[2]*P[2];
+      let cost = 0;
+      for (const e of rays){
+        const bb = d[0]*e[0] + d[1]*e[1] + d[2]*e[2];
+        const ee = e[0]*P[0] + e[1]*P[1] + e[2]*P[2];
+        const den = 1 - bb*bb;
+        if (den < 1e-9){ cost += 1; continue; }
+        const s = (bb*ee - dd) / den, t = (ee - bb*dd) / den;
+        if (s < 0) cost += s*s;
+        const wx = P[0] + s*d[0] - t*e[0], wy = P[1] + s*d[1] - t*e[1], wz = P[2] + s*d[2] - t*e[2];
+        cost += wx*wx + wy*wy + wz*wz;
+      }
+      if (betaPrior != null) cost += Math.pow((b - betaPrior) / 8, 2) * sig*sig * rays.length;
+      if (!best || cost < best.cost) best = { a, b, cost };
+    }
+  }
+  best.rms = Math.sqrt(best.cost / rays.length); best.phi = phi; best.P = P;
+  return best;
+}
+/* Chemin du club (degrés, + = vers la droite de la cible) à partir des
+   positions de la tête juste avant l'impact, projetées au sol. */
+function camPath(cents, ball, set, W, H){
+  if (!cents || cents.length < 2) return null;
+  const f = camF(W, H, set.fov), phi = camPitch(ball, W, H, f, set), hh = set.h - 0.02;
+  const g = cents.map(c => camGround(c.x, c.y, W, H, f, phi, hh)).filter(Boolean);
+  if (g.length < 2) return null;
+  const a = g[0], b = g[g.length - 1], dx = b[0] - a[0], dz = b[1] - a[1];
+  if (Math.hypot(dx, dz) < 0.03) return null;
+  return Math.atan2(dx, dz) * R2D;
+}
+function camCourbe(alpha, path){
+  if (path == null || !isFinite(path)) return { face:alpha, f2p:null, curveFrac:0 };
+  const face = (alpha - 0.25*path) / 0.75, f2p = face - path;
+  return { face, f2p, curveFrac:Math.max(-0.25, Math.min(0.25, 0.022 * f2p)) };
+}
+function camLaunchPrior(club){
+  const lo = club ? clubShape(club.n).loft : 30;
+  return lo < 16 ? lo + 2 : lo * 0.6;
+}
+const camCote = (v, n) => Math.abs(v) < 0.3 ? L_("dans l'axe") : (Math.abs(v).toFixed(n || 1).replace(".", LANG === "en" ? "." : ",") + "° " + (v > 0 ? L_("à droite") : L_("à gauche")));
+function camResume(c){
+  let t = L_("Caméra") + " : " + L_("départ") + " " + camCote(c.alpha) + " · " + L_("envol") + " ≈ " + Math.round(c.beta) + "°";
+  if (c.path != null) t += " · " + L_("chemin du club") + " " + camCote(c.path);
+  if (c.f2p != null && Math.abs(c.curveFrac) > 0.005) t += " · " + L_("courbe vers la") + " " + (c.curveFrac > 0 ? L_("droite") : L_("gauche")) + " (" + L_("estimation") + ")";
+  return t;
+}
+
+/* ---------- image ---------- */
+function camGray(){
+  C.ctx.drawImage(C.video, 0, 0, C.W, C.H);
+  const d = C.ctx.getImageData(0, 0, C.W, C.H).data, g = new Uint8Array(C.W * C.H);
+  for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = (d[j]*77 + d[j+1]*150 + d[j+2]*29) >> 8;
+  return g;
+}
+function camPatch(a, b, x, y, r){
+  let s = 0, n = 0;
+  for (let yy = Math.max(0, Math.round(y - r)); yy <= Math.min(C.H - 1, Math.round(y + r)); yy++)
+    for (let xx = Math.max(0, Math.round(x - r)); xx <= Math.min(C.W - 1, Math.round(x + r)); xx++){
+      const i = yy*C.W + xx; s += Math.abs(a[i] - b[i]); n++;
+    }
+  return n ? s / n : 0;
+}
+/* Taches de mouvement entre deux images, dans une zone donnée. */
+function camBlobs(cur, prev, zone, thr){
+  const W = C.W, H = C.H, m = new Uint8Array(W*H), out = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+    const i = y*W + x;
+    if (zone(x, y) && Math.abs(cur[i] - prev[i]) > thr) m[i] = 1;
+  }
+  const st = [];
+  for (let i = 0; i < m.length; i++){
+    if (m[i] !== 1) continue;
+    let n = 0, sx = 0, sy = 0, sd = 0; st.push(i); m[i] = 2;
+    while (st.length){
+      const p = st.pop(), x = p % W, y = (p - x) / W;
+      n++; sx += x; sy += y; sd += cur[p] - prev[p];
+      if (x > 0 && m[p-1] === 1){ m[p-1] = 2; st.push(p-1); }
+      if (x < W-1 && m[p+1] === 1){ m[p+1] = 2; st.push(p+1); }
+      if (y > 0 && m[p-W] === 1){ m[p-W] = 2; st.push(p-W); }
+      if (y < H-1 && m[p+W] === 1){ m[p+W] = 2; st.push(p+W); }
+    }
+    out.push({ x:sx/n, y:sy/n, n, sign:sd/n });
+  }
+  return out;
+}
+function camAnalyse(){
+  const fr = C.buf.slice(-CAM_BUF), bx = C.ball.x, by = C.ball.y;
+  /* Image d'impact : première image où la place de la balle a changé. */
+  let k0 = -1;
+  const ti = C.trig ? fr.findIndex(f => f.t >= C.trig - 0.12) : 0;
+  for (let k = Math.max(1, ti); k < fr.length; k++) if (camPatch(fr[k].g, C.ref, bx, by, 3) > 22){ k0 = k; break; }
+  if (k0 < 0) return { err:L_("Balle non vue au départ. Vérifiez qu'elle est bien visible et bien touchée à l'écran.") };
+  /* Suivi de la balle sur les images suivantes. */
+  const pts = [], maxStep = 0.35 * C.H;
+  let last = { x:bx, y:by };
+  const cone = (x, y) => y <= by + 2 && y >= 1 && Math.abs(x - bx) <= (by - y) * 1.3 + 10;
+  for (let k = k0; k < Math.min(fr.length, k0 + 12); k++){
+    const bl = camBlobs(fr[k].g, fr[k-1].g, cone, 28).filter(b => b.n >= 1 && b.n <= 140);
+    let cand = bl.filter(b => b.y < last.y - 0.3 && Math.hypot(b.x - last.x, b.y - last.y) <= maxStep
+                              && Math.hypot(b.x - bx, b.y - by) > 3);
+    const plus = cand.filter(b => b.sign > 0);
+    if (plus.length) cand = plus;
+    if (!cand.length) continue;
+    cand.sort((a, b) => Math.hypot(a.x - last.x, a.y - last.y) - Math.hypot(b.x - last.x, b.y - last.y));
+    last = { x:cand[0].x, y:cand[0].y }; pts.push(last);
+  }
+  /* Tête de club : mouvement près de la balle sur les 4 images avant l'impact. */
+  const cents = [];
+  const pres = (x, y) => Math.abs(x - bx) <= 0.2 * C.W && Math.abs(y - by) <= 0.07 * C.H;
+  for (let k = Math.max(1, k0 - 4); k <= k0; k++){
+    const bl = camBlobs(fr[k].g, fr[k-1].g, pres, 30);
+    let n = 0, sx = 0, sy = 0;
+    bl.forEach(b => { n += b.n; sx += b.x * b.n; sy += b.y * b.n; });
+    if (n >= 3) cents.push({ x:sx/n, y:sy/n });
+  }
+  const sol = camSolve(pts, C.ball, C.set, C.W, C.H, camLaunchPrior(B.club));
+  if (!sol) return { err:L_("Balle perdue après l'impact ({n} point(s)). Essayez avec un fond plus sombre (arbres, haie) ou plus de lumière.", { n:pts.length }), pts };
+  const path = camPath(cents, C.ball, C.set, C.W, C.H);
+  const cb = camCourbe(sol.a, path);
+  return { pts, cents, alpha:sol.a, beta:sol.b, rms:sol.rms, path, face:cb.face, f2p:cb.f2p, curveFrac:cb.curveFrac, n:pts.length };
+}
+
+/* ---------- boucle vidéo ---------- */
+function camAudioLevel(){
+  if (!C.an) return 0;
+  C.an.getFloatTimeDomainData(C.td);
+  let s = 0; for (let i = 0; i < C.td.length; i++) s += C.td[i] * C.td[i];
+  return Math.sqrt(s / C.td.length);
+}
+function camFrame(now){
+  if (!C.on) return;
+  const v = C.video;
+  if (v.videoWidth && !C.W){
+    C.W = CAM_W; C.H = Math.round(CAM_W * v.videoHeight / v.videoWidth);
+    C.cv.width = C.W; C.cv.height = C.H;
+  }
+  if (C.W){
+    const t = performance.now() / 1000, g = camGray();
+    C.buf.push({ g, t }); if (C.buf.length > CAM_BUF + 4) C.buf.shift();
+    C.fpsN++; if (t - C.fpsT >= 1){ C.fps = C.fpsN / (t - C.fpsT); C.fpsN = 0; C.fpsT = t; $("camFps").textContent = Math.round(C.fps) + " i/s"; }
+    if (C.state === "armed" && !C.ref) C.ref = g;
+    if (C.state === "armed"){
+      const lv = camAudioLevel();
+      const son = C.an && lv > 0.12 && lv > 6 * (C.base || 0.01);
+      C.base = C.base ? C.base * 0.95 + lv * 0.05 : lv;
+      const place = !C.an && camPatch(g, C.ref, C.ball.x, C.ball.y, 3) > 22;
+      if (son || place){ C.trig = t; C.after = 12; C.state = "post"; camMsg(L_("Analyse…")); }
+      else if (C.buf.length % 15 === 0 && camPatch(g, C.ref, C.ball.x, C.ball.y, 3) < 6) C.ref = g;
+    } else if (C.state === "post" && --C.after <= 0){
+      C.res = camAnalyse(); C.state = "result"; camShowResult();
+    }
+  }
+  camDraw();
+  C.loop = v.requestVideoFrameCallback ? v.requestVideoFrameCallback(camFrame) : requestAnimationFrame(camFrame);
+}
+
+/* ---------- affichage ---------- */
+function camRect(){
+  const o = $("camOver"), v = C.video, cw = o.clientWidth, ch = o.clientHeight;
+  if (!v.videoWidth) return { x:0, y:0, s:1, cw, ch };
+  const s = Math.min(cw / v.videoWidth, ch / v.videoHeight);
+  return { x:(cw - v.videoWidth*s) / 2, y:(ch - v.videoHeight*s) / 2, s:s * v.videoWidth / (C.W || 1), cw, ch };
+}
+function camDraw(){
+  const o = $("camOver"), dpr = window.devicePixelRatio || 1, r = camRect();
+  if (o.width !== Math.round(r.cw*dpr)){ o.width = Math.round(r.cw*dpr); o.height = Math.round(r.ch*dpr); }
+  const c = o.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, r.cw, r.ch);
+  const P = p => [r.x + p.x * r.s, r.y + p.y * r.s];
+  c.strokeStyle = "rgba(240,216,120,.9)"; c.lineWidth = 2; c.setLineDash([8, 6]);
+  c.beginPath(); c.moveTo(r.cw/2, r.y); c.lineTo(r.cw/2, r.ch - r.y); c.stroke(); c.setLineDash([]);
+  if (C.ball){
+    const [x, y] = P(C.ball);
+    c.strokeStyle = C.state === "armed" ? "#52b788" : "#fff"; c.lineWidth = 3;
+    c.beginPath(); c.arc(x, y, 14, 0, 7); c.stroke();
+  }
+  if (C.res && C.res.pts){
+    c.fillStyle = "#e33"; C.res.pts.forEach(p => { const [x, y] = P(p); c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); });
+  }
+  if (C.res && C.res.cents){
+    c.fillStyle = "#4fc3f7"; C.res.cents.forEach(p => { const [x, y] = P(p); c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill(); });
+  }
+}
+const camMsg = t => { $("camMsg").textContent = t; };
+function camShowResult(){
+  const r = C.res;
+  $("camOk").style.display = (r && !r.err) ? "" : "none";
+  if (!r || r.err){ camMsg(r ? r.err : L_("Aucun résultat.")); return; }
+  camMsg(camResume(r) + " · " + L_("{n} point(s) suivis", { n:r.n }) + ". " + L_("Validez pour placer la zone sur la carte."));
+}
+function camArmText(){
+  camMsg(C.an ? L_("Prêt. Frappez : l'impact est détecté au son.") : L_("Prêt. Frappez : micro indisponible, l'impact est détecté quand la balle quitte sa place."));
+}
+
+/* ---------- ouverture / fermeture ---------- */
+async function camOpen(){
+  if (!ballGreenBearing()){ toast(L_("Sélectionnez d'abord un green : il sert de cible au viseur.")); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast(L_("Caméra indisponible sur cet appareil.")); return; }
+  C.set = camReglages(); C.buf = []; C.ball = null; C.ref = null; C.res = null; C.W = 0; C.trig = null;
+  C.video = $("camVideo"); C.cv = C.cv || document.createElement("canvas"); C.ctx = C.cv.getContext("2d", { willReadFrequently:true });
+  $("cam").classList.remove("hidden"); $("camOk").style.display = "none"; $("camSet").classList.add("hidden");
+  $("camStat").textContent = L_("Mode caméra (expérimental)");
+  camMsg(L_("Ouverture de la caméra…"));
+  try{
+    C.stream = await navigator.mediaDevices.getUserMedia({
+      video:{ facingMode:{ ideal:"environment" }, frameRate:{ ideal:60 }, width:{ ideal:1280 }, height:{ ideal:720 } },
+      audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
+  }catch(e){
+    try{ C.stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:"environment" }, frameRate:{ ideal:60 } }, audio:false }); }
+    catch(e2){ camMsg(L_("Caméra refusée. Autorisez-la dans les réglages du navigateur.")); return; }
+  }
+  C.video.srcObject = C.stream;
+  try{ await C.video.play(); }catch(e){}
+  C.an = null;
+  if (C.stream.getAudioTracks().length){
+    try{
+      C.actx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = C.actx.createMediaStreamSource(C.stream);
+      C.an = C.actx.createAnalyser(); C.an.fftSize = 1024; C.td = new Float32Array(C.an.fftSize);
+      src.connect(C.an); C.base = 0;
+    }catch(e){ C.an = null; }
+  }
+  C.on = true; C.state = "aim"; C.fpsT = performance.now() / 1000; C.fpsN = 0;
+  camMsg(L_("Posez le téléphone 2 m derrière vous, la ligne pointillée sur le drapeau, puis touchez la balle à l'écran."));
+  C.loop = C.video.requestVideoFrameCallback ? C.video.requestVideoFrameCallback(camFrame) : requestAnimationFrame(camFrame);
+}
+function camClose(){
+  C.on = false; C.state = "off";
+  if (C.stream){ C.stream.getTracks().forEach(t => t.stop()); C.stream = null; }
+  if (C.actx){ try{ C.actx.close(); }catch(e){} C.actx = null; C.an = null; }
+  if (C.video) C.video.srcObject = null;
+  $("cam").classList.add("hidden");
+}
+(function camBind(){
+  const o = $("camOver"); if (!o) return;
+  o.addEventListener("click", e => {
+    if (!C.on || !C.W || (C.state !== "aim" && C.state !== "armed")) return;
+    const r = camRect(), b = o.getBoundingClientRect();
+    const x = (e.clientX - b.left - r.x) / r.s, y = (e.clientY - b.top - r.y) / r.s;
+    if (x < 0 || y < 0 || x >= C.W || y >= C.H) return;
+    C.ball = { x, y }; C.ref = C.buf.length ? C.buf[C.buf.length - 1].g : null; C.res = null;
+    C.state = "armed"; camArmText();
+  });
+  $("camX").addEventListener("click", camClose);
+  $("camRedo").addEventListener("click", () => {
+    if (!C.on) return;
+    C.res = null; C.ball = null; C.state = "aim"; $("camOk").style.display = "none";
+    camMsg(L_("Touchez la nouvelle balle à l'écran."));
+  });
+  $("camOk").addEventListener("click", () => {
+    const r = C.res, g = ballGreenBearing();
+    if (!r || r.err || !g) return;
+    B.cam = { alpha:r.alpha, beta:r.beta, path:r.path, face:r.face, f2p:r.f2p, curveFrac:r.curveFrac, n:r.n };
+    camClose();
+    ballSetBearing((g.b + r.alpha + 360) % 360, "camera");
+  });
+  $("camGear").addEventListener("click", () => {
+    const p = $("camSet"), s = C.set;
+    $("camH").value = s.h; $("camD").value = s.D; $("camF").value = s.fov;
+    p.classList.toggle("hidden");
+  });
+  ["camH", "camD", "camF"].forEach(id => $(id).addEventListener("change", () => {
+    const h = parseFloat($("camH").value), D = parseFloat($("camD").value), fov = parseFloat($("camF").value);
+    if (h > 0 && D > 0 && fov > 20){ C.set = { h, D, fov }; try{ Store.set(CAM_KEY, JSON.stringify(C.set)); }catch(e){} }
+  }));
 })();
 })();
 
