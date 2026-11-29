@@ -581,7 +581,7 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 #gName{font-weight:700;font-size:.86rem;color:#fff;text-align:center;max-width:62%}
 #gSub{margin-left:0;font-size:.68rem;color:rgba(255,255,255,.55);font-weight:600}
 #blind{background:rgba(128,201,54,.22);color:var(--lime);border-radius:999px;font-weight:800}
-#distSide{position:absolute;right:14px;top:6px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#distSide{position:absolute;right:14px;top:6px;bottom:14px;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:6px}
 #compet{border-radius:999px;border:1.5px solid #cfe5b4;background:var(--soft);color:#3f7a3a;font-weight:800;font-size:.66rem;
   letter-spacing:.06em;padding:4px 11px;margin:0;position:static;transform:none}
 #compet.on{border-color:transparent;background:var(--d1);color:var(--lime)}
@@ -592,15 +592,15 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 #attrib{background:rgba(4,25,14,.78);color:rgba(255,255,255,.5)}
 #attrib a{color:rgba(255,255,255,.7)}
 /* cartes de distance posées sur la carte, à gauche */
-#hud{position:absolute;left:10px;bottom:26px;top:auto;z-index:620;display:flex;flex-direction:column;gap:7px}
-#hud button{border:0;cursor:pointer;padding:7px 13px;border-radius:14px;min-width:92px;text-align:center;
+#hud{position:absolute;left:10px;bottom:26px;top:auto;z-index:620;display:flex;flex-direction:column;gap:5px}
+#hud button{border:0;cursor:pointer;padding:5px 10px;border-radius:12px;min-width:70px;text-align:center;
   background:rgba(7,61,37,.9);color:#fff;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
   box-shadow:0 8px 18px -10px rgba(0,0,0,.75);display:block}
-#hud .hl{display:block;font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+#hud .hl{display:block;font-size:.5rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
   color:rgba(255,255,255,.6);line-height:1}
-#hud .hv{display:block;margin-top:3px;font-size:1.22rem;font-weight:800;letter-spacing:-.02em;
+#hud .hv{display:block;margin-top:2px;font-size:.92rem;font-weight:800;letter-spacing:-.02em;
   font-variant-numeric:tabular-nums;line-height:1.05}
-#hud .hv i{font-style:normal;font-size:.7rem;font-weight:600;margin-left:2px;opacity:.8}
+#hud .hv i{font-style:normal;font-size:.58rem;font-weight:600;margin-left:2px;opacity:.8}
 #hud button.on{background:var(--lime);color:#073D25}
 #hud button.on .hl{color:rgba(6,38,15,.72)}
 #hud button:active{transform:scale(.96)}
@@ -689,7 +689,7 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 #freeBar .farr{color:var(--lime)}
 
 /* ================= BARRE D'ONGLETS ================= */
-#tabbar{position:fixed;left:0;right:0;bottom:0;margin:0 auto;width:min(100%,560px);height:var(--tab-h);z-index:900;
+#tabbar{position:fixed;left:0;right:0;bottom:0;margin:0 auto;width:min(100%,560px);height:var(--tab-h);z-index:1100;
   display:flex;align-items:stretch;background:var(--su-cream);border-top:1px solid var(--su-sand);
   padding:0 4px env(safe-area-inset-bottom);box-shadow:0 -8px 24px -18px rgba(4,25,14,.5)}
 #tabbar button{flex:1;border:0;background:none;color:#5c7366;cursor:pointer;position:relative;
@@ -843,8 +843,8 @@ body.has-peek #app{height:calc(100dvh - var(--tab-h))}
   #clubName{font-size:1.08rem}
   #clubIcon{width:27px;height:34px}#clubIcon svg{width:25px;height:33px}
   #clubMeta{display:none}
-  #hud button{padding:6px 11px;min-width:84px;border-radius:12px}
-  #hud .hv{font-size:1.08rem}
+  #hud button{padding:4px 9px;min-width:64px;border-radius:11px}
+  #hud .hv{font-size:.84rem}
   .auth-head .mark{width:74px;height:74px}
   .auth-head h1{font-size:1.65rem}
   .auth-head p#authTagline{margin-top:14px;font-size:.92rem}
@@ -855,6 +855,20 @@ body.has-peek #app{height:calc(100dvh - var(--tab-h))}
 body.disp-centre #hudFront,body.disp-centre #hudBack{display:none}
 body.disp-centre #cells .c:nth-child(1),body.disp-centre #cells .c:nth-child(3){display:none}
 
+
+/* ---------- carte de score et stats en plein écran ---------- */
+#scHead{display:none!important}
+#scFrame{top:0;bottom:0;height:100dvh!important;width:min(100%,560px);border-radius:0}
+#scBack{background:#073D25}
+/* sac : une seule page */
+.ptabs2{display:none}
+#bagSet{display:block!important;margin-bottom:6px}
+#bagClubs{display:block!important}
+#bagNewType{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+#bagNewType button{border:0;border-radius:999px;padding:8px 13px;background:#e9f4d8;color:var(--d1);font-weight:800;font-size:.78rem;cursor:pointer}
+#bagNewType button.on{background:var(--d1);color:#fff}
+#cElev{order:2}
+#compet{order:1}
 </style>
 </head>
 <body>
@@ -1094,21 +1108,7 @@ body.disp-centre #cells .c:nth-child(1),body.disp-centre #cells .c:nth-child(3){
     <button class="tbtn" id="bagClose" data-t>Fermer</button>
   </div>
   <div id="bagBody">
-    <div id="bagTabs" class="ptabs2" role="group">
-      <button id="bagT1" class="on" type="button" data-t>Mes clubs</button>
-      <button id="bagT2" type="button" data-t>Réglages</button>
-    </div>
-    <div id="bagClubs">
-      <div id="bagList"></div>
-      <div id="bagNew" class="hidden">
-        <div class="swrow"><input id="bagNewName" type="text" placeholder="Nom du club" style="flex:1;border:0;background:none;font-weight:700;font-size:.95rem;color:#0b2d1b;min-width:0"></div>
-        <div class="swrow"><input id="bagNewDist" type="number" min="0" max="400" inputmode="numeric" placeholder="Distance" style="flex:1;border:0;background:none;font-weight:700;font-size:.95rem;color:#2e7d4f;min-width:0"><span id="bagNewUnit" style="font-weight:700;color:#2e7d4f"></span></div>
-        <button id="bagNewOk" class="btn btn-primary" type="button" data-t>Ajouter</button>
-      </div>
-      <button id="bagAdd" type="button" data-t>Ajouter un club</button>
-      <button class="btn btn-primary" id="bagDone" data-t>Terminé</button>
-    </div>
-    <div id="bagSet" class="off">
+    <div id="bagSet">
       <p class="flabel" data-t>Point de départ</p>
       <div id="presets">
         <button data-p="men" data-t>Amateur homme</button>
@@ -1121,6 +1121,19 @@ body.disp-centre #cells .c:nth-child(1),body.disp-centre #cells .c:nth-child(3){
         <button data-u="yd" data-t>Yards</button>
       </div>
       <p class="note" data-t>Notez la distance que vous atteignez régulièrement, pas votre meilleur coup de l'année. C'est ce qui rend le conseil juste.</p>
+    </div>
+    <div id="bagClubs">
+      <p class="flabel" data-t>Mes clubs</p>
+      <div id="bagList"></div>
+      <div id="bagNew" class="hidden">
+        <div class="swrow"><input id="bagNewName" type="text" placeholder="Nom du club" style="flex:1;border:0;background:none;font-weight:700;font-size:.95rem;color:#0b2d1b;min-width:0"></div>
+        <div class="swrow"><input id="bagNewDist" type="number" min="0" max="400" inputmode="numeric" placeholder="Distance" style="flex:1;border:0;background:none;font-weight:700;font-size:.95rem;color:#2e7d4f;min-width:0"><span id="bagNewUnit" style="font-weight:700;color:#2e7d4f"></span></div>
+        <p class="flabel" style="margin:4px 0 6px">Type de club (icône)</p>
+        <div id="bagNewType"><button type="button" data-k="" class="on">Auto</button><button type="button" data-k="wood">Bois</button><button type="button" data-k="hyb">Hybride</button><button type="button" data-k="iron">Fer</button><button type="button" data-k="wedge">Wedge</button></div>
+        <button id="bagNewOk" class="btn btn-primary" type="button" data-t>Ajouter</button>
+      </div>
+      <button id="bagAdd" type="button" data-t>Ajouter un club</button>
+      <button class="btn btn-primary" id="bagDone" data-t>Terminé</button>
     </div>
   </div>
 </div>
@@ -2612,6 +2625,7 @@ const preset = k => BASE.map(([n,d]) => ({ n, d:dParDefaut(d*FACTOR[k]), on:true
 
 function clubShape(name){
   const n = (name||"").toLowerCase();
+  try{ const cc=(S.bag||[]).find(c=>c.n===name&&c.t); const TT={wood:{kind:"wood",loft:13,scale:1.02},hyb:{kind:"hyb",loft:23,scale:.92},iron:{kind:"iron",loft:34,scale:1},wedge:{kind:"wedge",loft:54,scale:1}}; if(cc&&TT[cc.t]) return TT[cc.t]; }catch(e){}
   if (n.startsWith("driver"))  return { kind:"wood", loft:10, scale:1.12 };
   if (n.startsWith("bois"))    return { kind:"wood", loft:n.indexOf("3")>=0?15:19, scale:.98 };
   if (n.startsWith("hybride")) return { kind:"hyb",  loft:23, scale:.92 };
@@ -5102,7 +5116,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   }
   new MutationObserver(paint).observe(bag,{attributes:true,attributeFilter:['class']});
   new MutationObserver(paint).observe(B,{attributes:true,attributeFilter:['class']});
-  function closeSheets(){ setS.classList.remove('on'); abS.classList.remove('on'); }
+  function closeSheets(){ setS.classList.remove('on'); abS.classList.remove('on'); var ov=g('overlay'); if(ov&&!ov.classList.contains('hidden')){ ov.classList.add('hidden'); ov.innerHTML=''; } }
   tm.addEventListener('click',function(){ closeSheets(); if(bagOn())g('bagClose').click(); if(scOn())g('scClose').click(); });
   ts.addEventListener('click',function(){
     closeSheets(); if(bagOn())return;
@@ -5121,7 +5135,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
       setTimeout(paint,60);
     }
     if(bagOn()){ g('bagClose').click(); setTimeout(go,380); }
-    else if(scOn()){ if(stats) try{ g('scFrame').contentWindow.postMessage('su:stats','*'); }catch(e){} ; setTimeout(paint,60); }
+    else if(scOn()){ try{ g('scFrame').contentWindow.postMessage(stats?'su:stats':'su:score','*'); }catch(e){} ; setTimeout(paint,60); }
     else go();
   }
   tc.addEventListener('click',function(){ openScore(false); });
@@ -5132,15 +5146,9 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   syncHole(); paint();
 
   /* ---- sac : onglets, ajout et retrait de club ---- */
-  var t1=g('bagT1'), t2=g('bagT2'), p1=g('bagClubs'), p2=g('bagSet');
-  function swapBag(clubs){
-    t1.classList.toggle('on',clubs); t2.classList.toggle('on',!clubs);
-    p1.classList.toggle('off',!clubs); p2.classList.toggle('off',clubs);
-    g('bagBody').scrollTop=0;
-  }
-  t1.addEventListener('click',function(){ swapBag(true); });
-  t2.addEventListener('click',function(){ swapBag(false); });
-  g('bBag').addEventListener('click',function(){ swapBag(true); });
+  g('bBag').addEventListener('click',function(){ g('bagBody').scrollTop=0; });
+  var nType='';
+  D.querySelectorAll('#bagNewType button').forEach(function(bt){ bt.addEventListener('click',function(){ nType=bt.dataset.k; D.querySelectorAll('#bagNewType button').forEach(function(x){ x.classList.toggle('on',x===bt); }); }); });
   var nw=g('bagNew'), nName=g('bagNewName'), nDist=g('bagNewDist');
   g('bagAdd').addEventListener('click',function(){
     nw.classList.toggle('hidden');
@@ -5150,10 +5158,12 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
     var n=(nName.value||'').trim(), d=Math.round(+nDist.value||0);
     if(!n || !(d>0)) return;
     try{
-      S.bag.push({ n:n, d:Math.max(0,Math.min(400, uInv(d))), on:true });
+      var nc={ n:n, d:Math.max(0,Math.min(400, uInv(d))), on:true }; if(nType) nc.t=nType;
+      var at=S.bag.findIndex(function(c){ return c.d<nc.d; }); if(at<0) at=S.bag.length;
+      S.bag.splice(at,0,nc);
       saveBag(); renderBag(); refresh();
     }catch(e){ return; }
-    nName.value=''; nDist.value=''; nw.classList.add('hidden');
+    nName.value=''; nDist.value=''; nw.classList.add('hidden'); nType=''; D.querySelectorAll('#bagNewType button').forEach(function(x){ x.classList.toggle('on',!x.dataset.k); });
   });
 
   /* ---- réglages ---- */
@@ -5246,7 +5256,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
       if(c) el.scrollLeft=Math.max(0,c.offsetLeft+c.offsetWidth-(el.clientWidth-tot.offsetWidth));   /* trou en cours collé au total : le plus d'historique possible */
     }else el.scrollLeft=keep;
   }
-  function sheetH(){ return window.innerHeight*0.88; }
+  function sheetH(){ return window.innerHeight; }
   function paintText(){
     var x=tx();
     document.getElementById('scPeekT').textContent=x.t;
