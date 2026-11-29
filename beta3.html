@@ -268,9 +268,11 @@ body.tuto-on #consent,body.tuto-on #freeBar{display:none!important}
 .tool.t-ball.armed{border-color:var(--gold);color:#f0d878}
 .tool.t-ball i{display:block;width:16px;height:16px;border-radius:50%;background:#fff;
   box-shadow:inset -3px -3px 0 rgba(0,0,0,.18)}
-#ball{display:none;flex-direction:column;gap:9px;padding:12px 13px;border-radius:6px;
-  background:rgba(19,54,31,.96);border:1.5px solid var(--gold);box-shadow:var(--shadow);color:#e8f2ec;font-size:.86rem}
+/* Le panneau prend la place du club conseillé (bas d'écran) : la carte reste dégagée. */
+#ball{display:none;flex-direction:column;gap:8px;padding:10px 12px;border-radius:6px;
+  background:linear-gradient(145deg,#1f4d34,var(--green-deep));color:#e8f2ec;font-size:.86rem}
 #ball.on{display:flex}
+#strip.balling #clubRow,#strip.balling #cells{display:none}
 #ball h4{margin:0;font-family:'Outfit',sans-serif;font-size:.95rem;color:#f0d878;letter-spacing:.02em}
 #ball .bl{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:#9ccfb2;margin-bottom:3px}
 #ball .chips{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
@@ -622,7 +624,6 @@ body.tuto-on #scPeek{display:none}
 
     <div id="stack">
       <div id="banner"></div>
-      <div id="ball" role="dialog" aria-live="polite"></div>
       <div id="bar">
         <p id="barMsg"></p>
         <div class="slide" id="tolWrap">
@@ -658,6 +659,7 @@ body.tuto-on #scPeek{display:none}
       <button id="compet" aria-pressed="false" title="Mode compétition"><span data-t>COMPÉT.</span></button>
       <span id="gSub"></span>
     </div>
+    <div id="ball" role="dialog" aria-live="polite"></div>
     <div id="clubRow">
       <div id="clubIconCol"><div id="clubIcon" aria-hidden="true"></div><span id="clubPct" title="Puissance nécessaire"></span></div>
       <div id="clubMain">
@@ -692,6 +694,7 @@ body.tuto-on #scPeek{display:none}
     <label><span data-t>Hauteur du téléphone</span><input type="number" id="camH" step="0.1" min="0.2" max="2.5"> m</label>
     <label><span data-t>Distance jusqu'à la balle</span><input type="number" id="camD" step="0.1" min="0.8" max="6"> m</label>
     <label><span data-t>Champ de vision (côté long, sans zoom)</span><input type="number" id="camF" step="1" min="40" max="120"> °</label>
+    <label><span data-t>Gaucher</span><input type="checkbox" id="camG" style="width:auto"></label>
   </div>
   <div id="camBtns">
     <button class="mini ghost" id="camZoom">Zoom 1×</button>
@@ -4683,9 +4686,9 @@ function ballPredict(){
   /* Peu de coups : on reste proche du sac (2 coups « virtuels » à 100 %). */
   const ratio = n ? (n * st.r.m + 2) / (n + 2) : 1;
   const latF = nt ? (nt * st.t.m) / (nt + 2) : 0;
-  const dist = base * ratio;
   /* Caméra : la courbe estimée (face/chemin) remplace la tendance apprise. */
   const camera = B.dirMode === "camera" && B.cam;
+  const dist = base * ratio;
   const lat = camera ? dist * B.cam.curveFrac : dist * latF;
   const sR = n >= 3 ? ecart(st.r) : null, sT = nt >= 3 ? ecart(st.t) : null;
   const eLong = Math.max(6, sR != null ? sR * base : 0.10 * dist) * (B.frappe < 1 ? 1.6 : 1);
@@ -4726,7 +4729,9 @@ const chip = (act, val, label, on) => '<button data-act="' + act + '" data-v="' 
 function ballFrappeTxt(f){ const x = FRAPPES.find(p => p[1] === f); return L_(x ? x[0] : "Pleine"); }
 function ballRender(){
   const el = $("ball"); if (!el) return;
-  if (!B.step || B.step === "camera"){ el.classList.remove("on"); el.innerHTML = ""; return; }
+  const strip = $("strip");
+  if (!B.step || B.step === "camera"){ el.classList.remove("on"); el.innerHTML = ""; if (strip) strip.classList.remove("balling"); return; }
+  if (strip) strip.classList.add("balling");
   let h = '<h4>' + esc(L_("Où est ma balle ?")) + '</h4>';
   if (B.step === "done" && B.result){
     const r = B.result, cote = Math.abs(r.lateral) < 2 ? L_("dans l'axe") : (uR(Math.abs(r.lateral)) + " " + UNITE + " " + (r.lateral > 0 ? L_("à droite") : L_("à gauche")));
@@ -4838,7 +4843,7 @@ function ballTap(ll){
 const CAM_KEY = "ball.cam.v1", CAM_BUF = 40, CAM_W = 320;
 function camReglages(){
   try{ const c = JSON.parse(Store.get(CAM_KEY)); if (c && c.h > 0 && c.D > 0 && c.fov > 0) return c; }catch(e){}
-  return { h:1.0, D:2.0, fov:69 };
+  return { h:1.0, D:2.0, fov:69, g:false };
 }
 const C = { on:false, stream:null, video:null, cv:null, ctx:null, W:0, H:0, buf:[], idx:0, ball:null, ref:null,
             state:"off", actx:null, an:null, td:null, base:0, trig:null, after:0, res:null,
@@ -4909,15 +4914,30 @@ function camCourbe(alpha, path){
   const face = (alpha - 0.25*path) / 0.75, f2p = face - path;
   return { face, f2p, curveFrac:Math.max(-0.25, Math.min(0.25, 0.022 * f2p)) };
 }
+/* Effet de la balle. La face du club n'est pas visible à 60 i/s depuis
+   derrière : on la déduit (voir camCourbe), puis l'effet latéral vient du
+   signe et de la taille de face − chemin (plan D). Droitier : courbe à
+   droite = fade, puis slice ; à gauche = draw, puis hook. Gaucher : l'inverse.
+   L'effet rétro n'est pas mesurable : depuis derrière, la hauteur de départ
+   se confond avec la vitesse de la balle (vérifié sur trajectoires simulées).
+   L'envol affiché reste donc l'envol habituel du club. */
+function camEffet(c, gaucher){
+  if (c.f2p == null || !isFinite(c.f2p)) return { lat:L_("effet non mesuré"), latK:-1 };
+  const a = Math.abs(c.f2p), versExt = (c.f2p > 0) !== !!gaucher;
+  if (a < 1) return { lat:L_("balle droite"), latK:0 };
+  if (a < 3.5) return { lat:versExt ? L_("fade") : L_("draw"), latK:1 };
+  return { lat:versExt ? L_("slice") : L_("hook"), latK:2 };
+}
 function camLaunchPrior(club){
   const lo = club ? clubShape(club.n).loft : 30;
   return lo < 16 ? lo + 2 : lo * 0.6;
 }
 const camCote = (v, n) => Math.abs(v) < 0.3 ? L_("dans l'axe") : (Math.abs(v).toFixed(n || 1).replace(".", LANG === "en" ? "." : ",") + "° " + (v > 0 ? L_("à droite") : L_("à gauche")));
 function camResume(c){
-  let t = L_("Caméra") + " : " + L_("départ") + " " + camCote(c.alpha) + " · " + L_("envol") + " ≈ " + Math.round(c.beta) + "°";
+  let t = L_("Départ") + " " + camCote(c.alpha);
   if (c.path != null) t += " · " + L_("chemin du club") + " " + camCote(c.path);
   if (c.f2p != null && Math.abs(c.curveFrac) > 0.005) t += " · " + L_("courbe vers la") + " " + (c.curveFrac > 0 ? L_("droite") : L_("gauche")) + " (" + L_("estimation") + ")";
+  if (c.effet) t += " · " + L_("effet") + " : " + c.effet.lat;
   return t;
 }
 
@@ -4986,8 +5006,8 @@ function camAnalyse(){
   /* Tête de club : mouvement près de la balle sur les 4 images avant l'impact. */
   const cents = [];
   const pres = (x, y) => Math.abs(x - bx) <= 0.2 * C.W && Math.abs(y - by) <= 0.07 * C.H;
-  for (let k = Math.max(1, k0 - 4); k <= k0; k++){
-    const bl = camBlobs(fr[k].g, fr[k-1].g, pres, 30);
+  for (let k = Math.max(1, k0 - 3); k <= Math.min(fr.length - 1, k0 + 1); k++){
+    const bl = camBlobs(fr[k].g, fr[k-1].g, pres, 30).filter(b => k <= k0 || b.n >= 6);
     let n = 0, sx = 0, sy = 0;
     bl.forEach(b => { n += b.n; sx += b.x * b.n; sy += b.y * b.n; });
     if (n >= 3) cents.push({ x:sx/n, y:sy/n });
@@ -4997,23 +5017,25 @@ function camAnalyse(){
   if (!sol) return { err:L_("Balle perdue après l'impact ({n} point(s)). Essayez avec un fond plus sombre (arbres, haie) ou plus de lumière.", { n:pts.length }), pts };
   const path = camPath(cents, C.ball, set, C.W, C.H);
   const cb = camCourbe(sol.a, path), fr2 = camFrappe(sol.b, C.peak);
+  const effet = camEffet({ f2p:cb.f2p }, C.set.g);
   return { pts, cents, alpha:sol.a, beta:sol.b, rms:sol.rms, path, face:cb.face, f2p:cb.f2p, curveFrac:cb.curveFrac,
-           n:pts.length, frappe:fr2.f, why:fr2.why };
+           n:pts.length, frappe:fr2.f, why:fr2.why, effet };
 }
 
 function camSetEff(){
   const z = (C.nz || 1) * (C.dz || 1);
   return { h:C.set.h, D:C.set.D, fov:2 * Math.atan(Math.tan(C.set.fov * D2R / 2) / z) * R2D };
 }
-/* Qualité de frappe, sans saisie : balle restée basse = topée ; impact
-   nettement moins fort que les frappes pleines précédentes = moyenne.
-   Le niveau sonore des frappes pleines est mémorisé (15 derniers). */
+/* Qualité de frappe, sans saisie, au son : impact très faible par rapport
+   aux frappes pleines précédentes = ratée, nettement plus faible = moyenne.
+   Le niveau sonore des frappes pleines est mémorisé (15 derniers) ; il faut
+   3 frappes pleines enregistrées avant de pouvoir juger. */
 const CAM_SON = "ball.son.v1";
 function camSonHist(){ try{ const h = JSON.parse(Store.get(CAM_SON)); return Array.isArray(h) ? h : []; }catch(e){ return []; } }
 function camFrappe(beta, peak){
   const h = camSonHist(), med = h.length >= 3 ? h.slice().sort((a,b) => a - b)[Math.floor(h.length / 2)] : null;
   let r;
-  if (beta != null && beta < 4) r = { f:0.55, why:L_("balle restée basse") };
+  if (peak && med && peak < 0.3 * med) r = { f:0.55, why:L_("impact très faible") };
   else if (peak && med && peak < 0.5 * med) r = { f:0.85, why:L_("impact plus faible que d'habitude") };
   else r = { f:1, why:peak ? L_("détectée au son") : "" };
   if (r.f === 1 && peak){ h.push(+peak.toFixed(4)); try{ Store.set(CAM_SON, JSON.stringify(h.slice(-15))); }catch(e){} }
@@ -5180,19 +5202,20 @@ function camClose(){
   $("camOk").addEventListener("click", () => {
     const r = C.res, g = ballGreenBearing();
     if (!r || r.err || !g) return;
-    B.cam = { alpha:r.alpha, beta:r.beta, path:r.path, face:r.face, f2p:r.f2p, curveFrac:r.curveFrac, n:r.n };
+    B.cam = { alpha:r.alpha, beta:r.beta, path:r.path, face:r.face, f2p:r.f2p, curveFrac:r.curveFrac, n:r.n,
+              effet:r.effet };
     B.frappe = r.frappe || 1; B.frappeWhy = r.why || "";
     camClose();
     ballSetBearing((g.b + r.alpha + 360) % 360, "camera");
   });
   $("camGear").addEventListener("click", () => {
     const p = $("camSet"), s = C.set;
-    $("camH").value = s.h; $("camD").value = s.D; $("camF").value = s.fov;
+    $("camH").value = s.h; $("camD").value = s.D; $("camF").value = s.fov; $("camG").checked = !!s.g;
     p.classList.toggle("hidden");
   });
-  ["camH", "camD", "camF"].forEach(id => $(id).addEventListener("change", () => {
-    const h = parseFloat($("camH").value), D = parseFloat($("camD").value), fov = parseFloat($("camF").value);
-    if (h > 0 && D > 0 && fov > 20){ C.set = { h, D, fov }; try{ Store.set(CAM_KEY, JSON.stringify(C.set)); }catch(e){} }
+  ["camH", "camD", "camF", "camG"].forEach(id => $(id).addEventListener("change", () => {
+    const h = parseFloat($("camH").value), D = parseFloat($("camD").value), fov = parseFloat($("camF").value), g = $("camG").checked;
+    if (h > 0 && D > 0 && fov > 20){ C.set = { h, D, fov, g }; try{ Store.set(CAM_KEY, JSON.stringify(C.set)); }catch(e){} }
   }));
 })();
 })();
