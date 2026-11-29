@@ -5302,16 +5302,17 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   if(window.ResizeObserver){ new ResizeObserver(function(){ sizeMap(); }).observe(g('map')); }
   /* ---- tutoriel : captures d'écran réelles + zones mises en avant ---- */
   (function(){
-    var GT=[328,278,56,192], BAR=[328,208,56,56], GR=[104,224,142,84];
+    var GT=[328,258,56,208], BAR=[330,208,52,54], GR=[120,209,150,218], GRC=[120,122,106,60], ZN=[171,239,54,54];
     var STEPS=[
       {s:'a',hl:[GR]},
       {s:'a',hl:[GR,GT]},
-      {s:'a',hl:[[11,582,368,94]]},
-      {s:'a',hl:[[11,682,368,90]]},
-      {s:'b',hl:[[11,337,368,78],[97,780,98,64]]},
-      {s:'c',hl:[GR,BAR,[140,368,68,68]]},
+      {s:'a',hl:[[11,568,368,99]]},
+      {s:'a',hl:[[11,668,368,106]]},
+      {s:'b',hl:[[11,338,368,156],[97,780,98,64]]},
+      {s:'c',hl:[GRC,BAR,ZN]},
       {s:'a',hl:[[330,106,52,100]]},
       {s:'a',hl:[[336,10,46,46]]}];
+    var ADJ={de:{2:[[0,-13,0,0]],3:[[0,-14,0,14]]},en:{4:[[0,-20,0,0],[0,0,0,0]]}};
     var TX=[
       ["Bienvenue sur SwingUp Télémètre","Distances au green, dénivelé et club conseillé, calculés depuis votre <b>position GPS</b> sur l'imagerie satellite. Voici l'essentiel en quelques étapes."],
       ["Sélectionner ou créer un green","<b>Touchez un green</b> pour le sélectionner, touchez la carte dans le vide pour le relâcher. Green absent ? Touchez <b>+ GREEN</b> puis <b>DÉTECT</b> (touchez le centre du green), <b>TRACER</b> (posez les points du contour) ou <b>POINTER</b> (le centre puis le rayon), et <b>Garder</b>. Appui long sur un green pour le renommer, le retracer ou le supprimer."],
@@ -5335,7 +5336,8 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
       g('tutoK').textContent=L_("Étape {n} sur {m}",{n:tutoI+1,m:TUTO.length});
       g('tutoT').textContent=L_(st.t);
       g('tutoP').innerHTML=L_(st.p);
-      g('tutoImg').innerHTML='<img alt="" src="assets/tuto/'+st.shot+'-'+lg+'.webp">'+overlay(((lg==='de'||lg==='es')&&(tutoI===2||tutoI===3))?st.hl.map(function(r){ return tutoI===2?[r[0],r[1]-12,r[2],r[3]]:[r[0],r[1]-12,r[2],r[3]+12]; }):st.hl,tutoI);
+      var ad=(ADJ[lg]&&ADJ[lg][tutoI])||null, hl=ad?st.hl.map(function(r,k){ var d=ad[k]||[0,0,0,0]; return [r[0]+d[0],r[1]+d[1],r[2]+d[2],r[3]+d[3]]; }):st.hl;
+      g('tutoImg').innerHTML='<img alt="" src="assets/tuto/'+st.shot+'-'+lg+'.webp">'+overlay(hl,tutoI);
       g('tutoDots').innerHTML=TUTO.map(function(_,i){ return '<i'+(i===tutoI?' class="on"':'')+'></i>'; }).join('');
       g('tutoPrev').classList.toggle('hide',tutoI===0);
       g('tutoNext').textContent=last?L_("C'est parti"):L_("Suivant");
