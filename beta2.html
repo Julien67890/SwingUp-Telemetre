@@ -869,6 +869,11 @@ body.disp-centre #cells .c:nth-child(1),body.disp-centre #cells .c:nth-child(3){
 #bagNewType button.on{background:var(--d1);color:#fff}
 #cElev{order:2}
 #compet{order:1}
+
+/* v4 : sac sous l'en-tête du Télémètre, bas de page dégagé */
+#bagTop{display:none!important}
+#bag{top:var(--hdr-h,64px)!important;height:auto!important;bottom:0}
+#bagBody{padding-bottom:150px!important}
 </style>
 </head>
 <body>
@@ -5130,6 +5135,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
     tst.classList.toggle('on',!!stats);
     function go(){
       g('scPeek').click();
+      if(!stats) setTimeout(function(){ try{ g('scFrame').contentWindow.postMessage('su:score','*'); }catch(e){} },700);
       if(stats) setTimeout(function(){
         var f=g('scFrame');
         try{ f.contentWindow.postMessage('su:stats','*'); }catch(e){}
