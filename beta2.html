@@ -959,6 +959,8 @@ body.areamode #areaHint{display:block}
 #seg button.on{transform:translateY(-1.5px);box-shadow:0 2px 4px -2px rgba(7,61,37,.5)}
 #clubRow>#clubMain{flex:1 1 auto;min-width:0}
 #clubRow>#seg{margin-left:0;align-self:center}
+#setSheet .swrow,#setSheet .linkrow{min-height:64px;padding-top:18px;padding-bottom:18px;margin-top:0;margin-bottom:12px}
+#setSheet .shBody{padding-top:18px}
 </style>
 </head>
 <body>
@@ -1159,11 +1161,6 @@ body.areamode #areaHint{display:block}
     <p class="flabel" data-t>Unité de mesure</p>
     <div class="segrow" id="setUnit">
       <button data-u="m" type="button" data-t>Mètres</button><button data-u="yd" type="button" data-t>Yards</button>
-    </div>
-    <p class="flabel" data-t>Affichage des distances</p>
-    <div class="segrow" id="setDisp">
-      <button data-d="all" type="button" class="on" data-t>Avant / Centre / Arrière</button>
-      <button data-d="centre" type="button" data-t>Uniquement centre</button>
     </div>
     <div class="swrow" id="setFsRow" style="display:none"><b data-t>Plein écran</b><span class="tg"><input type="checkbox" id="setFsTg"><i></i></span></div>
     <div class="swrow"><b data-t>Vibration</b><span class="tg"><input type="checkbox" id="setVibe"><i></i></span></div>
