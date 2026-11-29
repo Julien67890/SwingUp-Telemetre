@@ -812,7 +812,7 @@ html.su-embedded,html.su-embedded body{background:#1b4332!important}
   --gold:#80C936;--sand:#F7F2E5;--ok-bg:#e9f4d8;
 }
 body,body *{font-family:'Montserrat',system-ui,-apple-system,sans-serif!important}
-body{background:linear-gradient(180deg,#126438 0%,#0d5230 100%)!important;background-attachment:fixed}
+body{background:linear-gradient(180deg,#073D25 0,#0f5a35 45%,#2f8f57 100%)!important;background-attachment:fixed}
 .app,.overlay{--gl:#073D25;--glsh:0 10px 22px -14px rgba(4,25,14,.85);--crm:#F7F2E5;--line:#E7DFC9;--field:#fff}
 .gbg{display:none!important}
 .bootword{font-weight:800;color:#fff}
@@ -1041,14 +1041,32 @@ html.su-embedded #stats>.topbar{display:none!important}
 html.su-embedded #stats{padding-bottom:150px}
 
 /* v5 : haut plus clair, stats centrées, légende icônes */
-body{background:linear-gradient(180deg,#126438 0%,#0d5230 100%)!important}
+body{background:linear-gradient(180deg,#073D25 0,#0f5a35 45%,#2f8f57 100%)!important}
 .sumcards div{text-align:center}
 .sclegend.legend{padding:12px 6px 4px;gap:12px;margin:8px 0 0}
-html body,html.su-embedded body{background:linear-gradient(180deg,#126438 0%,#0d5230 100%)!important;background-attachment:fixed}
+html body,html.su-embedded body{background:linear-gradient(180deg,#073D25 0,#0f5a35 45%,#2f8f57 100%)!important;background-attachment:fixed}
+
+/* v7 : boutons plus doux, bogey/double en verts, stats détachées du bandeau */
+.gvalid,.btn-valid{background:linear-gradient(180deg,#2c8f58,#1a7444)!important;color:#fff!important;box-shadow:0 12px 22px -14px rgba(4,25,14,.8)!important}
+.gvalid svg{color:#fff!important}
+.btn-primary{background:#2c8f58!important;color:#fff!important}
+.mk-bog{color:#4f9d69!important}.mk-dbl{color:#2e6e4e!important}
+html.su-embedded .q-bog svg,html.su-embedded .q-bog span{color:#4f9d69!important}
+html.su-embedded .q-dbl svg,html.su-embedded .q-dbl span{color:#2e6e4e!important}
+html.su-embedded .quick button.q-bog.on{background:#4f9d69!important}
+html.su-embedded .quick button.q-dbl.on{background:#2e6e4e!important}
+html.su-embedded .quick button.q-bog.on svg,html.su-embedded .quick button.q-bog.on span,html.su-embedded .quick button.q-dbl.on svg,html.su-embedded .quick button.q-dbl.on span{color:#fff!important}
+html.su-embedded #stats{padding-top:14px}
+html.su-embedded #stats>#stBody{margin:0 10px 0 16px}
+html.su-embedded #setup > #resume{margin-top:30px!important}
+html.su-embedded #setup .surface{margin-bottom:0}
+html.su-embedded #setup > #resume{order:3!important;margin:30px 0 0!important}
+html.su-embedded #setup > .footnote{order:4!important}
+html.su-embedded #setup > #statsCard{order:5!important}
 
 /* --- mêmes règles pour le mode embarqué (iframe du Télémètre) --- */
 html.su-embedded body,html.su-embedded body *{font-family:'Montserrat',system-ui,-apple-system,sans-serif!important}
-html.su-embedded body{background:linear-gradient(180deg,#126438 0%,#0d5230 100%)!important;background-attachment:fixed}
+html.su-embedded body{background:linear-gradient(180deg,#073D25 0,#0f5a35 45%,#2f8f57 100%)!important;background-attachment:fixed}
 html.su-embedded .app,html.su-embedded .overlay{--gl:#073D25;--glsh:0 10px 22px -14px rgba(4,25,14,.85);--crm:#F7F2E5;--line:#E7DFC9;--field:#fff}
 html.su-embedded .gbg{display:none!important}
 html.su-embedded .bootword{font-weight:800;color:#fff}
@@ -1230,6 +1248,10 @@ html.su-embedded .rgrid .rh.rt b{font-size:.6rem;letter-spacing:0;white-space:no
 html.su-embedded .rgrid .rt{display:flex;align-items:center;justify-content:center;padding-left:3px;padding-right:3px}
 html.su-embedded .sumcards div{text-align:center}
 html.su-embedded .sclegend.legend{padding:12px 6px 4px;gap:12px;margin:8px 0 0}
+html.su-embedded .gvalid svg{color:#fff!important}
+html.su-embedded .btn-primary{background:#2c8f58!important;color:#fff!important}
+html.su-embedded .mk-bog{color:#4f9d69!important}
+html.su-embedded .mk-dbl{color:#2e6e4e!important}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
@@ -4828,7 +4850,7 @@ function consentBanner(){
     var idx=pts.length<=5?pts.map(function(_,i){return i;}):[0,Math.floor((pts.length-1)/3),Math.floor(2*(pts.length-1)/3),pts.length-1];
     idx.forEach(function(i){ xl+='<text x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="#89918A">'+dlab(pts[i].t)+'</text>'; });
     var el=document.createElement('div'); el.id='suSum';
-    el.innerHTML='<div class="sumcards"><div><span>Parties</span><b>'+pts.length+'</b></div><div><span>Moyenne /18 trous</span><b>'+fmt(avg)+'</b></div></div>'+
+    el.innerHTML='<div class="sumcards"><div><span>Parties</span><b>'+pts.length+'</b></div><div><span>Moy. 18 trous</span><b>'+fmt(avg)+'</b></div></div>'+
       '<p class="flabel" style="margin:14px 0 6px">Évolution du score <small style="font-weight:600;letter-spacing:0;text-transform:none;color:#89918A">(écart au par)</small></p>'+
       '<svg class="suchart" viewBox="0 0 '+W+' '+H+'">'+grid+'<path d="'+area+'" fill="rgba(128,201,54,.22)"/><polyline points="'+line+'" fill="none" stroke="#126438" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>'+dots+xl+'</svg>';
     body.insertBefore(el,body.firstChild);
