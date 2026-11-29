@@ -952,6 +952,13 @@ body.areamode #areaHint{display:block}
 .sc-anim{transition:none!important}
 #seg button{font-size:.6rem!important;padding:5px 8px!important}
 #clubRow #line1{flex-wrap:nowrap}
+
+/* v14 : message « hors de portée » toujours visible ; AV·CEN·ARR centré, CEN légèrement plus haut */
+#clubRow.hors #clubMeta{display:block!important;color:#8a5a00;font-weight:600}
+#clubRow.hors #clubMain{flex-wrap:wrap}
+#seg button.on{transform:translateY(-1.5px);box-shadow:0 2px 4px -2px rgba(7,61,37,.5)}
+#clubRow>#clubMain{flex:1 1 auto;min-width:0}
+#clubRow>#seg{margin-left:0;align-self:center}
 </style>
 </head>
 <body>
@@ -4559,9 +4566,10 @@ function zRender(target, where, dz){
     $("clubMeta").textContent = L_("Réglez vos distances dans SAC"); return;
   }
   $("clubIcon").innerHTML = clubSvg(p.club.n);
+  $("clubRow").classList.toggle("hors", !!p.short);
   $("clubName").textContent = L_(p.club.n);
   /* Puissance nécessaire : distance visée rapportée à la portée du club (100 % = coup plein). */
-  const pct = p.short ? null : Math.min(100, Math.max(1, Math.round(target / p.club.d * 100)));
+  const pct = Math.max(1, Math.round(target / p.club.d * 100));
   $("clubPct").textContent = pct === null ? "" : pct + (LANG === "en" ? "%" : " %");
   if (p.short){
     $("clubMeta").textContent = L_("Hors de portée : {d} m {w}, il manque {g} m",{d:uR(target),w:where,g:uR(p.gap)}) + " — " + L_("ajoutez une zone (+ AREA)");
@@ -5185,7 +5193,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
       if(s) s.click();
     });
   });
-  var seg=g('seg'); g('line1').appendChild(seg);
+  var seg=g('seg'); g('clubRow').appendChild(seg);
   function paintHud(){
     Object.keys(SRC).forEach(function(id){
       var b=g(id), s=D.querySelector('#seg button[data-tt="'+b.dataset.tt+'"]');
@@ -5284,8 +5292,8 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
     var STEPS=[
       {s:'a',hl:[]},
       {s:'a',hl:[[96,96,196,66],GT]},
-      {s:'a',hl:[[14,580,362,94]]},
-      {s:'a',hl:[[15,680,360,92]]},
+      {s:'a',hl:[[14,552,362,92]]},
+      {s:'a',hl:[[15,656,360,116]]},
       {s:'b',hl:[[14,330,362,162],[97,780,98,64]]},
       {s:'c',hl:[BAR,[126,262,80,82]]},
       {s:'a',hl:[[330,106,52,100]]},
