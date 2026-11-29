@@ -812,7 +812,7 @@ html.su-embedded,html.su-embedded body{background:#1b4332!important}
   --gold:#80C936;--sand:#F7F2E5;--ok-bg:#e9f4d8;
 }
 body,body *{font-family:'Montserrat',system-ui,-apple-system,sans-serif!important}
-body{background:linear-gradient(180deg,#1f8a4f 0,#157246 240px,#0f5a35 100%)!important;background-attachment:fixed}
+body{background:linear-gradient(180deg,#126438 0%,#0d5230 100%)!important;background-attachment:fixed}
 .app,.overlay{--gl:#073D25;--glsh:0 10px 22px -14px rgba(4,25,14,.85);--crm:#F7F2E5;--line:#E7DFC9;--field:#fff}
 .gbg{display:none!important}
 .bootword{font-weight:800;color:#fff}
@@ -1008,7 +1008,7 @@ html.su-embedded .parpill .pv b{color:#fff}
 #holeExtra{margin-bottom:14px}
 
 /* ---------- v3 : demandes du 29/11 ---------- */
-#setup > #resume{order:3;margin:12px 0 0}
+#setup > #resume{order:3;margin:26px 0 0}
 #setup > .footnote{order:4}
 #setup > #statsCard{order:5}
 .dial::after{bottom:21%}
@@ -1031,9 +1031,9 @@ header,.topbar,.gtop{background:transparent}
 /* écran Nouvelle partie plus compact, bouton toujours visible */
 html.su-embedded .subanner{height:112px;margin-bottom:6px}
 html.su-embedded .hero{display:none}
-html.su-embedded #setup .action{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;width:min(calc(100% - 32px),528px);z-index:5;padding:0;margin:0}
+html.su-embedded #setup .action{position:static;transform:none;width:auto;margin:16px 0 0;padding:0}
 html.su-embedded #setup .action .btn{box-shadow:0 14px 26px -12px rgba(4,25,14,.9)}
-html.su-embedded #setup .surface{padding-bottom:70px}
+html.su-embedded #setup .surface{padding-bottom:18px}
 html.su-embedded .holetog{display:none}
 
 /* v4 : statistiques sans barre de titre en embarqué */
@@ -1041,14 +1041,14 @@ html.su-embedded #stats>.topbar{display:none!important}
 html.su-embedded #stats{padding-bottom:150px}
 
 /* v5 : haut plus clair, stats centrées, légende icônes */
-body{background:linear-gradient(180deg,#1f8a4f 0,#157246 240px,#0f5a35 100%)!important}
+body{background:linear-gradient(180deg,#126438 0%,#0d5230 100%)!important}
 .sumcards div{text-align:center}
 .sclegend.legend{padding:12px 6px 4px;gap:12px;margin:8px 0 0}
-html body,html.su-embedded body{background:linear-gradient(180deg,#1f8a4f 0,#157246 240px,#0f5a35 100%)!important;background-attachment:fixed}
+html body,html.su-embedded body{background:linear-gradient(180deg,#126438 0%,#0d5230 100%)!important;background-attachment:fixed}
 
 /* --- mêmes règles pour le mode embarqué (iframe du Télémètre) --- */
 html.su-embedded body,html.su-embedded body *{font-family:'Montserrat',system-ui,-apple-system,sans-serif!important}
-html.su-embedded body{background:linear-gradient(180deg,#1f8a4f 0,#157246 240px,#0f5a35 100%)!important;background-attachment:fixed}
+html.su-embedded body{background:linear-gradient(180deg,#126438 0%,#0d5230 100%)!important;background-attachment:fixed}
 html.su-embedded .app,html.su-embedded .overlay{--gl:#073D25;--glsh:0 10px 22px -14px rgba(4,25,14,.85);--crm:#F7F2E5;--line:#E7DFC9;--field:#fff}
 html.su-embedded .gbg{display:none!important}
 html.su-embedded .bootword{font-weight:800;color:#fff}
@@ -3403,7 +3403,7 @@ function renderStats(wantLayout){
     let body='<tbody><tr class="parrow"><th class="hcol">'+T('Par')+'</th>';
     for(let h=0;h<H;h++)body+='<td>'+(ref[h]||4)+'</td>';
     body+='<td class="totcol">'+ref.reduce((a,b)=>a+b,0)+'</td></tr>';
-    const avgDiff=rows.reduce((a,x)=>a+x.diff,0)/rows.length;
+    const avgDiff=rows.reduce((a,x)=>{const n=x.p.scores.filter(v=>typeof v==='number').length;return a+(n?x.diff*18/n:x.diff);},0)/rows.length;
     body+='<tr class="parrow"><th class="hcol">'+T('Moyenne')+'</th>';
     for(let h=0;h<H;h++){
       const vals=rows.map(x=>x.p.scores[h]).filter(s=>typeof s==='number');
@@ -4802,12 +4802,12 @@ function consentBanner(){
       if(lid&&lid!=='all'&&e.r.layoutId!==lid) return;
       var p=e.r.players&&e.r.players[0]; if(!p||!Array.isArray(p.scores)) return;
       var d=0,n=0; for(var h=0;h<e.H;h++){var s=p.scores[h]; if(typeof s==='number'){d+=s-(e.r.pars[h]||4);n++;}}
-      if(n) pts.push({t:+new Date(e.r.date)||0,d:d});
+      if(n) pts.push({t:+new Date(e.r.date)||0,d:d,n:n});
     });
     if(!pts.length) return;
     pts.sort(function(a,b){return a.t-b.t;});
     pts=pts.slice(-14);
-    var avg=pts.reduce(function(a,b){return a+b.d;},0)/pts.length;
+    var avg=pts.reduce(function(a,b){return a+(b.n?b.d*18/b.n:b.d);},0)/pts.length;
     var W=320,H=150,L=34,R=10,T=10,Bm=26;
     var mn=Math.min(0,Math.min.apply(null,pts.map(function(p){return p.d;}))), mx=Math.max(0,Math.max.apply(null,pts.map(function(p){return p.d;})));
     mn=Math.floor(mn/2)*2; mx=Math.ceil(mx/2)*2; if(mx===mn){mx+=2;}
@@ -4828,7 +4828,7 @@ function consentBanner(){
     var idx=pts.length<=5?pts.map(function(_,i){return i;}):[0,Math.floor((pts.length-1)/3),Math.floor(2*(pts.length-1)/3),pts.length-1];
     idx.forEach(function(i){ xl+='<text x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="#89918A">'+dlab(pts[i].t)+'</text>'; });
     var el=document.createElement('div'); el.id='suSum';
-    el.innerHTML='<div class="sumcards"><div><span>Parties</span><b>'+pts.length+'</b></div><div><span>Moyenne</span><b>'+fmt(avg)+'</b></div></div>'+
+    el.innerHTML='<div class="sumcards"><div><span>Parties</span><b>'+pts.length+'</b></div><div><span>Moyenne /18 trous</span><b>'+fmt(avg)+'</b></div></div>'+
       '<p class="flabel" style="margin:14px 0 6px">Évolution du score <small style="font-weight:600;letter-spacing:0;text-transform:none;color:#89918A">(écart au par)</small></p>'+
       '<svg class="suchart" viewBox="0 0 '+W+' '+H+'">'+grid+'<path d="'+area+'" fill="rgba(128,201,54,.22)"/><polyline points="'+line+'" fill="none" stroke="#126438" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>'+dots+xl+'</svg>';
     body.insertBefore(el,body.firstChild);
