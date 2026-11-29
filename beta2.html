@@ -961,6 +961,10 @@ body.areamode #areaHint{display:block}
 #clubRow>#seg{margin-left:0;align-self:center}
 #setSheet .swrow,#setSheet .linkrow{min-height:64px;padding-top:18px;padding-bottom:18px;margin-top:0;margin-bottom:12px}
 #setSheet .shBody{padding-top:18px}
+/* v15 : AV/CEN/ARR en colonne, centré verticalement à droite du bloc club (plus de place pour le texte) */
+#clubRow>#seg{flex-direction:column;border-radius:14px;padding:3px;gap:2px;margin-left:0;align-self:center}
+#clubRow>#seg button{font-size:.58rem!important;padding:4px 9px!important;min-width:42px;line-height:1.15}
+#seg button.on{transform:none;box-shadow:none}
 </style>
 </head>
 <body>
@@ -5285,14 +5289,14 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   if(window.ResizeObserver){ new ResizeObserver(function(){ sizeMap(); }).observe(g('map')); }
   /* ---- tutoriel : captures d'écran réelles + zones mises en avant ---- */
   (function(){
-    var GT=[330,266,52,204], BAR=[330,212,52,52];
+    var GT=[328,278,56,192], BAR=[328,208,56,56], GR=[106,120,116,84];
     var STEPS=[
-      {s:'a',hl:[]},
-      {s:'a',hl:[[96,96,196,66],GT]},
-      {s:'a',hl:[[14,552,362,92]]},
-      {s:'a',hl:[[15,656,360,116]]},
-      {s:'b',hl:[[14,330,362,162],[97,780,98,64]]},
-      {s:'c',hl:[BAR,[126,262,80,82]]},
+      {s:'a',hl:[GR]},
+      {s:'a',hl:[GR,GT]},
+      {s:'a',hl:[[11,568,368,98]]},
+      {s:'a',hl:[[11,668,368,106]]},
+      {s:'b',hl:[[11,337,368,78],[97,780,98,64]]},
+      {s:'c',hl:[GR,BAR,[132,310,64,64]]},
       {s:'a',hl:[[330,106,52,100]]},
       {s:'a',hl:[[336,10,46,46]]}];
     var TX=[
@@ -5318,7 +5322,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
       g('tutoK').textContent=L_("Étape {n} sur {m}",{n:tutoI+1,m:TUTO.length});
       g('tutoT').textContent=L_(st.t);
       g('tutoP').innerHTML=L_(st.p);
-      g('tutoImg').innerHTML='<img alt="" src="assets/tuto/'+st.shot+'-'+lg+'.webp">'+overlay(st.hl,tutoI);
+      g('tutoImg').innerHTML='<img alt="" src="assets/tuto/'+st.shot+'-'+lg+'.webp">'+overlay((lg==='de'&&(tutoI===2||tutoI===3))?st.hl.map(function(r){ return tutoI===2?[r[0],r[1]-13.5,r[2],r[3]]:[r[0],r[1]-13.5,r[2],r[3]+13.5]; }):st.hl,tutoI);
       g('tutoDots').innerHTML=TUTO.map(function(_,i){ return '<i'+(i===tutoI?' class="on"':'')+'></i>'; }).join('');
       g('tutoPrev').classList.toggle('hide',tutoI===0);
       g('tutoNext').textContent=last?L_("C'est parti"):L_("Suivant");
