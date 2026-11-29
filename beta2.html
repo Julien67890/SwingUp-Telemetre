@@ -5197,8 +5197,8 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   function ask(stats){
     want=stats?'stats':'score'; frHide();
     var m=stats?'su:stats':'su:score';
-    [0,250,600,1000].forEach(function(t){ setTimeout(function(){ if(want){ try{ g('scFrame').contentWindow.postMessage(m,'*'); }catch(e){} } },t); });
-    clearTimeout(hideT); hideT=setTimeout(function(){ want=null; frShow(); },1700);
+    var n=0; (function tick(){ if(!want||n++>30) return; try{ g('scFrame').contentWindow.postMessage(m,'*'); }catch(e){} setTimeout(tick,250); })();
+    clearTimeout(hideT); hideT=setTimeout(function(){ frShow(); },2500);
   }
   window.addEventListener('message',function(e){
     if(e.data&&e.data.su==='shown'&&e.data.view===want){ want=null; clearTimeout(hideT); frShow(); }
@@ -5373,7 +5373,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
       paintText();
       if(!sheetOpen)setY(sheetH()+12,false);
       window.dispatchEvent(new Event('resize'));   /* la carte se redimensionne (Leaflet écoute le resize) */
-      setTimeout(charger,1200);
+      setTimeout(charger,250);
     }else if(sheetOpen)closeSheet(true);
   }
   new MutationObserver(appliquer).observe(appEl,{attributes:true,attributeFilter:['class']});
