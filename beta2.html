@@ -895,6 +895,12 @@ body.nogreen #clubRow,body.nogreen #distSide{display:none!important}
 #fsToast.on{opacity:1}
 .sheet{z-index:1050}
 #overlay{top:var(--hdr-h,64px)!important}
+
+/* v7 : formulaire d'ajout au-dessus de la liste, champs ajustés au texte */
+#bagNew{margin:0 0 14px;scroll-margin-top:8px}
+#bagNew .swrow{padding:9px 15px!important;min-height:0!important}
+#bagNewName,#bagNewDist{font-size:1.05rem!important;font-weight:800!important;height:36px;padding:0;width:100%}
+#bagNewUnit{font-size:1rem}
 </style>
 </head>
 <body>
@@ -1103,7 +1109,7 @@ body.nogreen #clubRow,body.nogreen #distSide{display:none!important}
     </div>
     <div class="swrow"><b data-t>Vibration</b><span class="tg"><input type="checkbox" id="setVibe"><i></i></span></div>
     <button class="linkrow" id="setAcct" type="button"><b data-t>Mon compte</b></button>
-    <button class="linkrow" id="setFs" type="button" style="display:none"><b id="setFsLbl">Plein écran : inactif</b></button>
+    <div class="swrow" id="setFsRow" style="display:none"><b data-t>Plein écran</b><span class="tg"><input type="checkbox" id="setFsTg"><i></i></span></div>
     <button class="linkrow" id="setAbout" type="button"><b data-t>À propos</b></button>
   </div>
 </section>
@@ -1150,7 +1156,6 @@ body.nogreen #clubRow,body.nogreen #distSide{display:none!important}
     </div>
     <div id="bagClubs">
       <p class="flabel" data-t>Mes clubs</p>
-      <div id="bagList"></div>
       <div id="bagNew" class="hidden">
         <div class="swrow"><input id="bagNewName" type="text" placeholder="Nom du club" style="flex:1;border:0;background:none;font-weight:700;font-size:.95rem;color:#0b2d1b;min-width:0"></div>
         <div class="swrow"><input id="bagNewDist" type="number" min="0" max="400" inputmode="numeric" placeholder="Distance" style="flex:1;border:0;background:none;font-weight:700;font-size:.95rem;color:#2e7d4f;min-width:0"><span id="bagNewUnit" style="font-weight:700;color:#2e7d4f"></span></div>
@@ -1158,6 +1163,7 @@ body.nogreen #clubRow,body.nogreen #distSide{display:none!important}
         <div id="bagNewType"><button type="button" data-k="" class="on">Auto</button><button type="button" data-k="wood">Bois</button><button type="button" data-k="hyb">Hybride</button><button type="button" data-k="iron">Fer</button><button type="button" data-k="wedge">Wedge</button></div>
         <button id="bagNewOk" class="btn btn-primary" type="button" data-t>Ajouter</button>
       </div>
+      <div id="bagList"></div>
       <button id="bagAdd" type="button" data-t>Ajouter un club</button>
       <button class="btn btn-primary" id="bagDone" data-t>Terminé</button>
     </div>
@@ -5182,7 +5188,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   var nw=g('bagNew'), nName=g('bagNewName'), nDist=g('bagNewDist');
   g('bagAdd').addEventListener('click',function(){
     nw.classList.toggle('hidden');
-    if(!nw.classList.contains('hidden')){ g('bagNewUnit').textContent=unite(); nName.focus(); }
+    if(!nw.classList.contains('hidden')){ g('bagNewUnit').textContent=unite(); setTimeout(function(){ nw.scrollIntoView({behavior:'smooth',block:'start'}); nName.focus({preventScroll:true}); },30); }
   });
   g('bagNewOk').addEventListener('click',function(){
     var n=(nName.value||'').trim(), d=Math.round(+nDist.value||0);
@@ -5206,12 +5212,12 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   g('setAcct').addEventListener('click',function(){ closeSheet(setS); g('btnAcct').click(); });
   (function(){ var d=D.documentElement, ok=!!(d.requestFullscreen||d.webkitRequestFullscreen),
       sa=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-    if(ok&&!sa) g('setFs').style.display='';
+    if(ok&&!sa) g('setFsRow').style.display='';
     function fsOn(){ return !!(D.fullscreenElement||D.webkitFullscreenElement); }
-    function fsPaint(){ var on=fsOn(); g('setFs').classList.toggle('on',on); g('setFsLbl').textContent='Plein écran : '+(on?'actif':'inactif'); }
-    function fsToast(){ var t=g('fsToast'); if(!t){ t=D.createElement('div'); t.id='fsToast'; t.textContent='Plein écran activé. Pour quitter : glisse depuis le haut de l\u2019écran (ou touche Retour), ou reviens dans Réglages > Plein écran.'; D.body.appendChild(t); }
+    function fsPaint(){ g('setFsTg').checked=fsOn(); }
+    function fsToast(){ var t=g('fsToast'); if(!t){ t=D.createElement('div'); t.id='fsToast'; t.textContent='Plein écran activé. Pour quitter : glisse depuis le haut de l\u2019écran (ou touche Retour), ou remets l\u2019interrupteur sur inactif dans Réglages.'; D.body.appendChild(t); }
       t.classList.add('on'); clearTimeout(fsToast.k); fsToast.k=setTimeout(function(){ t.classList.remove('on'); },6500); }
-    g('setFs').addEventListener('click',function(){ g('bFs').click(); closeSheet(setS); });
+    g('setFsTg').addEventListener('change',function(){ if(g('setFsTg').checked!==fsOn()) g('bFs').click(); });
     ['fullscreenchange','webkitfullscreenchange'].forEach(function(ev){ D.addEventListener(ev,function(){ fsPaint(); if(fsOn()) fsToast(); }); });
     fsPaint(); })();
   function unite(){ return UNITE; }
