@@ -591,7 +591,7 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 #attrib{background:rgba(4,25,14,.78);color:rgba(255,255,255,.5)}
 #attrib a{color:rgba(255,255,255,.7)}
 /* cartes de distance posées sur la carte, à gauche */
-#hud{position:absolute;left:10px;top:10px;z-index:620;display:flex;flex-direction:column;gap:7px}
+#hud{position:absolute;left:10px;bottom:26px;top:auto;z-index:620;display:flex;flex-direction:column;gap:7px}
 #hud button{border:0;cursor:pointer;padding:7px 13px;border-radius:14px;min-width:92px;text-align:center;
   background:rgba(7,61,37,.9);color:#fff;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
   box-shadow:0 8px 18px -10px rgba(0,0,0,.75);display:block}
@@ -604,10 +604,11 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 #hud button.on .hl{color:rgba(6,38,15,.72)}
 #hud button:active{transform:scale(.96)}
 /* outils ronds, à droite */
-#mtools{right:10px;top:10px;gap:8px}
-.tool{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.95);
-  color:var(--d1);font-weight:800;font-size:7.2px;box-shadow:0 8px 18px -9px rgba(0,0,0,.6)}
-.tool svg{width:19px;height:19px}
+#mtools{right:10px;top:8px;gap:6px;max-height:calc(100% - 16px);overflow-y:auto;scrollbar-width:none;padding:2px}
+#mtools::-webkit-scrollbar{display:none}
+.tool{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.95);
+  color:var(--d1);font-weight:800;font-size:6.4px;box-shadow:0 8px 18px -9px rgba(0,0,0,.6)}
+.tool svg{width:17px;height:17px}
 .tool:active{background:var(--soft);transform:scale(.93)}
 .tool.armed{background:var(--lime);color:#073D25;box-shadow:0 0 0 3px rgba(128,201,54,.35),0 8px 18px -9px rgba(0,0,0,.6)}
 .tool.t-nav{background:rgba(255,255,255,.95);color:var(--d1)}
@@ -615,7 +616,7 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 .tool.t-area.armed{background:var(--lime);color:#073D25;border-color:transparent}
 #bRot.follow{background:var(--lime);color:#073D25}
 #bRot.needs{border:2px dashed var(--lime)}
-#bCarto{display:none}
+
 .tool.pro::after{background:var(--lime)}
 #accBadge,#zTot{border-radius:999px;border-width:0;background:rgba(4,25,14,.88);color:#fff}
 #accBadge.warn{color:#ffd76a}#accBadge.bad{color:#ff9b90}
@@ -647,20 +648,19 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230b2d1b'%3E%3Cpath d='M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E")}
 #bigWhere:empty{display:none}
 
-#cells{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin:0;background:none;border:0;border-radius:0;overflow:visible}
+#cells{display:grid;grid-template-columns:1fr;gap:0;margin:0;background:none;border:0;border-radius:0;overflow:visible}
+#cells .c.front,#cells .c.centre,#cells .c.back,#cells .c.side{display:none}
+#cells #cElev{grid-column:1;display:flex;align-items:baseline;justify-content:center;gap:7px;
+  padding:9px 4px;border-top:1px solid var(--line)}
+#cells #cElev b{margin-top:0;font-size:1.1rem}
 #cells .c{background:none;min-width:0;text-align:center;padding:9px 4px;border-top:1px solid var(--line)}
 #cells .c .l{display:block;font-size:.62rem;letter-spacing:.09em;color:var(--mut);font-weight:700;text-transform:uppercase}
 #cells .c b{display:block;margin-top:3px;font-weight:800;font-size:1.25rem;color:var(--d1);
   font-variant-numeric:tabular-nums;line-height:1.05}
 #cells .c b i{font-style:normal;font-size:.7rem;font-weight:600;color:#6d7b70;margin-left:2px}
-#cells .c:nth-child(-n+3){grid-column:span 2}
-#cells .c:nth-child(1),#cells .c:nth-child(2){border-right:1px solid var(--line)}
-#cells .c:nth-child(2) b{color:var(--su-green)}
-#cells .c:nth-child(n+4){grid-column:span 2;padding:6px 2px 8px;display:flex;align-items:baseline;
-  justify-content:center;gap:5px}
-#cells .c:nth-child(4),#cells .c:nth-child(5){border-right:1px solid var(--line)}
-#cells .c:nth-child(n+4) b{font-size:.98rem;margin-top:0}
-#cells .c:nth-child(n+4) .l{font-size:.55rem}
+
+
+
 #cells .c.up b{color:var(--flag)}
 /* pastille du club conseillé */
 #clubRow{margin-top:9px;background:var(--soft);border:1px solid #cfe5b4;border-radius:18px;padding:9px 14px;gap:11px;align-items:center}
@@ -676,14 +676,10 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 #bBag{display:none}
 #seg{display:none!important}
 /* DÉTECTER · TRACER · POINTER, toujours visibles */
-#carto{display:flex!important;flex-direction:row;gap:7px;margin-top:9px}
-#carto .tool{flex:1 1 0;width:auto;height:auto;border-radius:13px;padding:12px 2px;font-size:.68rem;
-  letter-spacing:.05em;background:var(--paper);color:#5e6d63;border:1.5px solid var(--line);
-  box-shadow:none;font-weight:800;text-transform:uppercase}
-#carto .tool.armed{background:var(--d1);color:#fff;border-color:var(--d1);
-  box-shadow:0 8px 16px -10px rgba(7,61,37,.9)}
-#carto .tool:active{transform:scale(.97)}
-#carto .tool.hide{display:none}
+/* outils de green : pastilles rondes dans la colonne de droite, sous AREA */
+#carto{flex-direction:column;gap:6px;margin:0}
+#carto .tool{font-size:5.6px;letter-spacing:-.2px;background:var(--d1);color:#fff;border:1.5px solid rgba(128,201,54,.45)}
+#carto .tool.armed{background:var(--lime);color:var(--su-forest);border-color:transparent}
 #freeBar{border-radius:16px;border:1.5px solid var(--lime);background:var(--paper)}
 #freeBar .fic{background:var(--soft);color:var(--d1);border-radius:10px}
 #freeBar .ftx b{color:var(--d1);font-weight:800}
@@ -828,6 +824,9 @@ body.has-peek #app{height:calc(100dvh - var(--tab-h))}
 
 /* ---------- écrans courts ---------- */
 @media (max-height:760px){
+  .tool{width:36px;height:36px}
+  #mtools{gap:5px}
+  #carto{gap:5px}
   #strip{padding:9px 14px 7px}
   #distHero{padding:1px 0 6px}
   #bigDist{font-size:2.7rem}
@@ -835,13 +834,11 @@ body.has-peek #app{height:calc(100dvh - var(--tab-h))}
   #bigWhere{font-size:.78rem;margin-top:4px}
   #cells .c{padding:6px 4px}
   #cells .c b{font-size:1.18rem}
-  #cells .c:nth-child(n+4){padding:5px 2px}
+
   #clubRow{padding:7px 12px;margin-top:7px}
   #clubName{font-size:1.08rem}
   #clubIcon{width:27px;height:34px}#clubIcon svg{width:25px;height:33px}
   #clubMeta{display:none}
-  #carto{margin-top:7px}
-  #carto .tool{padding:10px 2px;font-size:.64rem}
   #hud button{padding:6px 11px;min-width:84px;border-radius:12px}
   #hud .hv{font-size:1.08rem}
   .auth-head .mark{width:74px;height:74px}
@@ -853,7 +850,7 @@ body.has-peek #app{height:calc(100dvh - var(--tab-h))}
 /* ---------- « uniquement centre » ---------- */
 body.disp-centre #hudFront,body.disp-centre #hudBack{display:none}
 body.disp-centre #cells .c:nth-child(1),body.disp-centre #cells .c:nth-child(3){display:none}
-body.disp-centre #cells .c:nth-child(2){grid-column:span 6;border-right:0}
+
 </style>
 </head>
 <body>
@@ -969,6 +966,12 @@ body.disp-centre #cells .c:nth-child(2){grid-column:span 6;border-right:0}
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         <span data-t>GREEN</span>
       </button>
+      <div id="carto">
+        <button class="tool" id="bDetect" data-t>DÉTECTER</button>
+        <button class="tool" id="bDraw" data-t>TRACER</button>
+        <button class="tool" id="bPoint" data-t>POINTER</button>
+        <button class="tool hide" id="bPos" data-t>POS.</button>
+      </div>
     </div>
 
     <div id="stack">
@@ -1007,8 +1010,8 @@ body.disp-centre #cells .c:nth-child(2){grid-column:span 6;border-right:0}
       <div class="c front"><span class="l" data-t>Avant</span><b id="dFront">—</b></div>
       <div class="c centre"><span class="l" data-t>Centre</span><b id="dCentre">—</b></div>
       <div class="c back"><span class="l" data-t>Arrière</span><b id="dBack">—</b></div>
-      <div class="c"><span class="l" data-t>Gauche</span><b id="dLeft">—</b></div>
-      <div class="c"><span class="l" data-t>Droite</span><b id="dRight">—</b></div>
+      <div class="c side"><span class="l" data-t>Gauche</span><b id="dLeft">—</b></div>
+      <div class="c side"><span class="l" data-t>Droite</span><b id="dRight">—</b></div>
       <div class="c" id="cElev"><span class="l" data-t>Déniv.</span><b id="dElev">—</b></div>
     </div>
     <div id="clubRow">
@@ -1021,12 +1024,6 @@ body.disp-centre #cells .c:nth-child(2){grid-column:span 6;border-right:0}
         </div>
         <p id="clubMeta" data-t>Choisissez un green</p>
       </div>
-    </div>
-    <div id="carto">
-      <button class="tool" id="bDetect" data-t>DÉTECTER</button>
-      <button class="tool" id="bDraw" data-t>TRACER</button>
-      <button class="tool" id="bPoint" data-t>POINTER</button>
-      <button class="tool hide" id="bPos" data-t>POS.</button>
     </div>
     <div id="seg" role="group">
       <button data-t data-tt="front">Avant</button><button data-t data-tt="centre" class="on">Centre</button><button data-t data-tt="back">Arrière</button>
