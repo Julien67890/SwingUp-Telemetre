@@ -874,6 +874,16 @@ body.disp-centre #cells .c:nth-child(1),body.disp-centre #cells .c:nth-child(3){
 #bagTop{display:none!important}
 #bag{top:var(--hdr-h,64px)!important;height:auto!important;bottom:0}
 #bagBody{padding-bottom:150px!important}
+
+/* v5 : sac, formulaire d'ajout, bouton plein écran en réglages */
+#bFs{display:none!important}
+#bagNewType button.on{background:var(--lime);color:var(--d1)}
+#bagNewOk{background:var(--lime)!important;color:var(--d1)!important;border-radius:14px}
+#bagAdd{background:#e9f4d8;color:var(--d1)}
+#bagAdd::before{filter:invert(1) brightness(.3)}
+#bagNew .swrow{padding:16px 16px;min-height:58px}
+#bagNewName{font-size:1.1rem!important}
+#bagNewDist{font-size:1.1rem!important}
 </style>
 </head>
 <body>
@@ -1082,7 +1092,7 @@ body.disp-centre #cells .c:nth-child(1),body.disp-centre #cells .c:nth-child(3){
     </div>
     <div class="swrow"><b data-t>Vibration</b><span class="tg"><input type="checkbox" id="setVibe"><i></i></span></div>
     <button class="linkrow" id="setAcct" type="button"><b data-t>Mon compte</b></button>
-    <button class="linkrow" id="setBag" type="button"><b data-t>Mon sac</b></button>
+    <button class="linkrow" id="setFs" type="button" style="display:none"><b data-t>Plein écran</b></button>
     <button class="linkrow" id="setAbout" type="button"><b data-t>À propos</b></button>
   </div>
 </section>
@@ -5182,7 +5192,10 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   g('aboutBack').addEventListener('click',function(){ closeSheet(abS); });
   g('setAbout').addEventListener('click',function(){ openSheet(abS); });
   g('setAcct').addEventListener('click',function(){ closeSheet(setS); g('btnAcct').click(); });
-  g('setBag').addEventListener('click',function(){ closeSheet(setS); ts.click(); });
+  (function(){ var d=D.documentElement, ok=!!(d.requestFullscreen||d.webkitRequestFullscreen),
+      sa=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+    if(ok&&!sa) g('setFs').style.display='';
+    g('setFs').addEventListener('click',function(){ g('bFs').click(); closeSheet(setS); }); })();
   function unite(){ return UNITE; }
   function syncSet(){
     var u=unite();
