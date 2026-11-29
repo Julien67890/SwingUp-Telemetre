@@ -894,7 +894,7 @@ body.nogreen #clubRow,body.nogreen #distSide{display:none!important}
   opacity:0;pointer-events:none;transition:opacity .25s;max-width:520px;margin:0 auto}
 #fsToast.on{opacity:1}
 .sheet{z-index:1050}
-#overlay{top:var(--hdr-h,64px)!important}
+#overlay{top:var(--hdr-h,64px)!important;bottom:var(--tab-h)!important;height:auto!important}
 
 /* v7 : formulaire d'ajout au-dessus de la liste, champs ajustés au texte */
 #bagNew{margin:0 0 14px;scroll-margin-top:8px}
@@ -912,6 +912,9 @@ body.areamode #barMsg{display:none!important}
 #areaHint{display:none;margin:4px 14px 10px;padding:11px 14px;border-radius:14px;background:#e9f4d8;color:var(--d1);font-weight:700;font-size:.84rem;line-height:1.35}
 body.areamode #areaHint{display:block}
 #fsToast{display:none!important}
+
+/* v9 */
+#bagBody{padding-bottom:14px!important}
 </style>
 </head>
 <body>
@@ -5217,6 +5220,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   /* ---- réglages ---- */
   function openSheet(el){ el.classList.add('on'); el.setAttribute('aria-hidden','false'); }
   function closeSheet(el){ el.classList.remove('on'); el.setAttribute('aria-hidden','true'); }
+  if(window.ResizeObserver){ new ResizeObserver(function(){ sizeMap(); }).observe(g('map')); }
   (function(){ var st=g('strip'), hint=D.createElement('div'); hint.id='areaHint'; st.insertBefore(hint,g('clubRow'));
     var bm=g('barMsg'), ba=g('bArea');
     function sync(){ var on=ba.classList.contains('armed'); D.body.classList.toggle('areamode',on); hint.innerHTML=on?bm.innerHTML:''; }
