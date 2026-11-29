@@ -973,6 +973,10 @@ body.areamode #areaHint{display:block}
 /* pas de sélection de texte au toucher (sauf champs de saisie) */
 html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text}
+/* réglages : les lignes se répartissent sur toute la hauteur, espace constant avec la barre du bas */
+#setSheet .shBody{display:flex;flex-direction:column;padding-bottom:12px!important}
+#setSheet .shBody>.swrow,#setSheet .shBody>.linkrow{flex:1 1 0;min-height:60px;max-height:112px}
+#setSheet .shBody>.linkrow:last-child{margin-bottom:0}
 </style>
 </head>
 <body class="nogreen">
@@ -5298,14 +5302,14 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   if(window.ResizeObserver){ new ResizeObserver(function(){ sizeMap(); }).observe(g('map')); }
   /* ---- tutoriel : captures d'écran réelles + zones mises en avant ---- */
   (function(){
-    var GT=[328,278,56,192], BAR=[328,208,56,56], GR=[106,120,116,84];
+    var GT=[328,278,56,192], BAR=[328,208,56,56], GR=[104,224,142,84];
     var STEPS=[
       {s:'a',hl:[GR]},
       {s:'a',hl:[GR,GT]},
-      {s:'a',hl:[[11,568,368,98]]},
-      {s:'a',hl:[[11,668,368,106]]},
+      {s:'a',hl:[[11,582,368,94]]},
+      {s:'a',hl:[[11,682,368,90]]},
       {s:'b',hl:[[11,337,368,78],[97,780,98,64]]},
-      {s:'c',hl:[GR,BAR,[132,310,64,64]]},
+      {s:'c',hl:[GR,BAR,[140,368,68,68]]},
       {s:'a',hl:[[330,106,52,100]]},
       {s:'a',hl:[[336,10,46,46]]}];
     var TX=[
@@ -5331,7 +5335,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
       g('tutoK').textContent=L_("Étape {n} sur {m}",{n:tutoI+1,m:TUTO.length});
       g('tutoT').textContent=L_(st.t);
       g('tutoP').innerHTML=L_(st.p);
-      g('tutoImg').innerHTML='<img alt="" src="assets/tuto/'+st.shot+'-'+lg+'.webp">'+overlay((lg==='de'&&(tutoI===2||tutoI===3))?st.hl.map(function(r){ return tutoI===2?[r[0],r[1]-13.5,r[2],r[3]]:[r[0],r[1]-13.5,r[2],r[3]+13.5]; }):st.hl,tutoI);
+      g('tutoImg').innerHTML='<img alt="" src="assets/tuto/'+st.shot+'-'+lg+'.webp">'+overlay(((lg==='de'||lg==='es')&&(tutoI===2||tutoI===3))?st.hl.map(function(r){ return tutoI===2?[r[0],r[1]-12,r[2],r[3]]:[r[0],r[1]-12,r[2],r[3]+12]; }):st.hl,tutoI);
       g('tutoDots').innerHTML=TUTO.map(function(_,i){ return '<i'+(i===tutoI?' class="on"':'')+'></i>'; }).join('');
       g('tutoPrev').classList.toggle('hide',tutoI===0);
       g('tutoNext').textContent=last?L_("C'est parti"):L_("Suivant");
