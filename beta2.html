@@ -629,9 +629,6 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 .mini{border-radius:999px;border:1.5px solid var(--lime);background:rgba(128,201,54,.16);color:var(--lime);font-weight:700}
 .mini.ghost{border-color:rgba(255,255,255,.28);color:#fff;background:transparent}
 #banner{border-radius:14px;background:rgba(197,53,34,.95)}
-.dot{background:#2f7df6;border-color:#fff;width:18px;height:18px;margin:-9px 0 0 -9px}
-.beam::before{border-bottom-color:rgba(47,125,246,.26)}
-.beam::after{border-bottom-color:rgba(47,125,246,.42)}
 .gtag span{background:rgba(4,25,14,.86);border-color:rgba(128,201,54,.45);border-radius:999px;font-weight:700}
 .gtag.sel span{border-color:var(--lime);color:var(--lime)}
 .mtag span{background:var(--lime);color:#073D25;border-radius:999px}
@@ -884,6 +881,20 @@ body.disp-centre #cells .c:nth-child(1),body.disp-centre #cells .c:nth-child(3){
 #bagNew .swrow{padding:16px 16px;min-height:58px}
 #bagNewName{font-size:1.1rem!important}
 #bagNewDist{font-size:1.1rem!important}
+
+/* v6 : sans green sélectionné, pas de club conseillé / déniv / compét */
+body.nogreen #clubRow,body.nogreen #distSide{display:none!important}
+/* plein écran : bouton inactif (vert foncé) / actif (vert fluo) */
+#setFs{background:var(--d1);border-color:var(--d1)}
+#setFs b{color:#fff}
+#setFs.on{background:var(--lime);border-color:var(--lime)}
+#setFs.on b{color:var(--d1)}
+#fsToast{position:fixed;left:14px;right:14px;top:calc(var(--hdr-h,64px) + 10px);z-index:1200;background:rgba(4,25,14,.94);color:#fff;
+  border:1.5px solid var(--lime);border-radius:16px;padding:12px 14px;font-weight:600;font-size:.84rem;line-height:1.35;text-align:center;
+  opacity:0;pointer-events:none;transition:opacity .25s;max-width:520px;margin:0 auto}
+#fsToast.on{opacity:1}
+.sheet{z-index:1050}
+#overlay{top:var(--hdr-h,64px)!important}
 </style>
 </head>
 <body>
@@ -1092,7 +1103,7 @@ body.disp-centre #cells .c:nth-child(1),body.disp-centre #cells .c:nth-child(3){
     </div>
     <div class="swrow"><b data-t>Vibration</b><span class="tg"><input type="checkbox" id="setVibe"><i></i></span></div>
     <button class="linkrow" id="setAcct" type="button"><b data-t>Mon compte</b></button>
-    <button class="linkrow" id="setFs" type="button" style="display:none"><b data-t>Plein écran</b></button>
+    <button class="linkrow" id="setFs" type="button" style="display:none"><b id="setFsLbl">Plein écran : inactif</b></button>
     <button class="linkrow" id="setAbout" type="button"><b data-t>À propos</b></button>
   </div>
 </section>
@@ -4391,6 +4402,7 @@ function render(m){
   const nb = (v,n=0) => Number.isFinite(v) ? uF(v,n) : "—";
   const set = (id,v) => $(id).innerHTML = v === "—" ? "—" : v + "<i>" + UNITE + "</i>";
   const compet = $("compet").classList.contains("on");
+  document.body.classList.toggle("nogreen", !m || !S.sel);
   if (!m || !S.sel){
     $("gName").textContent = S.greens.length ? L_("Touchez un green") : (S.pos ? L_("Aucun green trouvé") : L_("En attente de position"));
     $("gSub").textContent = "";
@@ -5195,7 +5207,13 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   (function(){ var d=D.documentElement, ok=!!(d.requestFullscreen||d.webkitRequestFullscreen),
       sa=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
     if(ok&&!sa) g('setFs').style.display='';
-    g('setFs').addEventListener('click',function(){ g('bFs').click(); closeSheet(setS); }); })();
+    function fsOn(){ return !!(D.fullscreenElement||D.webkitFullscreenElement); }
+    function fsPaint(){ var on=fsOn(); g('setFs').classList.toggle('on',on); g('setFsLbl').textContent='Plein écran : '+(on?'actif':'inactif'); }
+    function fsToast(){ var t=g('fsToast'); if(!t){ t=D.createElement('div'); t.id='fsToast'; t.textContent='Plein écran activé. Pour quitter : glisse depuis le haut de l\u2019écran (ou touche Retour), ou reviens dans Réglages > Plein écran.'; D.body.appendChild(t); }
+      t.classList.add('on'); clearTimeout(fsToast.k); fsToast.k=setTimeout(function(){ t.classList.remove('on'); },6500); }
+    g('setFs').addEventListener('click',function(){ g('bFs').click(); closeSheet(setS); });
+    ['fullscreenchange','webkitfullscreenchange'].forEach(function(ev){ D.addEventListener(ev,function(){ fsPaint(); if(fsOn()) fsToast(); }); });
+    fsPaint(); })();
   function unite(){ return UNITE; }
   function syncSet(){
     var u=unite();
