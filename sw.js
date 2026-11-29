@@ -161,7 +161,7 @@ self.addEventListener('fetch', event => {
   if (req.mode === 'navigate') {
     /* La page de test ne passe jamais par le cache : sinon elle serait
        enregistrée sous ./index.html et servie à l'app hors ligne. */
-    if (url.pathname.endsWith('/beta.html')) return;
+    if (/\/beta\d*\.html$/.test(url.pathname)) return;
     event.respondWith(
       fetch(req)
         .then(res => {
