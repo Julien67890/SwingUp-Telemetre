@@ -4974,7 +4974,7 @@ function camAnalyse(){
   const fr = C.buf.slice(-CAM_BUF), bx = C.ball.x, by = C.ball.y;
   /* Image d'impact : première image où la place de la balle a changé. */
   let k0 = -1;
-  const ti = C.trig ? fr.findIndex(f => f.t >= C.trig - 0.12) : 0;
+  const ti = C.trig ? fr.findIndex(f => f.t >= C.trig - 0.3) : 0;
   for (let k = Math.max(1, ti); k < fr.length; k++) if (camPatch(fr[k].g, C.ref, bx, by, 3) > 22){ k0 = k; break; }
   if (k0 < 0) return { err:L_("Balle non vue au départ. Vérifiez qu'elle est bien visible et bien touchée à l'écran.") };
   /* Suivi de la balle sur les images suivantes. */
@@ -5030,7 +5030,11 @@ function camFrame(now){
       const lv = camAudioLevel();
       const son = C.an && lv > 0.12 && lv > 6 * (C.base || 0.01);
       C.base = C.base ? C.base * 0.95 + lv * 0.05 : lv;
-      const place = !C.an && camPatch(g, C.ref, C.ball.x, C.ball.y, 3) > 22;
+      /* Balle absente de sa place 3 images de suite : impact, même sans son
+         (vidéo filmée sur un écran, musique, micro refusé). Un simple
+         passage du club à l'adresse ne dure pas assez pour déclencher. */
+      C.absent = camPatch(g, C.ref, C.ball.x, C.ball.y, 3) > 22 ? (C.absent || 0) + 1 : 0;
+      const place = C.absent >= 3;
       if (son || place){ C.trig = t; C.after = 12; C.state = "post"; camMsg(L_("Analyse…")); }
       else if (C.buf.length % 15 === 0 && camPatch(g, C.ref, C.ball.x, C.ball.y, 3) < 6) C.ref = g;
     } else if (C.state === "post" && --C.after <= 0){
@@ -5075,7 +5079,7 @@ function camShowResult(){
   camMsg(camResume(r) + " · " + L_("{n} point(s) suivis", { n:r.n }) + ". " + L_("Validez pour placer la zone sur la carte."));
 }
 function camArmText(){
-  camMsg(C.an ? L_("Prêt. Frappez : l'impact est détecté au son.") : L_("Prêt. Frappez : micro indisponible, l'impact est détecté quand la balle quitte sa place."));
+  camMsg(C.an ? L_("Prêt. Frappez : l'impact est détecté au son ou quand la balle quitte sa place.") : L_("Prêt. Frappez : micro indisponible, l'impact est détecté quand la balle quitte sa place."));
 }
 
 /* ---------- ouverture / fermeture ---------- */
@@ -5125,7 +5129,7 @@ function camClose(){
     const x = (e.clientX - b.left - r.x) / r.s, y = (e.clientY - b.top - r.y) / r.s;
     if (x < 0 || y < 0 || x >= C.W || y >= C.H) return;
     C.ball = { x, y }; C.ref = C.buf.length ? C.buf[C.buf.length - 1].g : null; C.res = null;
-    C.state = "armed"; camArmText();
+    C.absent = 0; C.state = "armed"; camArmText();
   });
   $("camX").addEventListener("click", camClose);
   $("camRedo").addEventListener("click", () => {
