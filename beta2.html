@@ -651,9 +651,9 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 
 #cells{display:grid;grid-template-columns:1fr;gap:0;margin:0;background:none;border:0;border-radius:0;overflow:visible}
 #cells .c.front,#cells .c.centre,#cells .c.back,#cells .c.side{display:none}
-#cElev{display:inline-flex;align-items:center;gap:6px;background:var(--d1);color:var(--lime);border-radius:999px;padding:5px 11px;border:0;min-width:0}
-#cElev .l{display:inline;font-size:.55rem;letter-spacing:.1em;color:rgba(255,255,255,.7);font-weight:700;text-transform:uppercase}
-#cElev b{display:inline;margin:0;font-size:.85rem;font-weight:800;color:var(--lime);font-variant-numeric:tabular-nums}
+#cElev{display:inline-flex;flex-direction:column;align-items:center;gap:0;background:var(--d1);color:var(--lime);border-radius:16px;padding:6px 14px 7px;border:0;min-width:0}
+#cElev .l{display:block;font-size:.55rem;letter-spacing:.1em;color:rgba(255,255,255,.7);font-weight:700;text-transform:uppercase}
+#cElev b{display:block;margin:1px 0 0;font-size:.95rem;font-weight:800;color:var(--lime);font-variant-numeric:tabular-nums}
 #cElev b i{font-style:normal;font-size:.62rem;margin-left:1px;opacity:.85}
 #cElev.up b{color:#ff8d8a}
 #cells .c{background:none;min-width:0;text-align:center;padding:9px 4px;border-top:1px solid var(--line)}
@@ -858,8 +858,8 @@ body.disp-centre #cells .c:nth-child(1),body.disp-centre #cells .c:nth-child(3){
 
 /* ---------- carte de score et stats en plein écran ---------- */
 #scHead{display:none!important}
-#scFrame{top:0;bottom:0;height:100dvh!important;width:min(100%,560px);border-radius:0}
-#scBack{background:#073D25}
+#scFrame{top:var(--hdr-h,64px);bottom:0;height:calc(100dvh - var(--hdr-h,64px))!important;width:min(100%,560px);border-radius:0}
+#scBack{display:none!important}
 /* sac : une seule page */
 .ptabs2{display:none}
 #bagSet{display:block!important;margin-bottom:6px}
@@ -5116,6 +5116,8 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   }
   new MutationObserver(paint).observe(bag,{attributes:true,attributeFilter:['class']});
   new MutationObserver(paint).observe(B,{attributes:true,attributeFilter:['class']});
+  function setHdr(){ var hd=D.querySelector('header'); if(hd) D.documentElement.style.setProperty('--hdr-h',hd.offsetHeight+'px'); }
+  window.addEventListener('resize',setHdr); setHdr(); setTimeout(setHdr,600); setTimeout(setHdr,2000);
   function closeSheets(){ setS.classList.remove('on'); abS.classList.remove('on'); var ov=g('overlay'); if(ov&&!ov.classList.contains('hidden')){ ov.classList.add('hidden'); ov.innerHTML=''; } }
   tm.addEventListener('click',function(){ closeSheets(); if(bagOn())g('bagClose').click(); if(scOn())g('scClose').click(); });
   ts.addEventListener('click',function(){
