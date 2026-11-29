@@ -992,7 +992,7 @@ html.su-embedded .parpill{background:rgba(255,255,255,.14)}
 .sumcards div{background:var(--paper);border:1px solid var(--su-sand);border-radius:16px;padding:12px 14px;box-shadow:0 3px 12px -9px rgba(0,0,0,.45)}
 .sumcards span{display:block;font-size:.66rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
 .sumcards b{display:block;margin-top:4px;font-size:1.6rem;font-weight:800;color:var(--su-forest)}
-.suchart{width:100%;height:96px;display:block;background:var(--paper);border:1px solid var(--su-sand);border-radius:16px}
+.suchart{width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--su-sand);border-radius:16px}
 
 /* ---------- plein écran dans le Télémètre ---------- */
 html.su-embedded #statsCard{display:none!important}
@@ -1003,33 +1003,38 @@ html.su-embedded .app,html.su-embedded body{padding-bottom:96px}
 .holestep .hv{text-align:center}
 .holestep .hv b{display:block;font-size:1.4rem;font-weight:800;color:var(--su-forest);line-height:1}
 .holestep .hv small{font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
-/* saisie du trou, comme la planche */
-.sctitle{display:none}
-.scorecard{padding:18px 0 16px}
-.dial{width:196px;height:196px}
-.dial .num{font-size:5.2rem}
-.quick{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 14px;margin-top:12px}
-.quick button{flex-direction:row!important;padding:9px 2px!important;min-height:0!important;border-radius:999px!important;gap:3px}
-.quick button svg{display:none!important}
-.quick button b{font-size:.66rem;font-weight:800}
-.quick button span{font-size:.6rem}
-#holeExtra{padding:0 14px;margin-top:14px}
-.xputt{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:10px}
-.xputt > span{font-weight:700;color:var(--su-forest);font-size:.9rem}
-.xst{display:flex;align-items:center;gap:10px}
-.xst button{width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:var(--su-forest);font-weight:800;font-size:1.1rem;box-shadow:0 3px 10px -7px rgba(0,0,0,.5);cursor:pointer}
-.xst b{min-width:22px;text-align:center;font-size:1.25rem;font-weight:800;color:var(--su-forest)}
-.xtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.xt{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:1px solid var(--su-sand);border-radius:16px;padding:10px 4px;
-  color:var(--su-forest);cursor:pointer;box-shadow:0 3px 12px -9px rgba(0,0,0,.45);font:inherit}
-.xt svg{width:26px;height:26px;color:var(--su-green)}
-.xt b{font-size:.74rem;font-weight:700}
-.xt span,.xt input{font-size:.82rem;font-weight:800;color:var(--su-forest);border:0;background:none;text-align:center;width:100%;padding:0;outline:0}
-.xt.on{background:#e9f4d8;border-color:var(--su-lime)}
-.xt.no{background:#fdeee6}
-.xt.no span{color:#D93632}
+
 html.su-embedded .parpill .pv b{color:#fff}
 #holeExtra{margin-bottom:14px}
+
+/* ---------- v3 : demandes du 29/11 ---------- */
+#setup > #resume{order:3;margin:12px 0 0}
+#setup > .footnote{order:4}
+#setup > #statsCard{order:5}
+.dial::after{bottom:21%}
+#pstrip{display:none!important}
+html.su-embedded #setup,html.su-embedded #game,html.su-embedded #recap,html.su-embedded #stats{padding-bottom:120px}
+/* plus de vert clair, comme le télémètre */
+body{background:linear-gradient(170deg,#0c4a2c 0%,#126438 100%)!important}
+header,.topbar,.gtop{background:transparent}
+.ptabs{background:rgba(128,201,54,.2)}
+.gvalid,.btn-valid{background:var(--su-lime);color:#073D25}
+.gvalid svg{color:#073D25}
+.dial{background:var(--soft);box-shadow:inset 0 0 0 3px var(--su-lime)}
+.dial .num{color:var(--su-forest)}
+/* icônes en gris, comme sous « Évolution trou par trou » */
+.rgrid :is(svg,img,canvas),table.score :is(svg,img,canvas),.trend :is(svg,img,canvas){filter:grayscale(1) contrast(.85);opacity:.9}
+/* total « Vs par » plus discret */
+.rgrid .rt b{font-size:.72rem;font-weight:800;padding:0;border-radius:9px;display:grid;place-items:center;width:100%;height:28px;min-width:0;line-height:1}
+.rgrid .rh.rt b{font-size:.6rem;letter-spacing:0;white-space:nowrap;font-weight:800}
+.rgrid .rt{display:flex;align-items:center;justify-content:center;padding-left:3px;padding-right:3px}
+/* écran Nouvelle partie plus compact, bouton toujours visible */
+html.su-embedded .subanner{height:112px;margin-bottom:6px}
+html.su-embedded .hero{display:none}
+html.su-embedded #setup .action{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;width:min(calc(100% - 32px),528px);z-index:5;padding:0;margin:0}
+html.su-embedded #setup .action .btn{box-shadow:0 14px 26px -12px rgba(4,25,14,.9)}
+html.su-embedded #setup .surface{padding-bottom:70px}
+html.su-embedded .holetog{display:none}
 
 /* --- mêmes règles pour le mode embarqué (iframe du Télémètre) --- */
 html.su-embedded body,html.su-embedded body *{font-family:'Montserrat',system-ui,-apple-system,sans-serif!important}
@@ -1193,37 +1198,26 @@ html.su-embedded .sumcards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 html.su-embedded .sumcards div{background:var(--paper);border:1px solid var(--su-sand);border-radius:16px;padding:12px 14px;box-shadow:0 3px 12px -9px rgba(0,0,0,.45)}
 html.su-embedded .sumcards span{display:block;font-size:.66rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
 html.su-embedded .sumcards b{display:block;margin-top:4px;font-size:1.6rem;font-weight:800;color:var(--su-forest)}
-html.su-embedded .suchart{width:100%;height:96px;display:block;background:var(--paper);border:1px solid var(--su-sand);border-radius:16px}
+html.su-embedded .suchart{width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--su-sand);border-radius:16px}
 html.su-embedded .holestep{display:flex;align-items:center;justify-content:space-between;background:var(--paper);border:1px solid var(--su-sand);border-radius:18px;padding:6px;margin:6px 0 10px}
 html.su-embedded .holestep button{width:44px;height:44px;border-radius:50%;border:0;background:#eceee8;color:var(--su-forest);font-size:1.3rem;font-weight:800;cursor:pointer}
 html.su-embedded .holestep button#hP{background:var(--su-forest);color:#fff}
 html.su-embedded .holestep .hv{text-align:center}
 html.su-embedded .holestep .hv b{display:block;font-size:1.4rem;font-weight:800;color:var(--su-forest);line-height:1}
 html.su-embedded .holestep .hv small{font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
-html.su-embedded .scorecard{padding:18px 0 16px}
-html.su-embedded .dial{width:196px;height:196px}
-html.su-embedded .dial .num{font-size:5.2rem}
-html.su-embedded .quick{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 14px;margin-top:12px}
-html.su-embedded .quick button{flex-direction:row!important;padding:9px 2px!important;min-height:0!important;border-radius:999px!important;gap:3px}
-html.su-embedded .quick button svg{display:none!important}
-html.su-embedded .quick button b{font-size:.66rem;font-weight:800}
-html.su-embedded .quick button span{font-size:.6rem}
-html.su-embedded #holeExtra{padding:0 14px;margin-top:14px}
-html.su-embedded .xputt{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:10px}
-html.su-embedded .xputt > span{font-weight:700;color:var(--su-forest);font-size:.9rem}
-html.su-embedded .xst{display:flex;align-items:center;gap:10px}
-html.su-embedded .xst button{width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:var(--su-forest);font-weight:800;font-size:1.1rem;box-shadow:0 3px 10px -7px rgba(0,0,0,.5);cursor:pointer}
-html.su-embedded .xst b{min-width:22px;text-align:center;font-size:1.25rem;font-weight:800;color:var(--su-forest)}
-html.su-embedded .xtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-html.su-embedded .xt{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:1px solid var(--su-sand);border-radius:16px;padding:10px 4px;
-  color:var(--su-forest);cursor:pointer;box-shadow:0 3px 12px -9px rgba(0,0,0,.45);font:inherit}
-html.su-embedded .xt svg{width:26px;height:26px;color:var(--su-green)}
-html.su-embedded .xt b{font-size:.74rem;font-weight:700}
-html.su-embedded .xt span,html.su-embedded .xt input{font-size:.82rem;font-weight:800;color:var(--su-forest);border:0;background:none;text-align:center;width:100%;padding:0;outline:0}
-html.su-embedded .xt.on{background:#e9f4d8;border-color:var(--su-lime)}
-html.su-embedded .xt.no{background:#fdeee6}
-html.su-embedded .xt.no span{color:#D93632}
 html.su-embedded #holeExtra{margin-bottom:14px}
+html.su-embedded #setup > .footnote{order:4}
+html.su-embedded #setup > #statsCard{order:5}
+html.su-embedded .dial::after{bottom:21%}
+html.su-embedded #pstrip{display:none!important}
+html.su-embedded header,html.su-embedded .topbar,html.su-embedded .gtop{background:transparent}
+html.su-embedded .ptabs{background:rgba(128,201,54,.2)}
+html.su-embedded .gvalid,html.su-embedded .btn-valid{background:var(--su-lime);color:#073D25}
+html.su-embedded .gvalid svg{color:#073D25}
+html.su-embedded .dial{background:var(--soft);box-shadow:inset 0 0 0 3px var(--su-lime)}
+html.su-embedded .dial .num{color:var(--su-forest)}
+html.su-embedded .rgrid .rh.rt b{font-size:.6rem;letter-spacing:0;white-space:nowrap;font-weight:800}
+html.su-embedded .rgrid .rt{display:flex;align-items:center;justify-content:center;padding-left:3px;padding-right:3px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
@@ -1362,11 +1356,8 @@ html.su-embedded #holeExtra{margin-bottom:14px}
   <div class="scorecard">
     <h3 class="sctitle">Score du trou</h3>
     <div class="carousel" id="carousel"><div class="track" id="track"></div></div>
-    <div id="holeExtra"></div>
     <button class="gvalid" id="btnValid"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 12.5l5 5L20 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="validTxt">Valider le score</span></button>
   </div>
-
-  <div class="holenav"><button type="button" id="btnPrevH">‹ Trou précédent</button><button type="button" id="btnNextH">Trou suivant ›</button></div>
 
   <div class="recap9">
     <div class="rhead"><svg viewBox="0 0 24 24" fill="none"><path d="M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8 21h8M9.5 18h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Récapitulatif des scores</span></div>
@@ -4782,8 +4773,6 @@ function consentBanner(){
   });
   new MutationObserver(syncHoles).observe($('#fLayout'),{childList:true,characterData:true,subtree:true});
   syncHoles();
-  $('#btnPrevH').addEventListener('click',function(){try{go(S.cur-1);}catch(e){}});
-  $('#btnNextH').addEventListener('click',function(){try{go(S.cur+1);}catch(e){}});
 })();
 
 
@@ -4806,16 +4795,29 @@ function consentBanner(){
     pts.sort(function(a,b){return a.t-b.t;});
     pts=pts.slice(-14);
     var avg=pts.reduce(function(a,b){return a+b.d;},0)/pts.length;
-    var W=300,H=96,pad=10,mn=Math.min.apply(null,pts.map(function(p){return p.d;})),mx=Math.max.apply(null,pts.map(function(p){return p.d;}));
-    if(mx===mn){mx+=1;mn-=1;}
-    var xy=pts.map(function(p,i){return [pad+(pts.length>1?i*(W-2*pad)/(pts.length-1):(W-2*pad)/2), H-pad-(p.d-mn)*(H-2*pad)/(mx-mn)];});
+    var W=320,H=150,L=34,R=10,T=10,Bm=26;
+    var mn=Math.min(0,Math.min.apply(null,pts.map(function(p){return p.d;}))), mx=Math.max(0,Math.max.apply(null,pts.map(function(p){return p.d;})));
+    mn=Math.floor(mn/2)*2; mx=Math.ceil(mx/2)*2; if(mx===mn){mx+=2;}
+    function Y(v){return T+(mx-v)*(H-T-Bm)/(mx-mn);}
+    function X(i){return L+(pts.length>1?i*(W-L-R)/(pts.length-1):(W-L-R)/2);}
+    var xy=pts.map(function(p,i){return [X(i),Y(p.d)];});
     var line=xy.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ');
-    var area='M'+xy[0][0].toFixed(1)+','+(H-pad)+' L'+line.replace(/ /g,' L')+' L'+xy[xy.length-1][0].toFixed(1)+','+(H-pad)+' Z';
-    var dots=xy.map(function(q){return '<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="3.2" fill="#073D25"/>';}).join('');
+    var y0=Y(0).toFixed(1);
+    var area='M'+xy[0][0].toFixed(1)+','+y0+' L'+line.replace(/ /g,' L')+' L'+xy[xy.length-1][0].toFixed(1)+','+y0+' Z';
+    var dots=xy.map(function(q){return '<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="3" fill="#073D25"/>';}).join('');
+    var grid='',step=Math.max(2,Math.round((mx-mn)/4/2)*2);
+    for(var v=mn;v<=mx;v+=step){ var yy=Y(v).toFixed(1);
+      grid+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" stroke="'+(v===0?'#126438':'#E7DFC9')+'" stroke-width="'+(v===0?1.4:1)+'"'+(v===0?' stroke-dasharray="4 3"':'')+'/>'+
+            '<text x="'+(L-6)+'" y="'+(+yy+3.5)+'" text-anchor="end" font-size="9.5" font-weight="700" fill="#89918A">'+(v>0?'+':v<0?'−':'')+Math.abs(v)+'</text>';
+    }
+    function dlab(t){ var d=new Date(t); return isNaN(d)?'':('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2); }
+    var xl='';
+    var idx=pts.length<=5?pts.map(function(_,i){return i;}):[0,Math.floor((pts.length-1)/3),Math.floor(2*(pts.length-1)/3),pts.length-1];
+    idx.forEach(function(i){ xl+='<text x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="#89918A">'+dlab(pts[i].t)+'</text>'; });
     var el=document.createElement('div'); el.id='suSum';
     el.innerHTML='<div class="sumcards"><div><span>Parties</span><b>'+pts.length+'</b></div><div><span>Moyenne</span><b>'+fmt(avg)+'</b></div></div>'+
-      '<p class="flabel" style="margin:14px 0 6px">Évolution du score</p>'+
-      '<svg class="suchart" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><path d="'+area+'" fill="rgba(128,201,54,.22)"/><polyline points="'+line+'" fill="none" stroke="#126438" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>'+dots+'</svg>';
+      '<p class="flabel" style="margin:14px 0 6px">Évolution du score <small style="font-weight:600;letter-spacing:0;text-transform:none;color:#89918A">(écart au par)</small></p>'+
+      '<svg class="suchart" viewBox="0 0 '+W+' '+H+'">'+grid+'<path d="'+area+'" fill="rgba(128,201,54,.22)"/><polyline points="'+line+'" fill="none" stroke="#126438" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>'+dots+xl+'</svg>';
     body.insertBefore(el,body.firstChild);
   }
   if(typeof renderStats==='function'){
