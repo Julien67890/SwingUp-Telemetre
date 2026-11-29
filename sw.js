@@ -159,9 +159,9 @@ self.addEventListener('fetch', event => {
 
   /* Navigation : réseau d'abord, cache en secours. */
   if (req.mode === 'navigate') {
-    /* La page de test ne passe jamais par le cache : sinon elle serait
-       enregistrée sous ./index.html et servie à l'app hors ligne. */
-    if (/\/beta\d*\.html$/.test(url.pathname)) return;
+    /* Les pages de test ne passent jamais par le cache : sinon elles seraient
+       enregistrées sous ./index.html et servies à l'app hors ligne. */
+    if (url.pathname.endsWith('/beta.html') || url.pathname.endsWith('/beta2.html')) return;
     event.respondWith(
       fetch(req)
         .then(res => {

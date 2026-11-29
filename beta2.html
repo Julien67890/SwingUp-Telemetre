@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SwingUp - Télémètre">
-<meta name="theme-color" content="#0b3d1f">
+<meta name="theme-color" content="#0b2d1b">
 <meta name="description" content="Télémètre de golf : distances aux greens, dénivelé et club conseillé, sur vue satellite.">
 <title>[BÊTA 2] SwingUp - Télémètre | GPS golf gratuit, distances au green</title>
 <meta property="og:type" content="website">
@@ -31,7 +31,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="leaflet/leaflet.css">
 <style>
 :root{
@@ -479,184 +479,381 @@ body.tuto-on #scPeek{display:none}
 #mtools::-webkit-scrollbar{display:none}
 
 /* =====================================================================
-   BÊTA 2 — nouvelle interface (palette, Montserrat, onglets, panneau)
-   Tout ce qui suit surcharge la bêta 1 ; la logique JS est inchangée.
+   BÊTA 2 — interface refaite d'après les maquettes SwingUp
+   Pas de photo : la carte GPS sert de fond. Aucune logique modifiée.
    ===================================================================== */
 :root{
+  /* palette officielle (assets/palette.json) */
+  --su-forest:#073D25;--su-green:#126438;--su-lime:#80C936;--su-cream:#F7F2E5;
+  --su-sand:#E7DFC9;--su-ink:#17231D;--su-muted:#89918A;--su-white:#ffffff;
+  --su-flag:#D93632;--su-gold:#D5A62E;
   --serif:'Montserrat',system-ui,sans-serif;
-  --green-deep:#0b3d1f;--green:#0f4a27;--green-mid:#1f7a3f;--green-light:#6cc04a;--green-glow:#8fd45a;
-  --lime:#7ac943;--lime-soft:#dcf0c4;
-  --sand:#e9e4d2;--cream:#f4f1e4;--ink:#0d2a17;
-  --tab-h:calc(62px + env(safe-area-inset-bottom));
+  --d0:#042918;--d1:#073D25;--d2:#126438;--d3:#1b7a46;
+  --g:#126438;--lime:#80C936;--lime-d:#6cb02b;
+  --soft:#e9f4d8;--soft2:#f3f9ec;
+  --cream:#F7F2E5;--paper:#fff;--ink:#17231D;--mut:#89918A;--line:#E7DFC9;--flag:#D93632;
+  --green-deep:#073D25;--green:#126438;--green-mid:#1b7a46;--green-light:#80C936;
+  --green-glow:#80C936;--gold:#80C936;--sand:#F7F2E5;--ok-bg:#e9f4d8;
+  --tab-h:calc(64px + env(safe-area-inset-bottom));
   --peek-h:var(--tab-h);
 }
+*{-webkit-tap-highlight-color:transparent}
 body,body *{font-family:'Montserrat',system-ui,-apple-system,sans-serif!important}
-body{background:linear-gradient(180deg,#0b3d1f 0%,#0f4a27 100%);background-attachment:fixed}
-#boot{background:linear-gradient(180deg,#0b3d1f 0%,#0f4a27 100%)}
-.bootword{font-weight:800;letter-spacing:-.02em}
+body{background:var(--d1);color:var(--ink)}
+.hidden{display:none!important}
+
+/* ---------- démarrage ---------- */
+#boot{background:linear-gradient(168deg,#126438,#042918 72%)}
+.bootmark{width:112px;height:112px}
+.bootword{font-weight:800;font-size:2rem;letter-spacing:-.03em;color:#fff}
 .bootword em{font-style:normal;color:var(--lime)}
-.boottag{color:var(--lime)}
+.boottag{color:rgba(255,255,255,.65);letter-spacing:.28em;font-weight:600}
+.bootbar i{background:var(--lime)}
 
-/* ---------- connexion ---------- */
-#auth{background:#0b3d1f}
-#authBg{position:fixed;inset:0;z-index:0;pointer-events:none}
-#authBg svg{width:100%;height:100%;display:block}
-#authBg::after{content:"";position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(11,61,31,0) 0%,rgba(11,61,31,.15) 28%,rgba(11,61,31,.82) 52%,#0b3d1f 78%)}
-.auth-wrap{position:relative;z-index:1;justify-content:flex-start;padding-top:calc(34px + env(safe-area-inset-top))}
-.auth-head{margin-bottom:0;min-height:24dvh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
-.auth-head .mark{width:96px;height:96px;margin:0 auto 10px;box-shadow:none;background:rgba(244,241,228,.92);padding:6px}
-.auth-head h1{font-size:1.55rem;font-weight:800;letter-spacing:-.01em;text-shadow:0 2px 14px rgba(0,0,0,.45)}
-.auth-head p{color:var(--cream);font-weight:600;font-size:.95rem;margin-top:auto;padding-top:11dvh;padding-bottom:12px;line-height:1.35;text-shadow:0 2px 12px rgba(0,0,0,.6)}
-.surface.auth-card{background:transparent;box-shadow:none;border:0;overflow:visible;padding:0 6px}
-.auth-tabs{background:rgba(11,61,31,.6);border-radius:999px;padding:4px;margin-bottom:16px}
-.auth-tabs button{border-radius:999px;color:rgba(244,241,228,.7);padding:10px}
-.auth-tabs button.on{background:var(--cream);color:var(--green-deep);box-shadow:none}
-.field{margin-bottom:11px}
-.field label{color:rgba(244,241,228,.78);letter-spacing:.1em;margin:0 0 5px 14px}
-.field input{border:0;border-radius:999px;background:var(--cream);padding:15px 20px;font-weight:500}
+/* ================= CONNEXION ================= */
+#auth{background:#073D25}
+#authPhoto{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#authPhoto img{width:100%;height:100%;object-fit:cover;display:block}
+#authPhoto::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(7,61,37,.18) 0%,rgba(7,61,37,.3) 30%,rgba(7,61,37,.62) 50%,rgba(7,61,37,.92) 68%,#073D25 84%)}
+.auth-wrap{position:relative;z-index:1}
+.auth-wrap{max-width:440px;justify-content:center;
+  padding:calc(26px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom))}
+.auth-head{text-align:center;margin-bottom:22px}
+.auth-head .mark{width:92px;height:92px;margin:0 auto 12px;border-radius:24px;
+  background:none;padding:0;box-shadow:0 18px 34px -18px rgba(0,0,0,.85)}
+.auth-head .mark .sulogo{width:100%;height:100%;display:block;border-radius:24px}
+.auth-head h1{font-size:2rem;font-weight:800;letter-spacing:-.035em;color:#fff;text-shadow:0 2px 16px rgba(4,25,14,.6)}
+.auth-head h1 em{font-style:normal;color:var(--lime)}
+.authkick{font-size:.88rem;font-weight:600;color:#fff;margin-top:3px;text-shadow:0 2px 12px rgba(4,25,14,.7)}
+.auth-head p#authTagline{color:#fff;font-weight:600;font-size:1rem;line-height:1.4;margin:18px 0 0;padding:0 8px;text-shadow:0 2px 12px rgba(4,25,14,.75)}
+.surface.auth-card{background:transparent;box-shadow:none;border:0;overflow:visible;padding:0}
+.auth-tabs{background:rgba(255,255,255,.12);border-radius:999px;padding:4px;margin-bottom:15px}
+.auth-tabs button{border-radius:999px;color:rgba(255,255,255,.8);padding:11px;font-weight:700;font-size:.9rem}
+.auth-tabs button.on{background:var(--cream);color:var(--d1)}
+.field{margin-bottom:11px;position:relative}
+.field label{display:none}
+.field input{border:0;border-radius:14px;background:var(--cream);padding:17px 18px 17px 50px;
+  font-weight:500;font-size:.98rem;color:var(--ink)}
+.field input::placeholder{color:#9ba199;font-weight:500}
 .field input:focus{box-shadow:0 0 0 2px var(--lime)}
+.field::before{content:"";position:absolute;left:17px;top:50%;width:21px;height:21px;
+  transform:translateY(-50%);background-size:contain;background-repeat:no-repeat;opacity:.7;pointer-events:none}
+.field:has(#auEmail)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23436b50' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='5' width='19' height='14' rx='2.5'/%3E%3Cpath d='m3 7.5 9 6 9-6'/%3E%3C/svg%3E")}
+.field:has(#auPass)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23436b50' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='10' width='16' height='10.5' rx='2.5'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E")}
+.field:has(#auName)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23436b50' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='3.6'/%3E%3Cpath d='M4.5 20a7.5 7.5 0 0 1 15 0'/%3E%3C/svg%3E")}
 .pwwrap input{padding-right:54px}
-.pweye{color:var(--green-mid)}
-.btn{border-radius:999px;font-weight:700}
-.btn-primary{background:var(--lime);color:#0b3d1f;box-shadow:0 12px 22px -14px rgba(122,201,67,.9)}
-.btn-ghost{background:transparent;color:var(--cream);border:1.5px solid rgba(244,241,228,.35)}
-.modal .btn-ghost,#tutoCard .btn-ghost,#consent .btn-ghost{color:var(--green-deep);border-color:#cfc9b2}
-.btn-google{background:var(--cream);color:#2b2f2c;border:0}
-.authsep{color:rgba(244,241,228,.55)}
-.authsep::before,.authsep::after{background:rgba(244,241,228,.25)}
-.authlink{color:var(--lime);font-weight:600;text-decoration:none}
-.autherr{border-radius:14px}
-.hintsm{color:rgba(244,241,228,.65)}
-.footnote{color:rgba(244,241,228,.6)}
-.privlink,.footnote a{color:var(--lime)}
+.pweye{right:7px;color:#5a7a64}
+.btn{border-radius:14px;font-weight:700;padding:17px}
+.btn-primary{background:var(--su-forest);color:#fff;box-shadow:0 14px 26px -18px rgba(7,61,37,.95)}
+.btn-primary:active{background:var(--su-green)}
+.btn-ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.35)}
+.btn-google{background:var(--cream);color:#2c312d;border:0;font-weight:600}
+.authsep{color:rgba(255,255,255,.55);margin:15px 0 13px}
+.authsep::before,.authsep::after{background:rgba(255,255,255,.2)}
+.authlink{color:var(--lime);font-weight:700;text-decoration:none;margin-top:15px;font-size:.9rem}
+#btnSkip{margin-top:9px}
+.autherr{border-radius:14px;background:#fde7e4;color:#9d2b1d;font-weight:500}
+.hintsm{color:rgba(255,255,255,.65)}
+.footnote{color:rgba(255,255,255,.45);margin-top:18px}
+.footnote b{color:rgba(255,255,255,.72)}
+.privlink,.footnote a{color:rgba(255,255,255,.62)}
 
-/* ---------- en-tête ---------- */
-#app{max-width:none;background:#0b3d1f}
-header{background:#0b3d1f;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;gap:11px;
+/* ================= EN-TÊTE ================= */
+#app{max-width:none;background:var(--d1)}
+header{background:var(--d1);padding:calc(9px + env(safe-area-inset-top)) 12px 9px;gap:10px;
   max-width:560px;width:100%;margin:0 auto}
-header .mark{width:42px;height:42px;background:rgba(244,241,228,.95);padding:3px;box-shadow:none}
-.brand h1{font-size:1.2rem;font-weight:800;letter-spacing:-.01em}
-.brand p{color:var(--lime);font-size:.66rem;font-weight:600;letter-spacing:.14em}
-.betapill{background:var(--lime);color:#0b3d1f}
-.acctbtn{background:rgba(244,241,228,.14);border-radius:999px}
-.acctbtn .av{background:var(--lime);color:#0b3d1f;font-weight:800}
+header .mark{width:38px;height:38px;background:none;padding:0;box-shadow:none;flex:0 0 auto;border-radius:11px;overflow:hidden}
+header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
+.brand{text-align:center;min-width:0}
+.brand h1{font-size:1.3rem;font-weight:800;letter-spacing:-.03em;color:#fff;line-height:1.05}
+.brand h1 em{font-style:normal;color:var(--lime)}
+.brand p{color:rgba(255,255,255,.55);font-size:.6rem;font-weight:600;letter-spacing:.1em;margin-top:1px}
+.betapill{background:var(--lime);color:#073D25;font-weight:800}
+.hbtn{flex:0 0 auto;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.12);
+  color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.hbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hbtn:active{background:rgba(255,255,255,.22)}
+.acctbtn{display:none}
+/* bandeau « Trou · largeur » sous l'en-tête */
+#sHead{max-width:560px;width:100%;margin:0 auto;background:var(--d2);padding:8px 14px;gap:9px;
+  justify-content:center;position:relative;min-height:34px;border-bottom:1px solid rgba(255,255,255,.07)}
+#gName{font-weight:700;font-size:.86rem;color:#fff;text-align:center;max-width:62%}
+#gSub{margin-left:0;font-size:.68rem;color:rgba(255,255,255,.55);font-weight:600}
+#blind{background:rgba(128,201,54,.22);color:var(--lime);border-radius:999px;font-weight:800}
+#compet{position:absolute;right:10px;top:50%;transform:translateY(-50%);margin-left:0;border-radius:999px;
+  border:1.5px solid rgba(255,255,255,.22);background:transparent;color:rgba(255,255,255,.65);font-weight:800;padding:4px 9px}
+#compet.on{border-color:var(--lime);background:rgba(128,201,54,.2);color:var(--lime)}
+
+/* ================= CARTE ================= */
 #map,#strip{max-width:560px;width:100%;margin-left:auto;margin-right:auto}
-#map{border-radius:22px 22px 0 0}
-
-/* ---------- boutons flottants sur la carte ---------- */
-.tool{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:0;background:rgba(244,241,228,.96);color:var(--green-deep);
-  font-weight:800;box-shadow:0 8px 18px -8px rgba(0,0,0,.55)}
-.tool:active{background:var(--lime-soft)}
-.tool.armed{background:var(--lime);color:#0b3d1f;box-shadow:0 0 0 3px rgba(122,201,67,.45),0 8px 18px -8px rgba(0,0,0,.55)}
-.tool.t-nav{background:rgba(244,241,228,.96);color:var(--green-deep)}
-.tool.t-area{background:#0b3d1f;color:var(--lime);border:1.5px solid rgba(122,201,67,.6)}
-.tool.t-area.armed{background:var(--lime);color:#0b3d1f}
-#bRot.follow{background:var(--lime);color:#0b3d1f}
+#map{border-radius:0}
+#attrib{background:rgba(4,25,14,.78);color:rgba(255,255,255,.5)}
+#attrib a{color:rgba(255,255,255,.7)}
+/* cartes de distance posées sur la carte, à gauche */
+#hud{position:absolute;left:10px;top:10px;z-index:620;display:flex;flex-direction:column;gap:7px}
+#hud button{border:0;cursor:pointer;padding:7px 13px;border-radius:14px;min-width:92px;text-align:center;
+  background:rgba(7,61,37,.9);color:#fff;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+  box-shadow:0 8px 18px -10px rgba(0,0,0,.75);display:block}
+#hud .hl{display:block;font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:rgba(255,255,255,.6);line-height:1}
+#hud .hv{display:block;margin-top:3px;font-size:1.22rem;font-weight:800;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;line-height:1.05}
+#hud .hv i{font-style:normal;font-size:.7rem;font-weight:600;margin-left:2px;opacity:.8}
+#hud button.on{background:var(--lime);color:#073D25}
+#hud button.on .hl{color:rgba(6,38,15,.72)}
+#hud button:active{transform:scale(.96)}
+/* outils ronds, à droite */
+#mtools{right:10px;top:10px;gap:8px}
+.tool{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.95);
+  color:var(--d1);font-weight:800;font-size:7.2px;box-shadow:0 8px 18px -9px rgba(0,0,0,.6)}
+.tool svg{width:19px;height:19px}
+.tool:active{background:var(--soft);transform:scale(.93)}
+.tool.armed{background:var(--lime);color:#073D25;box-shadow:0 0 0 3px rgba(128,201,54,.35),0 8px 18px -9px rgba(0,0,0,.6)}
+.tool.t-nav{background:rgba(255,255,255,.95);color:var(--d1)}
+.tool.t-area{background:var(--d1);color:var(--lime);border:1.5px solid rgba(128,201,54,.5)}
+.tool.t-area.armed{background:var(--lime);color:#073D25;border-color:transparent}
+#bRot.follow{background:var(--lime);color:#073D25}
 #bRot.needs{border:2px dashed var(--lime)}
-#carto .tool{background:var(--green-mid);color:#fff}
-#carto .tool.armed{background:var(--lime);color:#0b3d1f}
-#bCarto{background:var(--lime);color:#0b3d1f}
-#accBadge,#zTot{border-radius:999px}
-#bar{background:rgba(11,61,31,.96);border:1.5px solid var(--lime);border-radius:18px}
-.mini{border-radius:999px;border-color:var(--lime);background:rgba(122,201,67,.16);color:var(--lime)}
-.mini.ghost{border-color:rgba(244,241,228,.35);color:var(--cream)}
-#barMsg b,#measVal{color:var(--lime)}
-.slide .val{color:var(--lime)}
+#bCarto{display:none}
+.tool.pro::after{background:var(--lime)}
+#accBadge,#zTot{border-radius:999px;border-width:0;background:rgba(4,25,14,.88);color:#fff}
+#accBadge.warn{color:#ffd76a}#accBadge.bad{color:#ff9b90}
+#bar{background:rgba(4,25,14,.95);border:0;border-radius:18px;box-shadow:0 18px 36px -20px rgba(0,0,0,.9)}
+#barMsg b,#measVal,.slide .val{color:var(--lime)}
+#measVal{font-weight:800}
 .slide input[type=range]{accent-color:var(--lime)}
-#banner{border-radius:14px}
+.slide .lb{color:rgba(255,255,255,.65)}
+.mini{border-radius:999px;border:1.5px solid var(--lime);background:rgba(128,201,54,.16);color:var(--lime);font-weight:700}
+.mini.ghost{border-color:rgba(255,255,255,.28);color:#fff;background:transparent}
+#banner{border-radius:14px;background:rgba(197,53,34,.95)}
+.dot{background:#2f7df6;border-color:#fff;width:18px;height:18px;margin:-9px 0 0 -9px}
+.beam::before{border-bottom-color:rgba(47,125,246,.26)}
+.beam::after{border-bottom-color:rgba(47,125,246,.42)}
+.gtag span{background:rgba(4,25,14,.86);border-color:rgba(128,201,54,.45);border-radius:999px;font-weight:700}
+.gtag.sel span{border-color:var(--lime);color:var(--lime)}
+.mtag span{background:var(--lime);color:#073D25;border-radius:999px}
+.handle i::after{background:var(--lime)}
 
-/* ---------- panneau de distance ---------- */
-#strip{background:var(--cream);border-radius:26px 26px 0 0;margin-top:-22px;position:relative;z-index:850;
-  padding:14px 14px 12px;box-shadow:0 -14px 34px -12px rgba(0,0,0,.5)}
-#sHead{margin-bottom:2px;justify-content:center;gap:8px;flex-wrap:wrap}
-#gName{font-weight:800;font-size:.92rem;color:var(--green-deep);text-align:center;max-width:62%}
-#gSub{margin-left:0;font-size:.64rem;color:#7d7a68;font-weight:600}
-#compet{position:absolute;right:14px;top:12px;margin-left:0;border-radius:999px;border-color:#d8d3bd}
-#compet.on{border-color:var(--green-mid);background:var(--lime-soft);color:var(--green-deep)}
-#blind{background:var(--lime-soft);color:var(--green-deep);border-radius:999px}
-#distHero{text-align:center;padding:2px 0 6px}
-#bigDist{display:block;font-weight:800;font-size:3.5rem;line-height:1;letter-spacing:-.03em;color:var(--green-deep);font-variant-numeric:tabular-nums}
-#bigDist small{font-size:1.5rem;font-weight:700;margin-left:4px;color:var(--green-deep)}
-#bigWhere{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-weight:600;font-size:.86rem;color:#4b5a4f}
-#bigWhere::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--green-mid);flex:0 0 auto}
-#cells{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin-top:6px;background:none;border:0;border-radius:0;overflow:visible}
-#cells .c{background:none;padding:6px 4px 8px;border-top:1px solid #dcd7c2;min-width:0}
-#cells .c .l{font-size:.64rem;letter-spacing:.08em;color:#6d6b5b;font-weight:700}
-#cells .c b{font-size:1.5rem;font-weight:800;color:var(--green-deep);margin-top:2px}
-#cells .c b i{font-size:.75rem;font-weight:600}
-#cells .c:nth-child(1),#cells .c:nth-child(2){grid-column:span 3}
-#cells .c:nth-child(1){border-right:1px solid #dcd7c2}
-#cells .c:nth-child(n+3){grid-column:span 2;padding:5px 2px 2px}
-#cells .c:nth-child(3),#cells .c:nth-child(4){border-right:1px solid #dcd7c2}
-#cells .c:nth-child(n+3) b{font-size:1.05rem}
-#cells .c:nth-child(n+3) .l{font-size:.55rem}
-#cells .c.front b,#cells .c.down b{color:var(--green-deep)}
+/* ================= PANNEAU DU BAS ================= */
+#strip{background:var(--cream);border-radius:24px 24px 0 0;margin-top:-18px;position:relative;z-index:850;
+  padding:12px 15px 10px;box-shadow:0 -16px 34px -16px rgba(0,0,0,.6)}
+#distHero{text-align:center;padding:2px 0 9px}
+#bigDist{display:block;font-weight:800;font-size:3.4rem;line-height:1;letter-spacing:-.045em;
+  color:var(--d1);font-variant-numeric:tabular-nums}
+#bigDist small{font-size:1.35rem;font-weight:700;letter-spacing:0;margin-left:4px}
+#bigWhere{display:inline-flex;align-items:center;gap:6px;margin-top:5px;font-weight:600;font-size:.85rem;color:#5b6a5f}
+#bigWhere::before{content:"";width:12px;height:15px;flex:0 0 auto;background-repeat:no-repeat;background-size:contain;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230b2d1b'%3E%3Cpath d='M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E")}
+#bigWhere:empty{display:none}
+
+#cells{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin:0;background:none;border:0;border-radius:0;overflow:visible}
+#cells .c{background:none;min-width:0;text-align:center;padding:9px 4px;border-top:1px solid var(--line)}
+#cells .c .l{display:block;font-size:.62rem;letter-spacing:.09em;color:var(--mut);font-weight:700;text-transform:uppercase}
+#cells .c b{display:block;margin-top:3px;font-weight:800;font-size:1.25rem;color:var(--d1);
+  font-variant-numeric:tabular-nums;line-height:1.05}
+#cells .c b i{font-style:normal;font-size:.7rem;font-weight:600;color:#6d7b70;margin-left:2px}
+#cells .c:nth-child(-n+3){grid-column:span 2}
+#cells .c:nth-child(1),#cells .c:nth-child(2){border-right:1px solid var(--line)}
+#cells .c:nth-child(2) b{color:var(--su-green)}
+#cells .c:nth-child(n+4){grid-column:span 2;padding:6px 2px 8px;display:flex;align-items:baseline;
+  justify-content:center;gap:5px}
+#cells .c:nth-child(4),#cells .c:nth-child(5){border-right:1px solid var(--line)}
+#cells .c:nth-child(n+4) b{font-size:.98rem;margin-top:0}
+#cells .c:nth-child(n+4) .l{font-size:.55rem}
 #cells .c.up b{color:var(--flag)}
-#clubRow{margin-top:8px;background:var(--lime-soft);border-radius:18px;padding:9px 12px;gap:10px;align-items:center}
-#clubIcon svg{width:34px;height:46px}
-#clubIcon{width:36px}
-#clubIconCol{width:46px}
-#clubRow .mlab{color:#3d6b2a}
-#clubName{color:var(--green-deep);font-weight:800;font-size:1.2rem}
-#clubPct{background:var(--green-deep);color:var(--lime);font-weight:800}
-#clubMeta{color:#4b5a4f;font-size:.66rem}
-#seg{background:#fff;border-radius:999px;padding:3px;gap:2px}
-#seg button{color:#6d6b5b;border-radius:999px;padding:8px 9px;font-weight:800}
-#seg button.on{background:var(--green-deep);color:#fff}
+/* pastille du club conseillé */
+#clubRow{margin-top:9px;background:var(--soft);border:1px solid #cfe5b4;border-radius:18px;padding:9px 14px;gap:11px;align-items:center}
+#clubIconCol{width:auto;flex-direction:row;align-items:center;gap:8px;padding:0}
+#clubIcon{width:32px;height:40px;display:grid;place-items:center;flex:0 0 auto}
+#clubIcon svg{width:28px;height:38px}
+#clubMain{justify-content:center}
+#clubRow .mlab{font-size:.56rem;letter-spacing:.14em;color:#3f7a3a;font-weight:800}
+#line1{margin-top:2px;gap:8px}
+#clubName{color:var(--d1);font-weight:800;font-size:1.22rem;letter-spacing:-.015em;flex:0 1 auto}
+#clubPct{background:var(--d1);color:var(--lime);font-weight:800;font-size:.73rem;padding:3px 10px;border-radius:999px}
+#clubMeta{color:#5a6a5e;font-size:.63rem;margin-top:3px;line-height:1.35}
 #bBag{display:none}
-#freeBar{border-radius:16px;border-color:var(--lime)}
-#freeBar .fic{background:var(--lime-soft);color:var(--green-deep)}
-#freeBar .ftx b{color:var(--green-deep)}
+#seg{display:none!important}
+/* DÉTECTER · TRACER · POINTER, toujours visibles */
+#carto{display:flex!important;flex-direction:row;gap:7px;margin-top:9px}
+#carto .tool{flex:1 1 0;width:auto;height:auto;border-radius:13px;padding:12px 2px;font-size:.68rem;
+  letter-spacing:.05em;background:var(--paper);color:#5e6d63;border:1.5px solid var(--line);
+  box-shadow:none;font-weight:800;text-transform:uppercase}
+#carto .tool.armed{background:var(--d1);color:#fff;border-color:var(--d1);
+  box-shadow:0 8px 16px -10px rgba(7,61,37,.9)}
+#carto .tool:active{transform:scale(.97)}
+#carto .tool.hide{display:none}
+#freeBar{border-radius:16px;border:1.5px solid var(--lime);background:var(--paper)}
+#freeBar .fic{background:var(--soft);color:var(--d1);border-radius:10px}
+#freeBar .ftx b{color:var(--d1);font-weight:800}
+#freeBar .farr{color:var(--lime)}
 
-/* ---------- barre d'onglets ---------- */
+/* ================= BARRE D'ONGLETS ================= */
 #tabbar{position:fixed;left:0;right:0;bottom:0;margin:0 auto;width:min(100%,560px);height:var(--tab-h);z-index:900;
-  display:flex;align-items:stretch;background:#0b3d1f;border-top:1px solid rgba(143,212,90,.2);
-  padding:0 8px env(safe-area-inset-bottom)}
-#tabbar button{flex:1;border:0;background:none;color:rgba(244,241,228,.62);cursor:pointer;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;
-  font-weight:700;font-size:.68rem;letter-spacing:.02em}
-#tabbar button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#tabbar button.on{color:var(--lime)}
-#tabbar button.on::after{content:"";position:absolute;left:24%;right:24%;bottom:2px;height:3px;border-radius:3px;background:var(--lime)}
-#tabbar button:active{opacity:.7}
-#tabbar small{font-size:.56rem;font-weight:600;color:var(--lime);opacity:.9;margin-top:-2px}
+  display:flex;align-items:stretch;background:var(--su-cream);border-top:1px solid var(--su-sand);
+  padding:0 4px env(safe-area-inset-bottom);box-shadow:0 -8px 24px -18px rgba(4,25,14,.5)}
+#tabbar button{flex:1;border:0;background:none;color:#5c7366;cursor:pointer;position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-weight:700;font-size:.63rem;padding-top:3px;min-width:0}
+#tabbar button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#tabbar button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round}
+#tabbar button.on{color:var(--su-forest)}
+#tabbar button.on::after{content:"";position:absolute;left:22%;right:22%;bottom:0;height:3px;
+  border-radius:3px 3px 0 0;background:var(--su-lime)}
+#tabbar button.on svg{stroke-width:2.2}
+#tabbar button:active{opacity:.6}
+#tabbar small{font-size:.52rem;font-weight:700;color:var(--su-green);opacity:.85;margin-top:-3px}
 #tabbar small:empty{display:none}
 body.tuto-on #tabbar{display:none}
 #scPeek{display:none!important}
 body.has-peek #app{height:calc(100dvh - var(--tab-h))}
-
-/* feuille de score : s'arrête au-dessus des onglets */
 #scFrame{bottom:var(--tab-h);height:calc(88dvh - 44px - var(--tab-h))}
-#scHead{background:#0b3d1f}
+#scHead{background:var(--d1);border-radius:20px 20px 0 0}
 #scBack{bottom:var(--tab-h)}
 
-/* ---------- sac ---------- */
-#bag{z-index:890;background:var(--cream);padding-bottom:var(--tab-h)}
-#bagTop{background:#0b3d1f;padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
-#bagTop .mark{background:rgba(244,241,228,.95);padding:2px}
-#bagTop h2{font-weight:800;font-size:1.1rem;text-align:center}
-.tbtn{border-radius:999px;color:var(--lime);border-color:rgba(143,212,90,.5)}
-.flabel{color:var(--green-mid)}
-#presets button,#unitSeg button{border-radius:999px;border:0;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.05)}
-#unitSeg button.on{background:var(--green-deep);color:#fff}
-.club{border:0;border-radius:18px;box-shadow:0 1px 0 #e4dfcc;padding:8px 12px}
-.club .ic{background:#fff;border-radius:12px;width:56px;height:46px}
-.club .ic svg{width:44px;height:38px}
-.club .nm{font-weight:700}
-.club .nm+input,.club input[type=number]{border-radius:999px;border:0;background:var(--lime-soft);font-weight:700}
-.tg input:checked+i{background:var(--green-mid)}
-#bagDone{background:var(--green-deep);color:#fff}
+/* ================= PANNEAUX PLEIN ÉCRAN (sac, réglages, à propos) ================= */
+#bag,.sheet{z-index:890;background:var(--cream);padding-bottom:var(--tab-h)}
+.sheet{position:fixed;inset:0;display:flex;flex-direction:column;transform:translateY(100%);
+  transition:transform .3s cubic-bezier(.4,0,.2,1);visibility:hidden}
+.sheet.on{transform:none;visibility:visible}
+.shTop,#bagTop{background:var(--d1);padding:calc(11px + env(safe-area-inset-top)) 12px 11px;gap:10px;
+  display:flex;align-items:center}
+#bagTop .mark{display:none}
+.shTop h2,#bagTop h2{font-weight:800;font-size:1.05rem;text-align:center;color:#fff;flex:1;order:2;margin:0}
+.shBack,#bagClose{order:1;flex:0 0 auto;width:38px;height:38px;padding:0;border:0;border-radius:50%;
+  background:rgba(255,255,255,.12);color:#fff;font-size:0;display:grid;place-items:center;cursor:pointer}
+.shBack::before,#bagClose::before{content:"";width:20px;height:20px;background-repeat:no-repeat;background-size:contain;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M11 5l-7 7 7 7'/%3E%3C/svg%3E")}
+.shTop::after,#bagTop::after{content:"";order:3;width:38px;flex:0 0 auto}
+.shBody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 15px calc(20px + var(--tab-h))}
+#bagBody{padding:14px 15px calc(20px + var(--tab-h))}
+/* onglets en pilule */
+.ptabs2{display:flex;gap:5px;background:var(--paper);border-radius:999px;padding:5px;margin-bottom:15px;
+  box-shadow:0 2px 10px -7px rgba(0,0,0,.4)}
+.ptabs2 button{flex:1;border:0;background:none;border-radius:999px;padding:11px;cursor:pointer;
+  font-weight:700;font-size:.87rem;color:var(--mut)}
+.ptabs2 button.on{background:var(--d1);color:#fff}
+#bagSet.off,#bagClubs.off{display:none}
+.flabel{color:var(--d3);font-weight:800;letter-spacing:.11em}
+#presets{gap:7px}
+#presets button,#unitSeg button{border:0;border-radius:13px;background:var(--paper);color:#4d5b51;
+  font-weight:600;box-shadow:0 2px 8px -6px rgba(0,0,0,.4)}
+#presets button:active{background:var(--soft)}
+#unitSeg button.on{background:var(--d1);color:#fff}
+/* fiche club */
+.club{border:1px solid var(--su-sand);border-radius:18px;background:var(--paper);padding:9px 12px;margin-bottom:8px;gap:12px;
+  box-shadow:0 4px 14px -11px rgba(0,0,0,.45)}
+.club .ic{width:50px;height:50px;border-radius:13px;background:linear-gradient(160deg,#f2f6ef,#e6ece0);
+  display:grid;place-items:center;flex:0 0 auto}
+.club .ic svg{width:32px;height:42px}
+.club .cb{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.club .nm{font-weight:800;font-size:.98rem;color:var(--d1);flex:none}
+.club .dv{display:flex;align-items:baseline;gap:2px}
+.club input[type=number]{width:3.5em;border:0;background:none;padding:0;text-align:left;
+  font-weight:700;font-size:.93rem;color:var(--d3);font-variant-numeric:tabular-nums;
+  -moz-appearance:textfield;appearance:textfield}
+.club input[type=number]::-webkit-outer-spin-button,.club input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.club input[type=number]:focus{box-shadow:0 2px 0 var(--lime)}
+.club .u{font-size:.78rem;color:var(--d3);font-weight:700;width:auto}
+.club .del{flex:0 0 auto;width:30px;height:30px;border:0;border-radius:50%;background:#f6eeec;color:var(--flag);
+  display:none;place-items:center;cursor:pointer;font-size:0}
+.club.custom .del{display:grid}
+.club .del::before{content:"";width:15px;height:15px;background-repeat:no-repeat;background-size:contain;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d8452f' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")}
+.club.off{opacity:.45}
+.tg i{background:#d6dad2}
+.tg input:checked+i{background:var(--lime)}
+.note{color:var(--mut)}
+#bagDone{background:var(--d1);color:#fff;border-radius:14px;margin-top:14px}
+#bagAdd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;
+  background:var(--d1);color:#fff;border:0;border-radius:14px;padding:16px;font-weight:700;font-size:.95rem;cursor:pointer}
+#bagAdd::before{content:"";width:18px;height:18px;background-repeat:no-repeat;background-size:contain;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")}
 
-/* ---------- fenêtres ---------- */
-.modal{border-radius:22px}
-.modal h3{font-weight:800}
-.modal input{border-radius:999px;padding:13px 18px}
-.modal .list button{border-radius:16px}
-.modal .list .gl{background:var(--green-mid)}
-.toast{bottom:calc(var(--tab-h) + 22px)}
-#consent{z-index:990;border-radius:22px 22px 0 0}
-#tutoCard{border-radius:22px}
+/* ---------- réglages / à propos ---------- */
+.segrow{display:flex;gap:6px;background:var(--paper);border-radius:13px;padding:5px;margin-bottom:16px;
+  box-shadow:0 2px 10px -7px rgba(0,0,0,.4)}
+.segrow button{flex:1;border:0;background:none;border-radius:10px;padding:12px 6px;cursor:pointer;
+  font-weight:700;font-size:.85rem;color:var(--mut);line-height:1.2}
+.segrow button.on{background:var(--d1);color:#fff}
+.swrow{display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--su-sand);border-radius:16px;padding:14px 15px;
+  margin-bottom:8px;box-shadow:0 3px 12px -10px rgba(0,0,0,.45)}
+.swrow b{flex:1;font-weight:600;font-size:.94rem;color:var(--ink)}
+.linkrow{display:flex;align-items:center;gap:12px;width:100%;background:var(--paper);border:1px solid var(--su-sand);border-radius:16px;
+  padding:15px;margin-bottom:8px;cursor:pointer;text-align:left;text-decoration:none;
+  box-shadow:0 3px 12px -10px rgba(0,0,0,.45)}
+.linkrow b{flex:1;font-weight:600;font-size:.94rem;color:var(--ink)}
+.linkrow::after{content:"";width:9px;height:9px;flex:0 0 auto;border-right:2.2px solid #b9bdb4;
+  border-bottom:2.2px solid #b9bdb4;transform:rotate(-45deg)}
+.linkrow:active{background:var(--soft2)}
+.abouthead{text-align:center;padding:26px 10px 20px}
+.abouthead .mark{width:min(260px,74%);height:auto;margin:0 auto 10px;border-radius:0;background:none;padding:0;box-shadow:none}
+.abouthead .mark .sulogo-h{width:100%;height:auto;display:block}
+.abouthead h3{display:none}
+.abouthead h3{font-size:1.7rem;font-weight:800;letter-spacing:-.03em;color:var(--d1);margin:0}
+.abouthead h3 em{font-style:normal;color:var(--g)}
+.abouthead .ver{color:var(--mut);font-weight:600;font-size:.85rem;margin-top:3px}
+.abouthead p{color:#5a6a5e;font-size:.92rem;line-height:1.45;margin:14px auto 0;max-width:290px}
+
+/* ================= FENÊTRES ================= */
+.overlay{background:rgba(4,25,14,.62)}
+.modal{border-radius:22px;background:var(--cream);padding:24px}
+.modal h3{font-weight:800;color:var(--d1)}
+.modal .btn{padding:14px 9px;font-size:.88rem;line-height:1.25}
+.modal h3 em{font-style:normal;color:var(--d3)}
+.modal input{border:0;background:var(--paper);border-radius:13px;padding:14px 16px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.modal input:focus{box-shadow:inset 0 0 0 2px var(--lime)}
+.modal .btn-ghost,#tutoCard .btn-ghost,#consent .btn-ghost{color:var(--d1);border-color:var(--line);background:var(--paper)}
+.modal .list button{border:0;border-radius:15px;background:var(--paper);box-shadow:0 3px 12px -10px rgba(0,0,0,.45)}
+.modal .list .gl{background:var(--d3);border-radius:11px}
+.modal .list b{font-weight:800;color:var(--d1)}
+.modal .list button.dgr .gl{background:var(--flag)}
+.modal .list button.dgr b{color:var(--flag)}
+.feat svg{color:var(--d3)}
+.feat b,.subline b,.plan .price{font-weight:800;color:var(--d1)}
+.plan,.subline{border:0;border-radius:17px;box-shadow:0 3px 12px -10px rgba(0,0,0,.45)}
+.subline.on{background:var(--soft2);box-shadow:0 0 0 1.5px var(--lime)}
+#askChips button{border:0;background:var(--paper);border-radius:999px;box-shadow:0 2px 8px -6px rgba(0,0,0,.4)}
+.toast{bottom:calc(var(--tab-h) + 18px);background:rgba(4,25,14,.95);border-radius:999px}
+#consent{background:var(--cream);border-radius:22px 22px 0 0;z-index:990}
+#tutoCard{border-radius:22px;background:var(--cream)}
+#tutoCard h3{font-weight:800;color:var(--d1)}
+#tutoCard .k{color:var(--d3);font-weight:800}
+#tutoDots i.on{background:var(--lime)}
+#tutoHole{border-color:var(--lime);border-radius:15px}
+.tbag div{border:0;border-radius:11px;background:var(--paper)}
+.tbag b,.tbag span{color:var(--d1)}
+
+/* ---------- écrans courts ---------- */
+@media (max-height:760px){
+  #strip{padding:9px 14px 7px}
+  #distHero{padding:1px 0 6px}
+  #bigDist{font-size:2.7rem}
+  #bigDist small{font-size:1.1rem}
+  #bigWhere{font-size:.78rem;margin-top:4px}
+  #cells .c{padding:6px 4px}
+  #cells .c b{font-size:1.18rem}
+  #cells .c:nth-child(n+4){padding:5px 2px}
+  #clubRow{padding:7px 12px;margin-top:7px}
+  #clubName{font-size:1.08rem}
+  #clubIcon{width:27px;height:34px}#clubIcon svg{width:25px;height:33px}
+  #clubMeta{display:none}
+  #carto{margin-top:7px}
+  #carto .tool{padding:10px 2px;font-size:.64rem}
+  #hud button{padding:6px 11px;min-width:84px;border-radius:12px}
+  #hud .hv{font-size:1.08rem}
+  .auth-head .mark{width:74px;height:74px}
+  .auth-head h1{font-size:1.65rem}
+  .auth-head p#authTagline{margin-top:14px;font-size:.92rem}
+  .btn{padding:14px}
+}
+
+/* ---------- « uniquement centre » ---------- */
+body.disp-centre #hudFront,body.disp-centre #hudBack{display:none}
+body.disp-centre #cells .c:nth-child(1),body.disp-centre #cells .c:nth-child(3){display:none}
+body.disp-centre #cells .c:nth-child(2){grid-column:span 6;border-right:0}
 </style>
 </head>
 <body>
@@ -673,26 +870,12 @@ body.has-peek #app{height:calc(100dvh - var(--tab-h))}
 
 <!-- ====================== CONNEXION ====================== -->
 <section id="auth" class="hidden">
-<div id="authBg" aria-hidden="true"><svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg">
-<defs>
-<linearGradient id="bgSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27624a"/><stop offset=".45" stop-color="#8fae6a"/><stop offset=".72" stop-color="#f2c46d"/><stop offset="1" stop-color="#f7d98d"/></linearGradient>
-<radialGradient id="bgSun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d0" stop-opacity=".95"/><stop offset="1" stop-color="#fff6d0" stop-opacity="0"/></radialGradient>
-<linearGradient id="bgFair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fae3c"/><stop offset="1" stop-color="#2f7a2c"/></linearGradient>
-</defs>
-<rect width="400" height="800" fill="url(#bgSky)"/>
-<circle cx="285" cy="318" r="120" fill="url(#bgSun)"/>
-<circle cx="285" cy="322" r="26" fill="#fff3c4"/>
-<g fill="#1e5233" opacity=".92"><ellipse cx="28" cy="352" rx="52" ry="44"/><ellipse cx="86" cy="362" rx="44" ry="34"/><ellipse cx="150" cy="368" rx="38" ry="24"/><ellipse cx="368" cy="352" rx="56" ry="46"/><ellipse cx="318" cy="368" rx="40" ry="26"/></g>
-<g fill="#133b25"><rect x="62" y="318" width="6" height="52"/><ellipse cx="65" cy="312" rx="20" ry="30"/><rect x="346" y="322" width="6" height="48"/><ellipse cx="349" cy="314" rx="18" ry="28"/></g>
-<path d="M0 372 Q200 350 400 372 L400 800 L0 800Z" fill="url(#bgFair)"/>
-<path d="M-20 520 Q200 440 420 520 L420 560 Q200 480 -20 560Z" fill="#7dbd47" opacity=".55"/>
-<path d="M-20 600 Q200 520 420 600 L420 650 Q200 570 -20 650Z" fill="#5a9c36" opacity=".5"/>
-<g><rect x="196" y="352" width="2.4" height="38" fill="#f4f1e4"/><path d="M198.4 352 l22 6 -22 7z" fill="#d62828"/><ellipse cx="197" cy="391" rx="22" ry="4" fill="#5fa83a"/></g>
-</svg></div>
+    <div id="authPhoto" aria-hidden="true"><img src="assets/golf-portrait.webp" alt=""></div>
   <div class="auth-wrap">
     <div class="auth-head">
-      <div class="mark"><img src="icons/icon-192.png" alt="SwingUp Golf Rangefinder"></div>
-      <h1 data-t>Télémètre</h1>
+      <div class="mark"><svg class="sulogo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Icône SwingUp"> <rect width="512" height="512" rx="112" fill="#073D25"/> <path d="M85 350 A180 180 0 0 1 425 150" fill="none" stroke="#80C936" stroke-width="24" stroke-linecap="round"/> <circle cx="270" cy="140" r="24" fill="#F7F2E5"/> <path d="M265 166 208 246 245 280 300 230 345 276 385 255 325 185 285 180Z" fill="#F7F2E5"/> <path d="M208 246 160 360 200 372 250 280M345 276 335 390 390 390 400 260" fill="#F7F2E5"/> <path d="M285 180 425 105" stroke="#F7F2E5" stroke-width="15" stroke-linecap="round"/> <path d="M425 105 450 90" stroke="#F7F2E5" stroke-width="7" stroke-linecap="round"/> </svg></div>
+      <h1>Swing<em>Up</em></h1>
+      <p class="authkick" data-t>Votre compagnon golf</p>
       <p id="authTagline" data-t>Connecte-toi pour retrouver tes parcours</p>
     </div>
     <div class="surface auth-card">
@@ -737,17 +920,33 @@ body.has-peek #app{height:calc(100dvh - var(--tab-h))}
 <div id="app" class="hidden">
 
   <header>
-    <div class="mark"><img src="icons/icon-192.png" alt="SwingUp Golf Rangefinder"></div>
-    <div class="brand"><h1 data-t>Télémètre</h1><p id="courseName" data-t>Chargement des parcours…</p></div>
+    <div class="mark"><svg class="sulogo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Icône SwingUp"> <rect width="512" height="512" rx="112" fill="#073D25"/> <path d="M85 350 A180 180 0 0 1 425 150" fill="none" stroke="#80C936" stroke-width="24" stroke-linecap="round"/> <circle cx="270" cy="140" r="24" fill="#F7F2E5"/> <path d="M265 166 208 246 245 280 300 230 345 276 385 255 325 185 285 180Z" fill="#F7F2E5"/> <path d="M208 246 160 360 200 372 250 280M345 276 335 390 390 390 400 260" fill="#F7F2E5"/> <path d="M285 180 425 105" stroke="#F7F2E5" stroke-width="15" stroke-linecap="round"/> <path d="M425 105 450 90" stroke="#F7F2E5" stroke-width="7" stroke-linecap="round"/> </svg></div>
+    <div class="brand"><h1>Swing<em>Up</em></h1><p id="courseName" data-t>Chargement des parcours…</p></div>
     <span class="betapill hidden" id="betaPill" data-t>Bêta</span>
     <button class="acctbtn" id="btnAcct" aria-label="Mon compte"><span class="who" id="acctWho">—</span><span class="av" id="acctAv">?</span></button>
+    <button class="hbtn" id="btnSet" aria-label="Réglages" title="Réglages">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>
+    </button>
   </header>
+
+  <div id="sHead">
+      <span id="gName" data-t>En attente de position</span>
+      <span id="blind" data-t>Coup aveugle</span>
+      <button id="compet" aria-pressed="false" title="Mode compétition"><span data-t>COMPÉT.</span></button>
+      <span id="gSub"></span>
+  </div>
 
   <div id="map">
     <div id="mapInner"></div>
     <div id="attrib"></div>
     <div id="accBadge" class="hidden"><i></i><span id="accTxt"></span></div>
     <div id="zTot"></div>
+
+    <div id="hud">
+      <button id="hudBack" type="button" data-tt="back"><span class="hl" data-t>Arrière</span><span class="hv">—</span></button>
+      <button id="hudCentre" type="button" data-tt="centre" class="on"><span class="hl" data-t>Centre</span><span class="hv">—</span></button>
+      <button id="hudFront" type="button" data-tt="front"><span class="hl" data-t>Avant</span><span class="hv">—</span></button>
+    </div>
 
     <div id="mtools">
       <button class="tool t-nav hide" id="bFs" title="Plein écran" aria-label="Plein écran">
@@ -762,20 +961,14 @@ body.has-peek #app{height:calc(100dvh - var(--tab-h))}
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         <span>AREA</span>
       </button>
+      <button class="tool" id="bLoad" title="Recharger les greens">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>
+          <span data-t>GREENS</span>
+      </button>
       <button class="tool" id="bCarto" title="Greens">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         <span data-t>GREEN</span>
       </button>
-      <div id="carto">
-        <button class="tool" id="bDetect" data-t>DÉTECT</button>
-        <button class="tool" id="bDraw" data-t>TRACER</button>
-        <button class="tool" id="bPoint" data-t>POINTER</button>
-        <button class="tool" id="bLoad" title="Recharger les greens">
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>
-          <span data-t>GREENS</span>
-        </button>
-        <button class="tool hide" id="bPos" data-t>POS.</button>
-      </div>
     </div>
 
     <div id="stack">
@@ -809,66 +1002,123 @@ body.has-peek #app{height:calc(100dvh - var(--tab-h))}
       <span class="farr">›</span>
       <span class="fx" id="freeX" role="button" aria-label="Fermer">×</span>
     </div>
-    <div id="sHead">
-      <span id="gName" data-t>En attente de position</span>
-      <span id="blind" data-t>Coup aveugle</span>
-      <button id="compet" aria-pressed="false" title="Mode compétition"><span data-t>COMPÉT.</span></button>
-      <span id="gSub"></span>
-    </div>
     <div id="distHero"><span id="bigDist">—</span><span id="bigWhere"></span></div>
     <div id="cells">
       <div class="c front"><span class="l" data-t>Avant</span><b id="dFront">—</b></div>
-      <div class="c"><span class="l" data-t>Arrière</span><b id="dBack">—</b></div>
+      <div class="c centre"><span class="l" data-t>Centre</span><b id="dCentre">—</b></div>
+      <div class="c back"><span class="l" data-t>Arrière</span><b id="dBack">—</b></div>
       <div class="c"><span class="l" data-t>Gauche</span><b id="dLeft">—</b></div>
       <div class="c"><span class="l" data-t>Droite</span><b id="dRight">—</b></div>
       <div class="c" id="cElev"><span class="l" data-t>Déniv.</span><b id="dElev">—</b></div>
     </div>
     <div id="clubRow">
-      <div id="clubIconCol"><div id="clubIcon" aria-hidden="true"></div><span id="clubPct" title="Puissance nécessaire"></span></div>
+      <div id="clubIconCol"><div id="clubIcon" aria-hidden="true"></div></div>
       <div id="clubMain">
         <span class="mlab" data-t>Club conseillé</span>
         <div id="line1">
           <span id="clubName">—</span>
-          <div id="seg" role="group">
-            <button data-t data-tt="front">AV</button><button data-t data-tt="centre" class="on">CEN</button><button data-t data-tt="back">ARR</button>
-          </div>
-          <button id="bBag" data-t>SAC</button>
+          <span id="clubPct" title="Puissance nécessaire"></span>
         </div>
         <p id="clubMeta" data-t>Choisissez un green</p>
       </div>
     </div>
+    <div id="carto">
+      <button class="tool" id="bDetect" data-t>DÉTECTER</button>
+      <button class="tool" id="bDraw" data-t>TRACER</button>
+      <button class="tool" id="bPoint" data-t>POINTER</button>
+      <button class="tool hide" id="bPos" data-t>POS.</button>
+    </div>
+    <div id="seg" role="group">
+      <button data-t data-tt="front">Avant</button><button data-t data-tt="centre" class="on">Centre</button><button data-t data-tt="back">Arrière</button>
+    </div>
+    <button id="bBag" data-t>SAC</button>
   </div>
 
   <nav id="tabbar" aria-label="Navigation">
-    <button id="tabMap" class="on" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="tabMapT">Carte</span></button>
-    <button id="tabSac" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 4H8z"/><path d="M8 7l-2 14h12L16 7"/><path d="M10 11v6M14 11v6"/></svg><span id="tabSacT">Sac</span></button>
-    <button id="tabScore" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span id="tabScoreT">Score</span><small id="tabScoreSub"></small></button>
+    <button id="tabMap" class="on" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8.2"/><path d="M12 1.6v3M12 19.2v3M1.6 12h3M19.2 12h3"/></svg><span id="tabMapT">Télémètre</span></button>
+    <button id="tabSac" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 3h5.2l.9 4H8.5z"/><path d="M8.3 7 6.6 19.2A2 2 0 0 0 8.6 21.5h6.8a2 2 0 0 0 2-2.3L15.7 7"/><path d="M10.4 11v6M13.6 11v6"/></svg><span id="tabSacT">Mon sac</span></button>
+    <button id="tabScore" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.4"/><path d="M8 8h8M8 12h8M8 16h4"/></svg><span id="tabScoreT">Carte de score</span><small id="tabScoreSub"></small></button>
+    <button id="tabStats" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg><span id="tabStatsT">Stats</span></button>
   </nav>
 </div>
+
+<!-- ====================== RÉGLAGES ====================== -->
+<section id="setSheet" class="sheet" aria-hidden="true">
+  <div class="shTop">
+    <button class="shBack" id="setBack" type="button" data-t>Retour</button>
+    <h2 data-t>Réglages</h2>
+  </div>
+  <div class="shBody">
+    <p class="flabel" data-t>Unité de mesure</p>
+    <div class="segrow" id="setUnit">
+      <button data-u="m" type="button" data-t>Mètres</button><button data-u="yd" type="button" data-t>Yards</button>
+    </div>
+    <p class="flabel" data-t>Affichage des distances</p>
+    <div class="segrow" id="setDisp">
+      <button data-d="all" type="button" class="on" data-t>Avant / Centre / Arrière</button>
+      <button data-d="centre" type="button" data-t>Uniquement centre</button>
+    </div>
+    <div class="swrow"><b data-t>Vibration</b><span class="tg"><input type="checkbox" id="setVibe"><i></i></span></div>
+    <button class="linkrow" id="setAcct" type="button"><b data-t>Mon compte</b></button>
+    <button class="linkrow" id="setBag" type="button"><b data-t>Mon sac</b></button>
+    <button class="linkrow" id="setAbout" type="button"><b data-t>À propos</b></button>
+  </div>
+</section>
+
+<!-- ====================== À PROPOS ====================== -->
+<section id="aboutSheet" class="sheet" aria-hidden="true">
+  <div class="shTop">
+    <button class="shBack" id="aboutBack" type="button" data-t>Retour</button>
+    <h2 data-t>À propos</h2>
+  </div>
+  <div class="shBody">
+    <div class="abouthead">
+      <div class="mark"><svg class="sulogo-h" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 692 262" role="img" aria-labelledby="title desc"> <title id="title">SwingUp</title><desc id="desc">Logo SwingUp avec silhouette stylisée d'un golfeur et arc vert.</desc> <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#80C936"/><stop offset="1" stop-color="#126438"/></linearGradient></defs> <g transform="translate(24 8)"> <path d="M58 148 A112 112 0 0 1 270 74" fill="none" stroke="url(#g)" stroke-width="15" stroke-linecap="round"/> <circle cx="185" cy="73" r="9" fill="#073D25"/> <path d="M181 82 L151 121 L168 139 L195 117 L217 139 L237 130 L208 97 L190 93 Z" fill="#073D25"/> <path d="M151 121 L128 169 L146 175 L174 140" fill="#073D25"/> <path d="M216 139 L212 183 L238 183 L243 132" fill="#073D25"/> <path d="M184 91 L253 48" stroke="#073D25" stroke-width="7" stroke-linecap="round"/> <path d="M253 48 L270 36" stroke="#073D25" stroke-width="3" stroke-linecap="round"/> <path d="M120 173 L112 194 M235 182 L243 197" stroke="#073D25" stroke-width="9" stroke-linecap="round"/> </g> <text x="300" y="156" font-family="Montserrat,Arial,sans-serif" font-size="94" font-weight="800" letter-spacing="-5" fill="#073D25">Swing</text> <text x="548" y="156" font-family="Montserrat,Arial,sans-serif" font-size="94" font-weight="800" letter-spacing="-5" fill="#80C936">Up</text> <path d="M305 188 H610" stroke="#80C936" stroke-width="5" stroke-linecap="round"/> <text x="457" y="225" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-size="22" font-weight="600" letter-spacing="3" fill="#073D25">TÉLÉMÈTRE • CARTE DE SCORE</text> </svg></div>
+      <h3>Swing<em>Up</em></h3>
+      <div class="ver" id="aboutVer">Bêta 2</div>
+      <p data-t>Votre compagnon idéal pour profiter pleinement de vos parties de golf.</p>
+    </div>
+    <a class="linkrow" href="confidentialite.html" target="_blank" rel="noopener"><b data-t>Politique de confidentialité</b></a>
+    <a class="linkrow" href="suppression-compte.html" target="_blank" rel="noopener"><b data-t>Supprimer mon compte</b></a>
+  </div>
+</section>
 
 <!-- ====================== SAC ====================== -->
 <div id="bag" role="dialog">
   <div id="bagTop">
-    <div class="mark"><img src="icons/icon-192.png" alt="SwingUp Golf Rangefinder"></div>
+    <div class="mark"><svg class="sulogo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Icône SwingUp"> <rect width="512" height="512" rx="112" fill="#073D25"/> <path d="M85 350 A180 180 0 0 1 425 150" fill="none" stroke="#80C936" stroke-width="24" stroke-linecap="round"/> <circle cx="270" cy="140" r="24" fill="#F7F2E5"/> <path d="M265 166 208 246 245 280 300 230 345 276 385 255 325 185 285 180Z" fill="#F7F2E5"/> <path d="M208 246 160 360 200 372 250 280M345 276 335 390 390 390 400 260" fill="#F7F2E5"/> <path d="M285 180 425 105" stroke="#F7F2E5" stroke-width="15" stroke-linecap="round"/> <path d="M425 105 450 90" stroke="#F7F2E5" stroke-width="7" stroke-linecap="round"/> </svg></div>
     <h2 data-t>Mon sac</h2>
     <button class="tbtn" id="bagClose" data-t>Fermer</button>
   </div>
   <div id="bagBody">
-    <p class="flabel" data-t>Point de départ</p>
-    <div id="presets">
-      <button data-p="men" data-t>Amateur homme</button>
-      <button data-p="women" data-t>Amateur femme</button>
-      <button data-p="senior" data-t>Senior ou débutant</button>
+    <div id="bagTabs" class="ptabs2" role="group">
+      <button id="bagT1" class="on" type="button" data-t>Mes clubs</button>
+      <button id="bagT2" type="button" data-t>Réglages</button>
     </div>
-    <p class="flabel" data-t>Unité de distance</p>
-    <div id="unitSeg">
-      <button data-u="m" data-t>Mètres</button>
-      <button data-u="yd" data-t>Yards</button>
+    <div id="bagClubs">
+      <div id="bagList"></div>
+      <div id="bagNew" class="hidden">
+        <div class="swrow"><input id="bagNewName" type="text" placeholder="Nom du club" style="flex:1;border:0;background:none;font-weight:700;font-size:.95rem;color:#0b2d1b;min-width:0"></div>
+        <div class="swrow"><input id="bagNewDist" type="number" min="0" max="400" inputmode="numeric" placeholder="Distance" style="flex:1;border:0;background:none;font-weight:700;font-size:.95rem;color:#2e7d4f;min-width:0"><span id="bagNewUnit" style="font-weight:700;color:#2e7d4f"></span></div>
+        <button id="bagNewOk" class="btn btn-primary" type="button" data-t>Ajouter</button>
+      </div>
+      <button id="bagAdd" type="button" data-t>Ajouter un club</button>
+      <button class="btn btn-primary" id="bagDone" data-t>Terminé</button>
     </div>
-    <p class="flabel" data-t>Distance totale par club</p>
-    <div id="bagList"></div>
-    <button class="btn btn-primary" id="bagDone" style="margin-top:14px" data-t>Terminé</button>
-    <p class="note" data-t>Notez la distance que vous atteignez régulièrement, pas votre meilleur coup de l'année. C'est ce qui rend le conseil juste.</p>
+    <div id="bagSet" class="off">
+      <p class="flabel" data-t>Point de départ</p>
+      <div id="presets">
+        <button data-p="men" data-t>Amateur homme</button>
+        <button data-p="women" data-t>Amateur femme</button>
+        <button data-p="senior" data-t>Senior ou débutant</button>
+      </div>
+      <p class="flabel" data-t>Unité de distance</p>
+      <div id="unitSeg">
+        <button data-u="m" data-t>Mètres</button>
+        <button data-u="yd" data-t>Yards</button>
+      </div>
+      <p class="note" data-t>Notez la distance que vous atteignez régulièrement, pas votre meilleur coup de l'année. C'est ce qui rend le conseil juste.</p>
+    </div>
   </div>
 </div>
 
@@ -1650,8 +1900,8 @@ function appliquerLangue(){
     });
   });
   $id('auName').placeholder=T("Comment on t'appelle ?");
-  $id('auEmail').placeholder=T('toi@exemple.fr');
-  $id('auPass').placeholder=T('Au moins 6 caractères');
+  $id('auEmail').placeholder=T('Adresse e-mail');
+  $id('auPass').placeholder=T('Mot de passe');
   $id('askInput').placeholder=T('Trou {n}',{n:7});
   $id('privLink').href=PAGE_POLITIQUE();
   if(typeof rafraichirCarte==='function')rafraichirCarte();
@@ -2716,7 +2966,7 @@ function bindGestures(){
       const p = g.last;
       g.lp = setTimeout(() => {
         g.lpFired = true; g.lp = null;
-        if (navigator.vibrate) navigator.vibrate(14);
+        if (navigator.vibrate && localStorage.getItem("su.vibe") !== "0") navigator.vibrate(14);
         longPress(screenToLatLng(p.x, p.y));
       }, 520);
     } else if (pts.size === 2){
@@ -4112,11 +4362,10 @@ function render(m){
   if (!m || !S.sel){
     $("gName").textContent = S.greens.length ? L_("Touchez un green") : (S.pos ? L_("Aucun green trouvé") : L_("En attente de position"));
     $("gSub").textContent = "";
-    ["dFront","dBack","dLeft","dRight","dElev"].forEach(i => set(i,"—"));
+    ["dFront","dBack","dLeft","dRight","dElev","dCentre"].forEach(i => set(i,"—"));
     $("blind").classList.remove("on"); $("cElev").className = "c";
     $("clubName").textContent = "—"; $("clubPct").textContent = ""; $("clubMeta").textContent = L_("Choisissez un green");
-    $("clubIcon").innerHTML = "";
-    if ($("bigDist")){ $("bigDist").textContent = "—"; $("bigWhere").textContent = ""; }
+    $("clubIcon").innerHTML = ""; majGrandeDistance(null, "");
     return;
   }
   /* Zone visée : les cinq cases et le conseil portent sur elle (cercle de
@@ -4126,7 +4375,7 @@ function render(m){
     const zt = zs[0], d = zDist([S.pos.lat, S.pos.lon], zt), r = zDia(zt)/2;
     $("gName").textContent = S.sel.name + " · " + L_("Zone {n}", { n:zp.tgt+1 });
     $("gSub").textContent = L_("Ø {d} m", { d:uR(zDia(zt)) });
-    set("dFront", nb(Math.max(0, d - r))); set("dBack", nb(d + r));
+    set("dFront", nb(Math.max(0, d - r))); set("dBack", nb(d + r)); set("dCentre", nb(d));
     const side = Math.hypot(d, r);
     set("dLeft", nb(side)); set("dRight", nb(side));
     updateZoneAlti(zt);
@@ -4145,6 +4394,7 @@ function render(m){
   $("gSub").textContent = L_("{w} m de large",{w:uR(m.width)})
     + (S.sel.src === "approx" ? " · " + L_("estimé") : S.sel.mk === "point" ? " · " + L_("pointé") : S.sel.src === "draw" ? " · " + L_("tracé") : "");
   set("dFront", nb(m.front.d)); set("dBack", nb(m.back.d));
+  set("dCentre", nb((m.front.d + m.back.d)/2));
   set("dLeft", nb(m.left.d));   set("dRight", nb(m.right.d));
 
   const a = S.alti, dz = (a && !compet) ? (a.centre - a.player) : 0;
@@ -4181,10 +4431,17 @@ async function updateZoneAlti(zt){
   zAltiBusy = false;
   if (S.sel && S.pos) render(measure(S.sel, S.pos));
 }
+/* Bêta 2 : la distance visée, en gros, au-dessus des cases. */
+function majGrandeDistance(target, where){
+  const bd = $("bigDist"), bw = $("bigWhere");
+  if (!bd) return;
+  if (!Number.isFinite(target)){ bd.textContent = "—"; bw.textContent = ""; return; }
+  bd.innerHTML = uR(target) + "<small>" + UNITE + "</small>";
+  bw.textContent = where ? where.charAt(0).toUpperCase() + where.slice(1) : "";
+}
 /* Bloc « club conseillé », commun au green et aux zones. */
 function zRender(target, where, dz){
-  const bd = $("bigDist"), bw = $("bigWhere");
-  if (bd){ bd.innerHTML = Number.isFinite(target) ? uR(target) + "<small>" + UNITE + "</small>" : "—"; bw.textContent = where ? where.charAt(0).toUpperCase() + where.slice(1) : ""; }
+  majGrandeDistance(target, where);
   const p = pickClub(target);
   if (!p){
     $("clubIcon").innerHTML = ""; $("clubName").textContent = L_("Sac vide"); $("clubPct").textContent = "";
@@ -4211,9 +4468,15 @@ function renderBag(){
   S.bag.forEach((c,i) => {
     const row = document.createElement("div");
     row.className = "club" + (c.on ? "" : " off");
-    row.innerHTML = '<span class="ic"></span><span class="nm"></span>'
-      + '<input type="number" min="0" max="' + uR(400) + '" step="1" inputmode="numeric">'
-      + '<span class="u">' + UNITE + '</span><span class="tg"><input type="checkbox"><i></i></span>';
+    if (!BASE.some(b => b[0] === c.n)) row.classList.add("custom");
+    row.innerHTML = '<span class="ic"></span><span class="cb"><span class="nm"></span>'
+      + '<span class="dv"><input type="number" min="0" max="' + uR(400) + '" step="1" inputmode="numeric">'
+      + '<span class="u">' + UNITE + '</span></span></span>'
+      + '<button class="del" type="button" aria-label="Retirer"></button>'
+      + '<span class="tg"><input type="checkbox"><i></i></span>';
+    row.querySelector(".del").addEventListener("click", () => {
+      S.bag.splice(i,1); saveBag(); renderBag(); refresh();
+    });
     row.querySelector(".ic").innerHTML = clubSvg(c.n);
     row.querySelector(".nm").textContent = L_(c.n);
     const num = row.querySelector('input[type=number]');
@@ -4685,7 +4948,7 @@ function tutoDemo(){
   $("dElev").innerHTML = "−" + uF(6.8, 1) + "<i>" + UNITE + "</i>"; $("cElev").className = "c down";
   $("blind").classList.remove("on");
   $("clubIcon").innerHTML = clubSvg("Fer 9");
-  if ($("bigDist")){ $("bigDist").innerHTML = uR(94) + "<small>" + UNITE + "</small>"; const w = L_("au centre"); $("bigWhere").textContent = w.charAt(0).toUpperCase() + w.slice(1); }
+  majGrandeDistance(94, L_("au centre"));
   $("clubName").textContent = L_("Fer 9"); $("clubPct").textContent = LANG === "en" ? "90%" : "90 %";
   $("clubMeta").textContent = uR(94) + " " + UNITE + " " + L_("au centre") + " " + L_("(dénivelé compris)") + " · " + L_("porte {d} m", { d:uR(105) }) + " · " + L_("{p} % de puissance", { p:90 })
     + " — " + L_("marge de {g} m", { g:uR(11) });
@@ -4778,6 +5041,159 @@ window.changementCompte = () => {
   if (map){ drawGreens(); refresh(); }
 };
 window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
+
+/* Bêta 2 : navigation par onglets, cartes de distance sur la carte, sac et réglages.
+   Tout passe par les boutons d'origine : aucune logique de mesure n'est dupliquée. */
+(function(){
+  var D=document, B=D.body, g=function(i){return D.getElementById(i);};
+  var ADD={
+    en:{'Centre':'Center','DÉTECTER':'DETECT','Mes clubs':'My clubs','Réglages':'Settings','Télémètre':'Rangefinder','Mon sac':'My bag','Carte de score':'Scorecard','Stats':'Stats','Votre compagnon golf':'Your golf companion','Ajouter un club':'Add a club','Ajouter':'Add','Nom du club':'Club name','Distance':'Distance','Retour':'Back','Unité de mesure':'Units','Affichage des distances':'Distance display','Avant / Centre / Arrière':'Front / Centre / Back','Uniquement centre':'Centre only','Vibration':'Vibration','Mon compte':'My account','À propos':'About','Supprimer mon compte':'Delete my account','Votre compagnon idéal pour profiter pleinement de vos parties de golf.':'The ideal companion to get the most out of your rounds of golf.'},
+    es:{'Centre':'Centro','DÉTECTER':'DETECTAR','Mes clubs':'Mis palos','Réglages':'Ajustes','Télémètre':'Telémetro','Mon sac':'Mi bolsa','Carte de score':'Tarjeta','Stats':'Estad.','Votre compagnon golf':'Tu compañero de golf','Ajouter un club':'Añadir un palo','Ajouter':'Añadir','Nom du club':'Nombre del palo','Distance':'Distancia','Retour':'Volver','Unité de mesure':'Unidad de medida','Affichage des distances':'Mostrar distancias','Avant / Centre / Arrière':'Delante / Centro / Detrás','Uniquement centre':'Solo centro','Vibration':'Vibración','Mon compte':'Mi cuenta','À propos':'Acerca de','Supprimer mon compte':'Eliminar mi cuenta','Votre compagnon idéal pour profiter pleinement de vos parties de golf.':'El compañero ideal para disfrutar al máximo de tus partidas de golf.'},
+    de:{'Centre':'Mitte','DÉTECTER':'ERKENNEN','Mes clubs':'Meine Schläger','Réglages':'Einstellungen','Télémètre':'Entfernungsmesser','Mon sac':'Mein Bag','Carte de score':'Scorekarte','Stats':'Stats','Votre compagnon golf':'Dein Golf-Begleiter','Ajouter un club':'Schläger hinzufügen','Ajouter':'Hinzufügen','Nom du club':'Name des Schlägers','Distance':'Distanz','Retour':'Zurück','Unité de mesure':'Maßeinheit','Affichage des distances':'Distanzanzeige','Avant / Centre / Arrière':'Vorn / Mitte / Hinten','Uniquement centre':'Nur Mitte','Vibration':'Vibration','Mon compte':'Mein Konto','À propos':'Über','Supprimer mon compte':'Mein Konto löschen','Votre compagnon idéal pour profiter pleinement de vos parties de golf.':'Der ideale Begleiter, um deine Golfrunden voll auszukosten.'}};
+  try{ for(var l in ADD){ if(!LANGS[l])LANGS[l]={}; for(var k in ADD[l]) if(!(k in LANGS[l]))LANGS[l][k]=ADD[l][k]; } }catch(e){}
+  function tr(s){ try{ return T(s); }catch(e){ return s; } }
+  ['tabMapT','Télémètre','tabSacT','Mon sac','tabScoreT','Carte de score','tabStatsT','Stats'].forEach(function(v,i,a){
+    if(i%2===0 && g(v)) g(v).textContent = tr(a[i+1]);
+  });
+  try{ appliquerLangue(); }catch(e){}
+
+  /* ---- cartes de distance posées sur la carte ----
+     La carte Leaflet capture le pointeur dès pointerdown : sans ce garde-fou,
+     le clic n'atteindrait jamais le bouton (même souci que les outils). */
+  var hudBox=g('hud');
+  ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click','dblclick','contextmenu']
+    .forEach(function(ev){ hudBox.addEventListener(ev, function(e){ e.stopPropagation(); }, false); });
+  var SRC={hudBack:'dBack',hudCentre:'dCentre',hudFront:'dFront'};
+  Object.keys(SRC).forEach(function(id){
+    var btn=g(id), src=g(SRC[id]), out=btn.querySelector('.hv');
+    function sync(){ out.innerHTML = src.innerHTML || '—'; }
+    new MutationObserver(sync).observe(src,{childList:true,characterData:true,subtree:true});
+    sync();
+    btn.addEventListener('click',function(){
+      var s=D.querySelector('#seg button[data-tt="'+btn.dataset.tt+'"]');
+      if(s) s.click();
+    });
+  });
+  var seg=g('seg');
+  function paintHud(){
+    Object.keys(SRC).forEach(function(id){
+      var b=g(id), s=D.querySelector('#seg button[data-tt="'+b.dataset.tt+'"]');
+      b.classList.toggle('on', !!(s && s.classList.contains('on')));
+    });
+  }
+  new MutationObserver(paintHud).observe(seg,{attributes:true,subtree:true,attributeFilter:['class']});
+  paintHud();
+
+  /* ---- barre d'onglets ---- */
+  var bag=g('bag'), tm=g('tabMap'), ts=g('tabSac'), tc=g('tabScore'), tst=g('tabStats');
+  var setS=g('setSheet'), abS=g('aboutSheet');
+  function bagOn(){ return bag.classList.contains('on'); }
+  function scOn(){ return B.classList.contains('sc-vis'); }
+  function statsMode(){ return tst.classList.contains('on'); }
+  function paint(){
+    var b=bagOn(), s=scOn(), st=statsMode();
+    tm.classList.toggle('on',!b&&!s);
+    ts.classList.toggle('on',b);
+    tc.classList.toggle('on',s&&!b&&!st);
+    if(!s) tst.classList.remove('on');
+  }
+  new MutationObserver(paint).observe(bag,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(paint).observe(B,{attributes:true,attributeFilter:['class']});
+  function closeSheets(){ setS.classList.remove('on'); abS.classList.remove('on'); }
+  tm.addEventListener('click',function(){ closeSheets(); if(bagOn())g('bagClose').click(); if(scOn())g('scClose').click(); });
+  ts.addEventListener('click',function(){
+    closeSheets(); if(bagOn())return;
+    if(scOn()){ g('scClose').click(); setTimeout(function(){ g('bBag').click(); },380); }
+    else g('bBag').click();
+  });
+  function openScore(stats){
+    closeSheets();
+    tst.classList.toggle('on',!!stats);
+    function go(){
+      g('scPeek').click();
+      if(stats) setTimeout(function(){
+        var f=g('scFrame');
+        try{ f.contentWindow.postMessage('su:stats','*'); }catch(e){}
+      },900);
+      setTimeout(paint,60);
+    }
+    if(bagOn()){ g('bagClose').click(); setTimeout(go,380); }
+    else if(scOn()){ if(stats) try{ g('scFrame').contentWindow.postMessage('su:stats','*'); }catch(e){} ; setTimeout(paint,60); }
+    else go();
+  }
+  tc.addEventListener('click',function(){ openScore(false); });
+  tst.addEventListener('click',function(){ openScore(true); });
+  var hole=g('scPeekHole'), sub=g('tabScoreSub');
+  function syncHole(){ var v=(hole.textContent||'').trim(); sub.textContent=/\d/.test(v)?v:''; }
+  new MutationObserver(syncHole).observe(hole,{childList:true,characterData:true,subtree:true});
+  syncHole(); paint();
+
+  /* ---- sac : onglets, ajout et retrait de club ---- */
+  var t1=g('bagT1'), t2=g('bagT2'), p1=g('bagClubs'), p2=g('bagSet');
+  function swapBag(clubs){
+    t1.classList.toggle('on',clubs); t2.classList.toggle('on',!clubs);
+    p1.classList.toggle('off',!clubs); p2.classList.toggle('off',clubs);
+    g('bagBody').scrollTop=0;
+  }
+  t1.addEventListener('click',function(){ swapBag(true); });
+  t2.addEventListener('click',function(){ swapBag(false); });
+  g('bBag').addEventListener('click',function(){ swapBag(true); });
+  var nw=g('bagNew'), nName=g('bagNewName'), nDist=g('bagNewDist');
+  g('bagAdd').addEventListener('click',function(){
+    nw.classList.toggle('hidden');
+    if(!nw.classList.contains('hidden')){ g('bagNewUnit').textContent=unite(); nName.focus(); }
+  });
+  g('bagNewOk').addEventListener('click',function(){
+    var n=(nName.value||'').trim(), d=Math.round(+nDist.value||0);
+    if(!n || !(d>0)) return;
+    try{
+      S.bag.push({ n:n, d:Math.max(0,Math.min(400, uInv(d))), on:true });
+      saveBag(); renderBag(); refresh();
+    }catch(e){ return; }
+    nName.value=''; nDist.value=''; nw.classList.add('hidden');
+  });
+
+  /* ---- réglages ---- */
+  function openSheet(el){ el.classList.add('on'); el.setAttribute('aria-hidden','false'); }
+  function closeSheet(el){ el.classList.remove('on'); el.setAttribute('aria-hidden','true'); }
+  g('btnSet').addEventListener('click',function(){ syncSet(); openSheet(setS); });
+  g('setBack').addEventListener('click',function(){ closeSheet(setS); });
+  g('aboutBack').addEventListener('click',function(){ closeSheet(abS); });
+  g('setAbout').addEventListener('click',function(){ openSheet(abS); });
+  g('setAcct').addEventListener('click',function(){ closeSheet(setS); g('btnAcct').click(); });
+  g('setBag').addEventListener('click',function(){ closeSheet(setS); ts.click(); });
+  function unite(){ return UNITE; }
+  function syncSet(){
+    var u=unite();
+    D.querySelectorAll('#setUnit button').forEach(function(b){ b.classList.toggle('on', b.dataset.u===u); });
+    var mode = localStorage.getItem('su.disp')||'all';
+    D.querySelectorAll('#setDisp button').forEach(function(b){ b.classList.toggle('on', b.dataset.d===mode); });
+    g('setVibe').checked = localStorage.getItem('su.vibe')!=='0';
+  }
+  D.querySelectorAll('#setUnit button').forEach(function(b){
+    b.addEventListener('click',function(){
+      var u=D.querySelector('#unitSeg button[data-u="'+b.dataset.u+'"]');
+      if(u) u.click();
+      setTimeout(syncSet,40);
+    });
+  });
+  function applyDisp(){
+    var centreOnly = (localStorage.getItem('su.disp')||'all')==='centre';
+    B.classList.toggle('disp-centre', centreOnly);
+  }
+  D.querySelectorAll('#setDisp button').forEach(function(b){
+    b.addEventListener('click',function(){
+      localStorage.setItem('su.disp', b.dataset.d);
+      syncSet(); applyDisp();
+      if(b.dataset.d==='centre'){ var s=D.querySelector('#seg button[data-tt="centre"]'); if(s) s.click(); }
+    });
+  });
+  g('setVibe').addEventListener('change',function(){
+    localStorage.setItem('su.vibe', g('setVibe').checked?'1':'0');
+  });
+  applyDisp(); syncSet();
+})();
+
 })();
 
 </script>
@@ -4842,7 +5258,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   }
   function charger(){
     if(loaded)return; loaded=true;
-    frame.src='score/index.html?embedded=1';
+    frame.src='score/beta2.html?embedded=1'+(window.SC_VIEW?('&view='+window.SC_VIEW):'');
   }
   /* Le bandeau n'existe que lorsque le Télémètre est affiché (pas sur l'écran de connexion). */
   function appliquer(){
@@ -4983,42 +5399,6 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   }
   paintText();
   appliquer();
-})();
-</script>
-<script>
-/* Bêta 2 : barre d'onglets Carte / Sac / Score. Elle pilote les fonctions existantes
-   (sac, feuille de score) sans les modifier. */
-(function(){
-  var D=document, B=D.body, $=function(i){return D.getElementById(i);};
-  var TX={fr:['Carte','Sac','Score'],en:['Map','Bag','Score'],es:['Mapa','Bolsa','Tarjeta'],de:['Karte','Tasche','Score']};
-  var t=TX[(typeof LANG!=='undefined'&&LANG)||'fr']||TX.fr;
-  $('tabMapT').textContent=t[0]; $('tabSacT').textContent=t[1]; $('tabScoreT').textContent=t[2];
-  var bag=$('bag'), tm=$('tabMap'), ts=$('tabSac'), tc=$('tabScore');
-  function bagOn(){return bag.classList.contains('on');}
-  function scOn(){return B.classList.contains('sc-vis');}
-  function paint(){
-    var b=bagOn(), s=scOn();
-    tm.classList.toggle('on',!b&&!s); ts.classList.toggle('on',b); tc.classList.toggle('on',s&&!b);
-  }
-  new MutationObserver(paint).observe(bag,{attributes:true,attributeFilter:['class']});
-  new MutationObserver(paint).observe(B,{attributes:true,attributeFilter:['class']});
-  function closeAll(){ if(bagOn())$('bagClose').click(); if(scOn())$('scClose').click(); }
-  tm.addEventListener('click',closeAll);
-  ts.addEventListener('click',function(){
-    if(bagOn())return;
-    if(scOn()){ $('scClose').click(); setTimeout(function(){ $('bBag').click(); },380); }
-    else $('bBag').click();
-  });
-  tc.addEventListener('click',function(){
-    if(scOn()&&!bagOn())return;
-    if(bagOn()){ $('bagClose').click(); setTimeout(function(){ $('scPeek').click(); },380); }
-    else $('scPeek').click();
-  });
-  /* Sous « Score » : le trou en cours, repris du bandeau d'origine */
-  var hole=$('scPeekHole'), sub=$('tabScoreSub');
-  function syncHole(){ var v=(hole.textContent||'').trim(); sub.textContent=(/\d/.test(v))?v:''; }
-  new MutationObserver(syncHole).observe(hole,{childList:true,characterData:true,subtree:true});
-  syncHole(); paint();
 })();
 </script>
 </body>
