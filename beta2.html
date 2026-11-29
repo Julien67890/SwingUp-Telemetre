@@ -5352,7 +5352,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
       g('tutoT').textContent=L_(st.t);
       g('tutoP').innerHTML=L_(st.p);
       var ad=(ADJ[lg]&&ADJ[lg][tutoI])||null, hl=ad?st.hl.map(function(r,k){ var d=ad[k]||[0,0,0,0]; return [r[0]+d[0],r[1]+d[1],r[2]+d[2],r[3]+d[3]]; }):st.hl;
-      g('tutoImg').innerHTML='<img alt="" src="assets/tuto/'+st.shot+'-'+lg+'.webp?v=3">'+overlay(hl,tutoI);
+      g('tutoImg').innerHTML='<img alt="" src="assets/tuto/'+st.shot+'-'+lg+'.webp?v=4">'+overlay(hl,tutoI);
       g('tutoDots').innerHTML=TUTO.map(function(_,i){ return '<i'+(i===tutoI?' class="on"':'')+'></i>'; }).join('');
       g('tutoPrev').classList.toggle('hide',tutoI===0);
       g('tutoNext').textContent=last?L_("C'est parti"):L_("Suivant");
