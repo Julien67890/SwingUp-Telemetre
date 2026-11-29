@@ -4906,8 +4906,8 @@ function consentBanner(){
 <script>
 /* Bêta 2 : l'onglet Stats du Télémètre demande l'écran des statistiques. */
 window.addEventListener('message', function(e){
-  if(e.data === 'su:stats'){ try{ openStats(); }catch(err){} }
-  if(e.data === 'su:score'){ try{ closeModal(); (S&&S.players)?openGame():show('setup'); }catch(err){} }
+  if(e.data === 'su:stats'){ try{ openStats(); }catch(err){} try{ parent.postMessage({su:'shown',view:'stats'},'*'); }catch(err){} }
+  if(e.data === 'su:score'){ try{ closeModal(); (S&&S.players)?openGame():show('setup'); }catch(err){} try{ parent.postMessage({su:'shown',view:'score'},'*'); }catch(err){} }
 });
 </script>
 </body>
