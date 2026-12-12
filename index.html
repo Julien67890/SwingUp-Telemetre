@@ -2971,39 +2971,81 @@ function setBase(fr, force){
   let tuileAvertie = false, erreurs = 0, tErr = null;
   if (!map.__ecouteZoom){ map.__ecouteZoom = true; map.on("zoomstart zoomend movestart", () => { map.__dernierZoom = Date.now(); }); }
   const calme = () => Date.now() - (map.__dernierZoom || 0) > 1500;
-  /* Échecs passagers de l'IGN (404/400 en quelques ms, puis 200 au nouvel essai) :
-     une tuile en échec est réessayée 2 fois (après 1 s, puis 2 s de plus) avant
-     d'être comptée comme perdue. Seul le fond IGN est concerné. */
-  const retenter = e => {
-    const t = e && e.tile;
-    if (kind !== "fr" || !t) return false;
-    const n = t.__essais || 0;
-    if (n >= 2) return false;
-    t.__essais = n + 1;
-    if (!t.__src0) t.__src0 = t.src;
-    setTimeout(() => {
-      if (!t.isConnected || !map.hasLayer(base)) return;       /* tuile retirée entre-temps */
-      t.src = t.__src0 + (t.__src0.indexOf("?") < 0 ? "?" : "&") + "essai=" + t.__essais;
-    }, n === 0 ? 1000 : 2000);
-    return true;
+  /* Tuiles en échec (l'IGN renvoie par moments un 404 sur une tuile qui
+     existe) : 1) on affiche tout de suite le morceau correspondant d'une
+     tuile de niveau inférieur, agrandie, au lieu d'un carré noir ;
+     2) on redemande la vraie tuile (1, 3, 8 puis toutes les 20 s, 8 essais)
+     tant qu'elle est à l'écran, et elle remplace l'image floue. */
+  const couche = base, modele = baseUrl(kind);
+  const DELAIS = [1000, 3000, 8000, 20000], ESSAIS_MAX = 8;
+  const adresse = (c, z, x, y) => L.Util.template(modele, { s:couche._getSubdomain(c), z, x, y });
+  const charger = src => new Promise((ok, ko) => {
+    const i = new Image(); i.crossOrigin = "anonymous";
+    i.onload = () => ok(i); i.onerror = ko; i.src = src;
+  });
+  const vivante = t => t.isConnected && map.hasLayer(couche);
+  /* n = nombre de niveaux au-dessus (0 : la tuile elle-même). */
+  const peindre = (t, c, img, n) => {
+    const f = 1 << n, w = img.naturalWidth, s = w / f;
+    const cv = document.createElement("canvas"); cv.width = cv.height = w;
+    cv.getContext("2d").drawImage(img, (c.x % f) * s, (c.y % f) * s, s, s, 0, 0, w, w);
+    t.src = cv.toDataURL("image/jpeg", 0.92);
   };
-  base.on("tileerror", e => {
-    if (retenter(e)) return;
+  const secours = async (t, c) => {
+    for (let n = 1; n <= 3 && c.z - n >= 0; n++){
+      const f = 1 << n;
+      try{
+        const img = await charger(adresse(c, c.z - n, Math.floor(c.x / f), Math.floor(c.y / f)));
+        if (vivante(t) && !t.__net) peindre(t, c, img, n);
+        return true;
+      }catch(e){}
+    }
+    return false;
+  };
+  const retenter = (t, c, n) => {
+    if (n >= ESSAIS_MAX) return;
+    setTimeout(async () => {
+      if (!vivante(t)) return;
+      /* « essai » contourne une erreur gardée en cache ; le service worker le retire de sa clé. */
+      const src = adresse(c, c.z, c.x, c.y) + (kind === "fr" ? "&essai=" + (n + 1) : "");
+      try{
+        const img = await charger(src);
+        if (!vivante(t)) return;
+        t.__net = true; peindre(t, c, img, 0);
+        arrivee();
+        if (kind === "sat") quotaSatCompter(c);
+      }catch(e){ retenter(t, c, n + 1); }
+    }, DELAIS[Math.min(n, DELAIS.length - 1)]);
+  };
+  /* Avertissement : seulement si même l'image de secours est introuvable. */
+  const signaler = () => {
     if (tuileAvertie || !calme()) return;
     erreurs++;
     if (tErr) return;
     tErr = setTimeout(() => {
       tErr = null;
-      if (erreurs >= 3 && calme() && !tuileAvertie && map.hasLayer(base)){
+      if (erreurs >= 3 && calme() && !tuileAvertie && map.hasLayer(couche)){
         tuileAvertie = true;
         warn(L_("Imagerie satellite temporairement indisponible."));
       }
       erreurs = 0;
     }, 6000);
-  });
-  base.on("tileload", e => {
+  };
+  const arrivee = () => {
     erreurs = 0; if (tErr){ clearTimeout(tErr); tErr = null; }
     if (tuileAvertie){ tuileAvertie = false; if (typeof hideWarn === "function") hideWarn(); }
+  };
+  couche.on("tileerror", async e => {
+    const t = e.tile;
+    if (!t || t.__gere) return;
+    t.__gere = true;
+    const c = { x:e.coords.x, y:e.coords.y, z:e.coords.z };
+    retenter(t, c, 0);
+    if (!(await secours(t, c)) && vivante(t) && !t.__net) signaler();
+  });
+  couche.on("tileload", e => {
+    if (e.tile.src.startsWith("data:")) return;  /* image peinte ci-dessus */
+    arrivee();
     if (kind === "sat") quotaSatCompter(e.coords);
   });
   $("attrib").innerHTML = kind === "fr"
