@@ -2481,7 +2481,7 @@ function ecranCompte(){
   const up=$id('mUp'); if(up)up.onclick=()=>{closeModal();ecranPremium();};
   const po=$id('mPortal'); if(po)po.onclick=openPortal;
   const cl=$id('mClose'); if(cl)cl.onclick=closeModal;
-  const si=$id('mIn'); if(si)si.onclick=()=>{closeModal();invite=false;Store.del('invite');$id('app').classList.add('hidden');$id('auth').classList.remove('hidden');};
+  const si=$id('mIn'); if(si)si.onclick=()=>{closeModal();if(typeof mettreDeCoteTraces==='function')mettreDeCoteTraces();invite=false;Store.del('invite');$id('app').classList.add('hidden');$id('auth').classList.remove('hidden');};
   const lo=$id('mLogout'); if(lo)lo.onclick=async()=>{closeModal();try{await auth.signOut();}catch(e){}location.reload();};
   const okb=$id('mOk');
   if(okb)okb.onclick=async()=>{
@@ -2576,6 +2576,7 @@ function initConsentement(){
 /* ---------- démarrage ---------- */
 /* Retour à l'écran de connexion, onglet inscription (depuis le mode invité). */
 function ouvrirInscription(){
+  if(typeof mettreDeCoteTraces==='function')mettreDeCoteTraces();
   closeModal(); invite=false; Store.del('invite');
   $id('app').classList.add('hidden'); $id('auth').classList.remove('hidden');
   modeSignup=true; majOngletsAuth();
@@ -2678,6 +2679,7 @@ document.addEventListener('DOMContentLoaded',()=>{
          réabonner sur un autre appareil ne doit jamais perdre ses greens. */
       restaurerAchatsPlay().then(purgerGreensExpires);
       if(!cree) entrerDansApp(); else { majCompteUI(); if(typeof rechargerGreens==='function')rechargerGreens(); }
+      if(typeof reprendreTraces==='function')reprendreTraces();
       afterCheckout();
       if(typeof majBandeauFree==='function')majBandeauFree();
       if(typeof pullGreens==='function')await pullGreens();
@@ -4190,6 +4192,8 @@ function majBandeauFree(){
     montrerBandeau(bar);
     return;
   }
+  /* Rien de tracé, rien à perdre : pas de bandeau à l'ouverture. */
+  if (!tracesNonGardes()){ bar.classList.add("hidden"); return; }
   titre.textContent = L_("Greens non conservés");
   if (typeof currentUser === "undefined" || !currentUser){
     $("freeSub").textContent = L_("Sans compte, tes greens ne seront pas sauvegardés");
@@ -4202,6 +4206,62 @@ function majBandeauFree(){
   montrerBandeau(bar);
 }
 window.majBandeauFree = majBandeauFree;
+
+/* ---------- quitter l'app avec des tracés non gardés ----------
+   Au premier tracé, une étape est ajoutée à l'historique : le bouton Retour
+   d'Android affiche alors un avertissement au lieu de fermer l'app, et un
+   second Retour la ferme. Le bouton Accueil et la fermeture depuis les applis
+   récentes ne peuvent pas être interceptés par une page web : pour eux, le
+   bandeau ci-dessus prévient dès le premier tracé. */
+function tracesNonGardes(){
+  if (peutSauvegarderCloud()) return false;
+  return S.greens.some(g => g.src === "draw")
+    || Object.values(S.zones||{}).some(z => z && z.p && z.p.length);
+}
+let garde = false;
+function poserGarde(){
+  if (garde || !tracesNonGardes()) return;
+  garde = true;
+  try{ history.pushState({garde:1}, ""); }catch(e){}
+}
+window.addEventListener("popstate", () => {
+  const st = history.state;
+  if (!garde || (st && (st.garde || st.bag || st.scSheet))) return;
+  garde = false;
+  if (!tracesNonGardes() || $("app").classList.contains("hidden")) return;
+  const compte = !!currentUser;
+  const n = S.greens.filter(g => g.src === "draw").length;
+  openModal('<h3>'+esc(compte ? L_("Greens non conservés") : L_("Sans compte, tes greens ne sont pas gardés"))+'</h3>'
+    +'<p class="txt">'+esc(compte ? L_("{n} tracé(s) perdu(s) à la fermeture. Premium les conserve.",{n:n})
+      : L_("Les greens et les zones que tu traces disparaissent à la fermeture de l'app. Crée un compte gratuit : ils seront sauvegardés sur tous tes appareils."))+'</p>'
+    +(compte ? '' : '<p class="txt">'+esc(L_("1 mois de sauvegarde offert à la création du compte."))+'</p>')
+    +'<p class="txt"><b>'+esc(L_("Pour quitter quand même, appuie encore sur Retour."))+'</b></p>'
+    +'<div class="row"><button class="btn btn-ghost" id="qtRester">'+esc(L_("Rester"))+'</button>'
+    +'<button class="btn btn-primary" id="qtCompte">'+esc(compte ? L_("Débloquer") : L_("Créer un compte"))+'</button></div>');
+  $("qtRester").onclick = () => { closeModal(); poserGarde(); };
+  $("qtCompte").onclick = () => { closeModal(); poserGarde(); if (compte) ecranPremium(); else ouvrirInscription(); };
+});
+$("overlay").addEventListener("click", e => { if (e.target.id === "overlay") poserGarde(); });
+
+/* Un invité qui crée un compte (ou se connecte) garde ce qu'il vient de
+   tracer : mis de côté le temps de l'inscription (24 h au plus, car elle peut
+   passer par un e-mail ou une redirection), puis repris et effacé. */
+const CLE_ATTENTE = "tracesAttente";
+window.mettreDeCoteTraces = () => {
+  if (currentUser || !tracesNonGardes()) return;
+  try{ Store.set(CLE_ATTENTE, JSON.stringify({ t:Date.now(), greens:serialiserGreens(), zones:S.zones })); }catch(e){}
+};
+window.reprendreTraces = () => {
+  let a = null;
+  try{ a = JSON.parse(Store.get(CLE_ATTENTE)); }catch(e){}
+  Store.del(CLE_ATTENTE);
+  if (!a || !(Date.now() - a.t < 864e5)) return;
+  const vus = new Set(S.greens.map(g => g.id));
+  for (const g of a.greens||[]) if (!vus.has(g.id)) S.greens.push({ ...g, src:"draw", mk:g.mk||"draw" });
+  for (const [id, z] of Object.entries(a.zones||{})) if (!S.zones[id]) S.zones[id] = z;
+  writeCustom(); storeZones();
+  if (map){ drawGreens(); refresh(); }
+};
 
 /* ---------- synchronisation cloud ----------
    Un document par parcours sous users/{uid}/courses/{id} : le document
@@ -4340,7 +4400,7 @@ async function saveGreen(coords, meta){
   S.hideId = null;
   const g = { id:"c"+Date.now(), name, coords, src:"draw", mk:(meta&&meta.mk)||"draw",
               c:(meta&&meta.c)||null, r:(meta&&meta.r)||null };
-  S.greens.push(g); S.sel = g; writeCustom();
+  S.greens.push(g); S.sel = g; writeCustom(); poserGarde();
   if (zKeep && zKeep.length) setZones(g, zKeep);
   drawGreens(); refresh();
   return true;
@@ -4743,7 +4803,7 @@ function setZones(g, pts){
   pts = pts.slice().sort((a, b) => zDist(b, gc) - zDist(a, gc));
   S.zones[g.id] = { c:greenCourseId(g), p:pts };
   S.zTgt = null;
-  storeZones(); pushGreens();
+  storeZones(); pushGreens(); poserGarde();
 }
 /* Zones encore devant le joueur : celles plus proches du green que lui
    (avec ZPASS de marge). Une fois la balle jouée au-delà d'une zone,
@@ -5233,9 +5293,9 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
 (function(){
   var D=document, B=D.body, g=function(i){return D.getElementById(i);};
   var ADD={
-    en:{'Bêta 2':'Beta 2','TÉLÉMÈTRE • CARTE DE SCORE':'RANGEFINDER • SCORECARD','Centre':'Center','DÉTECTER':'DETECT','Mes clubs':'My clubs','Type de club (icône)':'Club type (icon)','Bois':'Wood','Hybride':'Hybrid','Fer':'Iron','Réglages':'Settings','Télémètre':'Rangefinder','Mon sac':'My bag','Carte de score':'Scorecard','Stats':'Stats','Votre compagnon golf':'Your golf companion','Ajouter un club':'Add a club','Ajouter':'Add','Nom du club':'Club name','Distance':'Distance','Retour':'Back','Unité de mesure':'Units','Affichage des distances':'Distance display','Avant / Centre / Arrière':'Front / Centre / Back','Uniquement centre':'Centre only','Vibration':'Vibration','Mon compte':'My account','À propos':'About','Supprimer mon compte':'Delete my account','Votre compagnon idéal pour profiter pleinement de vos parties de golf.':'The ideal companion to get the most out of your rounds of golf.'},
-    es:{'Bêta 2':'Beta 2','TÉLÉMÈTRE • CARTE DE SCORE':'TELÉMETRO • TARJETA','Centre':'Centro','DÉTECTER':'DETECTAR','Mes clubs':'Mis palos','Type de club (icône)':'Tipo de palo (icono)','Bois':'Madera','Hybride':'Híbrido','Fer':'Hierro','Réglages':'Ajustes','Télémètre':'Telémetro','Mon sac':'Mi bolsa','Carte de score':'Tarjeta','Stats':'Estad.','Votre compagnon golf':'Tu compañero de golf','Ajouter un club':'Añadir un palo','Ajouter':'Añadir','Nom du club':'Nombre del palo','Distance':'Distancia','Retour':'Volver','Unité de mesure':'Unidad de medida','Affichage des distances':'Mostrar distancias','Avant / Centre / Arrière':'Delante / Centro / Detrás','Uniquement centre':'Solo centro','Vibration':'Vibración','Mon compte':'Mi cuenta','À propos':'Acerca de','Supprimer mon compte':'Eliminar mi cuenta','Votre compagnon idéal pour profiter pleinement de vos parties de golf.':'El compañero ideal para disfrutar al máximo de tus partidas de golf.'},
-    de:{'Bêta 2':'Beta 2','TÉLÉMÈTRE • CARTE DE SCORE':'ENTFERNUNG • SCOREKARTE','Centre':'Mitte','DÉTECTER':'ERKENNEN','Mes clubs':'Meine Schläger','Type de club (icône)':'Schlägertyp (Symbol)','Bois':'Holz','Hybride':'Hybrid','Fer':'Eisen','Réglages':'Einstellungen','Télémètre':'Entfernungsmesser','Mon sac':'Mein Bag','Carte de score':'Scorekarte','Stats':'Stats','Votre compagnon golf':'Dein Golf-Begleiter','Ajouter un club':'Schläger hinzufügen','Ajouter':'Hinzufügen','Nom du club':'Name des Schlägers','Distance':'Distanz','Retour':'Zurück','Unité de mesure':'Maßeinheit','Affichage des distances':'Distanzanzeige','Avant / Centre / Arrière':'Vorn / Mitte / Hinten','Uniquement centre':'Nur Mitte','Vibration':'Vibration','Mon compte':'Mein Konto','À propos':'Über','Supprimer mon compte':'Mein Konto löschen','Votre compagnon idéal pour profiter pleinement de vos parties de golf.':'Der ideale Begleiter, um deine Golfrunden voll auszukosten.'}};
+    en:{'Rester':'Stay','Pour quitter quand même, appuie encore sur Retour.':'To leave anyway, press Back again.','Bêta 2':'Beta 2','TÉLÉMÈTRE • CARTE DE SCORE':'RANGEFINDER • SCORECARD','Centre':'Center','DÉTECTER':'DETECT','Mes clubs':'My clubs','Type de club (icône)':'Club type (icon)','Bois':'Wood','Hybride':'Hybrid','Fer':'Iron','Réglages':'Settings','Télémètre':'Rangefinder','Mon sac':'My bag','Carte de score':'Scorecard','Stats':'Stats','Votre compagnon golf':'Your golf companion','Ajouter un club':'Add a club','Ajouter':'Add','Nom du club':'Club name','Distance':'Distance','Retour':'Back','Unité de mesure':'Units','Affichage des distances':'Distance display','Avant / Centre / Arrière':'Front / Centre / Back','Uniquement centre':'Centre only','Vibration':'Vibration','Mon compte':'My account','À propos':'About','Supprimer mon compte':'Delete my account','Votre compagnon idéal pour profiter pleinement de vos parties de golf.':'The ideal companion to get the most out of your rounds of golf.'},
+    es:{'Rester':'Quedarme','Pour quitter quand même, appuie encore sur Retour.':'Para salir de todos modos, pulsa Atrás otra vez.','Bêta 2':'Beta 2','TÉLÉMÈTRE • CARTE DE SCORE':'TELÉMETRO • TARJETA','Centre':'Centro','DÉTECTER':'DETECTAR','Mes clubs':'Mis palos','Type de club (icône)':'Tipo de palo (icono)','Bois':'Madera','Hybride':'Híbrido','Fer':'Hierro','Réglages':'Ajustes','Télémètre':'Telémetro','Mon sac':'Mi bolsa','Carte de score':'Tarjeta','Stats':'Estad.','Votre compagnon golf':'Tu compañero de golf','Ajouter un club':'Añadir un palo','Ajouter':'Añadir','Nom du club':'Nombre del palo','Distance':'Distancia','Retour':'Volver','Unité de mesure':'Unidad de medida','Affichage des distances':'Mostrar distancias','Avant / Centre / Arrière':'Delante / Centro / Detrás','Uniquement centre':'Solo centro','Vibration':'Vibración','Mon compte':'Mi cuenta','À propos':'Acerca de','Supprimer mon compte':'Eliminar mi cuenta','Votre compagnon idéal pour profiter pleinement de vos parties de golf.':'El compañero ideal para disfrutar al máximo de tus partidas de golf.'},
+    de:{'Rester':'Bleiben','Pour quitter quand même, appuie encore sur Retour.':'Zum Beenden noch einmal auf Zurück tippen.','Bêta 2':'Beta 2','TÉLÉMÈTRE • CARTE DE SCORE':'ENTFERNUNG • SCOREKARTE','Centre':'Mitte','DÉTECTER':'ERKENNEN','Mes clubs':'Meine Schläger','Type de club (icône)':'Schlägertyp (Symbol)','Bois':'Holz','Hybride':'Hybrid','Fer':'Eisen','Réglages':'Einstellungen','Télémètre':'Entfernungsmesser','Mon sac':'Mein Bag','Carte de score':'Scorekarte','Stats':'Stats','Votre compagnon golf':'Dein Golf-Begleiter','Ajouter un club':'Schläger hinzufügen','Ajouter':'Hinzufügen','Nom du club':'Name des Schlägers','Distance':'Distanz','Retour':'Zurück','Unité de mesure':'Maßeinheit','Affichage des distances':'Distanzanzeige','Avant / Centre / Arrière':'Vorn / Mitte / Hinten','Uniquement centre':'Nur Mitte','Vibration':'Vibration','Mon compte':'Mein Konto','À propos':'Über','Supprimer mon compte':'Mein Konto löschen','Votre compagnon idéal pour profiter pleinement de vos parties de golf.':'Der ideale Begleiter, um deine Golfrunden voll auszukosten.'}};
   try{ for(var l in ADD){ if(!LANGS[l])LANGS[l]={}; for(var k in ADD[l]) if(!(k in LANGS[l]))LANGS[l][k]=ADD[l][k]; } }catch(e){}
   function tr(s){ try{ return T(s); }catch(e){ return s; } }
   ['tabMapT','Télémètre','tabSacT','Mon sac','tabScoreT','Carte de score','tabStatsT','Stats'].forEach(function(v,i,a){
