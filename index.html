@@ -429,7 +429,7 @@ body.tuto-on #consent,body.tuto-on #freeBar{display:none!important}
   background:rgba(19,54,31,.94);color:var(--cream);font-size:.85rem;font-weight:500;padding:11px 20px;border-radius:999px;
   z-index:1100;opacity:0;pointer-events:none;transition:all .3s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-#consent{position:fixed;left:0;right:0;bottom:0;z-index:990;background:var(--cream);padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -18px 40px -18px rgba(8,30,18,.6)}
+#consent{position:fixed;left:0;right:0;bottom:0;z-index:1150;background:var(--cream);padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -18px 40px -18px rgba(8,30,18,.6)}
 #consent .in{max-width:560px;margin:0 auto}
 #consent p{font-size:.82rem;line-height:1.5;color:#5a5848}
 #consent .row{display:flex;gap:9px;margin-top:12px}
@@ -813,7 +813,7 @@ body.has-peek #app{height:calc(100dvh - var(--tab-h))}
 .subline.on{background:var(--soft2);box-shadow:0 0 0 1.5px var(--lime)}
 #askChips button{border:0;background:var(--paper);border-radius:999px;box-shadow:0 2px 8px -6px rgba(0,0,0,.4)}
 .toast{bottom:calc(var(--tab-h) + 18px);background:rgba(4,25,14,.95);border-radius:999px}
-#consent{background:var(--cream);border-radius:22px 22px 0 0;z-index:990}
+#consent{background:var(--cream);border-radius:22px 22px 0 0;z-index:1150}
 #tutoCard{border-radius:22px;background:var(--cream)}
 #tutoCard h3{font-weight:800;color:var(--d1)}
 #tutoCard .k{color:var(--d3);font-weight:800}
@@ -1200,9 +1200,9 @@ body.areamode #bCancel{display:none!important}
   </div>
   <div class="shBody">
     <div class="abouthead">
-      <div class="mark"><svg class="sulogo-h" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 692 262" role="img" aria-labelledby="title desc"> <title id="title">SwingUp</title><desc id="desc">Logo SwingUp avec silhouette stylisée d'un golfeur et arc vert.</desc> <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#80C936"/><stop offset="1" stop-color="#126438"/></linearGradient></defs> <g transform="translate(24 8)"> <path d="M58 148 A112 112 0 0 1 270 74" fill="none" stroke="url(#g)" stroke-width="15" stroke-linecap="round"/> <circle cx="185" cy="73" r="9" fill="#073D25"/> <path d="M181 82 L151 121 L168 139 L195 117 L217 139 L237 130 L208 97 L190 93 Z" fill="#073D25"/> <path d="M151 121 L128 169 L146 175 L174 140" fill="#073D25"/> <path d="M216 139 L212 183 L238 183 L243 132" fill="#073D25"/> <path d="M184 91 L253 48" stroke="#073D25" stroke-width="7" stroke-linecap="round"/> <path d="M253 48 L270 36" stroke="#073D25" stroke-width="3" stroke-linecap="round"/> <path d="M120 173 L112 194 M235 182 L243 197" stroke="#073D25" stroke-width="9" stroke-linecap="round"/> </g> <text x="300" y="156" font-family="Montserrat,Arial,sans-serif" font-size="94" font-weight="800" letter-spacing="-5" fill="#073D25">Swing</text> <text x="548" y="156" font-family="Montserrat,Arial,sans-serif" font-size="94" font-weight="800" letter-spacing="-5" fill="#80C936">Up</text> <path d="M305 188 H610" stroke="#80C936" stroke-width="5" stroke-linecap="round"/> <text x="457" y="225" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-size="22" font-weight="600" letter-spacing="3" fill="#073D25">TÉLÉMÈTRE • CARTE DE SCORE</text> </svg></div>
+      <div class="mark"><svg class="sulogo-h" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 692 262" role="img" aria-labelledby="title desc"> <title id="title">SwingUp</title><desc id="desc">Logo SwingUp avec silhouette stylisée d'un golfeur et arc vert.</desc> <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#80C936"/><stop offset="1" stop-color="#126438"/></linearGradient></defs> <g transform="translate(24 8)"> <path d="M58 148 A112 112 0 0 1 270 74" fill="none" stroke="url(#g)" stroke-width="15" stroke-linecap="round"/> <circle cx="185" cy="73" r="9" fill="#073D25"/> <path d="M181 82 L151 121 L168 139 L195 117 L217 139 L237 130 L208 97 L190 93 Z" fill="#073D25"/> <path d="M151 121 L128 169 L146 175 L174 140" fill="#073D25"/> <path d="M216 139 L212 183 L238 183 L243 132" fill="#073D25"/> <path d="M184 91 L253 48" stroke="#073D25" stroke-width="7" stroke-linecap="round"/> <path d="M253 48 L270 36" stroke="#073D25" stroke-width="3" stroke-linecap="round"/> <path d="M120 173 L112 194 M235 182 L243 197" stroke="#073D25" stroke-width="9" stroke-linecap="round"/> </g> <text x="300" y="156" font-family="Montserrat,Arial,sans-serif" font-size="94" font-weight="800" letter-spacing="-5" fill="#073D25">Swing</text> <text x="548" y="156" font-family="Montserrat,Arial,sans-serif" font-size="94" font-weight="800" letter-spacing="-5" fill="#80C936">Up</text> <path d="M305 188 H610" stroke="#80C936" stroke-width="5" stroke-linecap="round"/> <text x="457" y="225" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-size="22" font-weight="600" letter-spacing="3" fill="#073D25" data-t>TÉLÉMÈTRE • CARTE DE SCORE</text> </svg></div>
       <h3>Swing<em>Up</em></h3>
-      <div class="ver" id="aboutVer">Bêta 2</div>
+      <div class="ver" id="aboutVer" data-t>Bêta 2</div>
       <p data-t>Votre compagnon idéal pour profiter pleinement de vos parties de golf.</p>
     </div>
     <a class="linkrow" href="confidentialite.html" target="_blank" rel="noopener"><b data-t>Politique de confidentialité</b></a>
@@ -2029,6 +2029,8 @@ function appliquerLangue(){
   $id('auEmail').placeholder=T('Adresse e-mail');
   $id('auPass').placeholder=T('Mot de passe');
   $id('askInput').placeholder=T('Nom du trou');
+  $id('bagNewName').placeholder=T('Nom du club');
+  $id('auEye').setAttribute('aria-label',T($id('auPass').type==='password'?'Afficher le mot de passe':'Masquer le mot de passe'));
   $id('privLink').href=PAGE_POLITIQUE();
   if(typeof rafraichirCarte==='function')rafraichirCarte();
 }
@@ -2521,7 +2523,7 @@ function ecranSuppression(){
   $id('mNo').onclick=closeModal;
   if($id('mPlay'))$id('mPlay').onclick=openPortal;
   $id('mYes').onclick=async()=>{
-    const nettoyerLocal=uid=>{ Store.del(premKey()); Store.del('created_'+uid); Store.del('sessionUid');
+    const nettoyerLocal=uid=>{ Store.del(premKey()); Store.del('created_'+uid); Store.del('sessionUid'); Store.del('dejaCompte');
       try{ Object.keys(localStorage).filter(k=>k.indexOf('sc.')===0&&k.slice(-(uid.length+1))===':'+uid).forEach(k=>localStorage.removeItem(k)); }catch(_){} };
     /* 1. Voie normale : le serveur efface tout, y compris l'état d'abonnement
        et les liens d'achat que le client n'a pas le droit de toucher. */
@@ -2643,6 +2645,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   /* Au retour d'une redirection Google, on n'affiche pas l'écran de
      connexion : onAuthStateChanged va basculer dans l'app tout seul. */
   const enRetour=Store.get('gRedirect')==='1';
+  /* Premier lancement : on entre directement dans l'app, sans compte. L'écran
+     de connexion reste proposé aux appareils où un compte a déjà été utilisé
+     (déconnexion, session expirée) et accessible depuis Mon compte. */
+  if(Store.get('invite')!=='1'&&!enRetour&&!Store.get('sessionUid')&&!Store.get('dejaCompte')) Store.set('invite','1');
   if(Store.get('invite')==='1'){ invite=true; entrerDansApp(); }
   else if(!enRetour&&!Store.get('sessionUid')){ $id('auth').classList.remove('hidden'); hideBoot(); }
   else if(!enRetour){
@@ -2654,6 +2660,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 
   auth.onAuthStateChanged(async u=>{
     currentUser=u||null;
+    if(u)Store.set('dejaCompte','1');
     if(u&&aVerifier(u)){ currentUser=null; ecranVerification(u); majCompteUI(); return; }
     if(u){
       invite=false; Store.del('invite');
@@ -5226,9 +5233,9 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
 (function(){
   var D=document, B=D.body, g=function(i){return D.getElementById(i);};
   var ADD={
-    en:{'Centre':'Center','DÉTECTER':'DETECT','Mes clubs':'My clubs','Type de club (icône)':'Club type (icon)','Bois':'Wood','Hybride':'Hybrid','Fer':'Iron','Réglages':'Settings','Télémètre':'Rangefinder','Mon sac':'My bag','Carte de score':'Scorecard','Stats':'Stats','Votre compagnon golf':'Your golf companion','Ajouter un club':'Add a club','Ajouter':'Add','Nom du club':'Club name','Distance':'Distance','Retour':'Back','Unité de mesure':'Units','Affichage des distances':'Distance display','Avant / Centre / Arrière':'Front / Centre / Back','Uniquement centre':'Centre only','Vibration':'Vibration','Mon compte':'My account','À propos':'About','Supprimer mon compte':'Delete my account','Votre compagnon idéal pour profiter pleinement de vos parties de golf.':'The ideal companion to get the most out of your rounds of golf.'},
-    es:{'Centre':'Centro','DÉTECTER':'DETECTAR','Mes clubs':'Mis palos','Type de club (icône)':'Tipo de palo (icono)','Bois':'Madera','Hybride':'Híbrido','Fer':'Hierro','Réglages':'Ajustes','Télémètre':'Telémetro','Mon sac':'Mi bolsa','Carte de score':'Tarjeta','Stats':'Estad.','Votre compagnon golf':'Tu compañero de golf','Ajouter un club':'Añadir un palo','Ajouter':'Añadir','Nom du club':'Nombre del palo','Distance':'Distancia','Retour':'Volver','Unité de mesure':'Unidad de medida','Affichage des distances':'Mostrar distancias','Avant / Centre / Arrière':'Delante / Centro / Detrás','Uniquement centre':'Solo centro','Vibration':'Vibración','Mon compte':'Mi cuenta','À propos':'Acerca de','Supprimer mon compte':'Eliminar mi cuenta','Votre compagnon idéal pour profiter pleinement de vos parties de golf.':'El compañero ideal para disfrutar al máximo de tus partidas de golf.'},
-    de:{'Centre':'Mitte','DÉTECTER':'ERKENNEN','Mes clubs':'Meine Schläger','Type de club (icône)':'Schlägertyp (Symbol)','Bois':'Holz','Hybride':'Hybrid','Fer':'Eisen','Réglages':'Einstellungen','Télémètre':'Entfernungsmesser','Mon sac':'Mein Bag','Carte de score':'Scorekarte','Stats':'Stats','Votre compagnon golf':'Dein Golf-Begleiter','Ajouter un club':'Schläger hinzufügen','Ajouter':'Hinzufügen','Nom du club':'Name des Schlägers','Distance':'Distanz','Retour':'Zurück','Unité de mesure':'Maßeinheit','Affichage des distances':'Distanzanzeige','Avant / Centre / Arrière':'Vorn / Mitte / Hinten','Uniquement centre':'Nur Mitte','Vibration':'Vibration','Mon compte':'Mein Konto','À propos':'Über','Supprimer mon compte':'Mein Konto löschen','Votre compagnon idéal pour profiter pleinement de vos parties de golf.':'Der ideale Begleiter, um deine Golfrunden voll auszukosten.'}};
+    en:{'Bêta 2':'Beta 2','TÉLÉMÈTRE • CARTE DE SCORE':'RANGEFINDER • SCORECARD','Centre':'Center','DÉTECTER':'DETECT','Mes clubs':'My clubs','Type de club (icône)':'Club type (icon)','Bois':'Wood','Hybride':'Hybrid','Fer':'Iron','Réglages':'Settings','Télémètre':'Rangefinder','Mon sac':'My bag','Carte de score':'Scorecard','Stats':'Stats','Votre compagnon golf':'Your golf companion','Ajouter un club':'Add a club','Ajouter':'Add','Nom du club':'Club name','Distance':'Distance','Retour':'Back','Unité de mesure':'Units','Affichage des distances':'Distance display','Avant / Centre / Arrière':'Front / Centre / Back','Uniquement centre':'Centre only','Vibration':'Vibration','Mon compte':'My account','À propos':'About','Supprimer mon compte':'Delete my account','Votre compagnon idéal pour profiter pleinement de vos parties de golf.':'The ideal companion to get the most out of your rounds of golf.'},
+    es:{'Bêta 2':'Beta 2','TÉLÉMÈTRE • CARTE DE SCORE':'TELÉMETRO • TARJETA','Centre':'Centro','DÉTECTER':'DETECTAR','Mes clubs':'Mis palos','Type de club (icône)':'Tipo de palo (icono)','Bois':'Madera','Hybride':'Híbrido','Fer':'Hierro','Réglages':'Ajustes','Télémètre':'Telémetro','Mon sac':'Mi bolsa','Carte de score':'Tarjeta','Stats':'Estad.','Votre compagnon golf':'Tu compañero de golf','Ajouter un club':'Añadir un palo','Ajouter':'Añadir','Nom du club':'Nombre del palo','Distance':'Distancia','Retour':'Volver','Unité de mesure':'Unidad de medida','Affichage des distances':'Mostrar distancias','Avant / Centre / Arrière':'Delante / Centro / Detrás','Uniquement centre':'Solo centro','Vibration':'Vibración','Mon compte':'Mi cuenta','À propos':'Acerca de','Supprimer mon compte':'Eliminar mi cuenta','Votre compagnon idéal pour profiter pleinement de vos parties de golf.':'El compañero ideal para disfrutar al máximo de tus partidas de golf.'},
+    de:{'Bêta 2':'Beta 2','TÉLÉMÈTRE • CARTE DE SCORE':'ENTFERNUNG • SCOREKARTE','Centre':'Mitte','DÉTECTER':'ERKENNEN','Mes clubs':'Meine Schläger','Type de club (icône)':'Schlägertyp (Symbol)','Bois':'Holz','Hybride':'Hybrid','Fer':'Eisen','Réglages':'Einstellungen','Télémètre':'Entfernungsmesser','Mon sac':'Mein Bag','Carte de score':'Scorekarte','Stats':'Stats','Votre compagnon golf':'Dein Golf-Begleiter','Ajouter un club':'Schläger hinzufügen','Ajouter':'Hinzufügen','Nom du club':'Name des Schlägers','Distance':'Distanz','Retour':'Zurück','Unité de mesure':'Maßeinheit','Affichage des distances':'Distanzanzeige','Avant / Centre / Arrière':'Vorn / Mitte / Hinten','Uniquement centre':'Nur Mitte','Vibration':'Vibration','Mon compte':'Mein Konto','À propos':'Über','Supprimer mon compte':'Mein Konto löschen','Votre compagnon idéal pour profiter pleinement de vos parties de golf.':'Der ideale Begleiter, um deine Golfrunden voll auszukosten.'}};
   try{ for(var l in ADD){ if(!LANGS[l])LANGS[l]={}; for(var k in ADD[l]) if(!(k in LANGS[l]))LANGS[l][k]=ADD[l][k]; } }catch(e){}
   function tr(s){ try{ return T(s); }catch(e){ return s; } }
   ['tabMapT','Télémètre','tabSacT','Mon sac','tabScoreT','Carte de score','tabStatsT','Stats'].forEach(function(v,i,a){
