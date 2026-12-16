@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>if(location.search.indexOf('embedded=1')!==-1){document.documentElement.classList.add('su-embedded');}</script>
+<script>if(location.search.indexOf('bag=1')!==-1){document.documentElement.classList.add('su-bag');}if(location.search.indexOf('embedded=1')!==-1){document.documentElement.classList.add('su-embedded');}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1b4332">
@@ -1299,6 +1299,16 @@ html.su-embedded table.score tbody .totcol,html.su-embedded table.score tr.prow.
 html.su-embedded #suSum .sumcards{gap:18px!important}
 html.su-embedded body,html.su-embedded body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html.su-embedded input,html.su-embedded textarea,html.su-embedded [contenteditable=true]{-webkit-user-select:text!important;user-select:text!important}
+
+/* ===== Bêta 4 : même charte que « Mon sac » : fond crème jusqu'au bord, sans image ni carte flottante ===== */
+html.su-bag,html.su-bag body{background:#F7F2E5!important}
+html.su-bag body::before{display:none!important}
+html.su-bag .app{max-width:560px;padding-left:16px!important;padding-right:16px!important;background:transparent!important}
+html.su-bag .subanner,html.su-bag .gbg{display:none!important}
+html.su-bag .surface{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+html.su-bag .hero{padding-left:0!important;padding-right:0!important}
+html.su-bag .gtitle h2,html.su-bag .gtitle h2 *{color:#13361f!important;text-shadow:none!important}
+html.su-bag .card-main,html.su-bag .resume,html.su-bag .scorecard,html.su-bag .recap9{box-shadow:none!important}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>

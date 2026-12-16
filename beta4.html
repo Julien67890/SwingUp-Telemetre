@@ -467,7 +467,7 @@ body.has-peek #app{height:calc(100dvh - var(--peek-h))}
 #scHead #scHeadT{font-family:var(--serif);font-weight:900;color:#fff;font-size:1.2rem;line-height:1;letter-spacing:-.01em}
 #scHead #scClose{position:absolute;right:-6px;top:50%;transform:translateY(-50%)}
 #scHead button{background:none;border:0;color:var(--cream);font-size:1.5rem;line-height:1;padding:0 6px;cursor:pointer}
-#scFrame{position:fixed;bottom:0;height:calc(88dvh - 44px);z-index:870;border:0;background:#0f2a1a;visibility:hidden}
+#scFrame{position:fixed;bottom:0;height:calc(88dvh - 44px);z-index:870;border:0;background:#F7F2E5;visibility:hidden}
 body.has-peek #scHead{display:block}
 body.sc-vis #scFrame{visibility:visible}
 #scHead,#scFrame,#scBack{will-change:transform,opacity}
@@ -5601,7 +5601,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   }
   function charger(){
     if(loaded)return; loaded=true;
-    frame.src='score/index.html?embedded=1'+(window.SC_VIEW?('&view='+window.SC_VIEW):'');
+    frame.src='score/index.html?embedded=1&bag=1'+(window.SC_VIEW?('&view='+window.SC_VIEW):'');
   }
   /* Le bandeau n'existe que lorsque le Télémètre est affiché (pas sur l'écran de connexion). */
   function appliquer(){
