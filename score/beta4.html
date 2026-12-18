@@ -1309,6 +1309,11 @@ html.su-bag .surface{background:transparent!important;border:0!important;box-sha
 html.su-bag .hero{padding-left:0!important;padding-right:0!important}
 html.su-bag .gtitle h2,html.su-bag .gtitle h2 *{color:#13361f!important;text-shadow:none!important}
 html.su-bag .card-main,html.su-bag .resume,html.su-bag .scorecard,html.su-bag .recap9{box-shadow:none!important}
+/* Reprendre la partie en cours : carte verte repérée, nettement distincte du formulaire de nouvelle partie */
+.resume .rtag{display:block;font-style:normal;font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#80C936;margin-bottom:3px}
+html.su-bag #resume{border:2px solid #80C936!important}
+html.su-bag #setup .badge{background:#e9f4d8;color:#073D25}
+.newnote{margin:10px 2px 0;text-align:center;font-size:.8rem;color:#6f6c5a}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
@@ -1409,12 +1414,13 @@ html.su-bag .card-main,html.su-bag .resume,html.su-bag .scorecard,html.su-bag .r
       <button class="btn btn-primary" id="btnStart">Commencer la partie
         <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
+      <p class="newnote hidden" id="newNote">Une nouvelle partie remplace la partie en cours.</p>
     </div>
   </div>
 
   <div class="resume hidden" id="resume">
     <div class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M12 8v4l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/></svg></div>
-    <div><b>Reprendre la partie</b><span id="resumeInfo"></span></div>
+    <div><em class="rtag">Partie en cours</em><b>Reprendre la partie</b><span id="resumeInfo"></span></div>
     <div class="arrow">›</div>
   </div>
 
@@ -1610,7 +1616,7 @@ en:{
 'Partie libre':'Casual round',
 'Parcours':'Layout',
 'Commencer la partie':'Start the round',
-'Reprendre la partie':'Resume round',
+'Reprendre la partie':'Resume round','Partie en cours':'Round in progress','Commencer une nouvelle partie':'Start a new round','Une nouvelle partie remplace la partie en cours.':'A new round replaces the round in progress.',
 'Statistiques':'Statistics',
 'Ta partie en cours reste sur cet appareil.':'Your round in progress stays on this device.',
 'Une fois enregistrée, elle est synchronisée sur ton compte.':'Once saved, it syncs to your account.',
@@ -1894,7 +1900,7 @@ es:{
 'Partie libre':'Partida libre',
 'Parcours':'Recorrido',
 'Commencer la partie':'Empezar la partida',
-'Reprendre la partie':'Reanudar la partida',
+'Reprendre la partie':'Reanudar la partida','Partie en cours':'Partida en curso','Commencer une nouvelle partie':'Empezar una partida nueva','Une nouvelle partie remplace la partie en cours.':'Una partida nueva sustituye a la partida en curso.',
 'Statistiques':'Estadísticas',
 'Ta partie en cours reste sur cet appareil.':'Tu partida en curso permanece en este dispositivo.',
 'Une fois enregistrée, elle est synchronisée sur ton compte.':'Una vez guardada, se sincroniza con tu cuenta.',
@@ -2178,7 +2184,7 @@ de:{
 'Partie libre':'Freie Runde',
 'Parcours':'Platz',
 'Commencer la partie':'Runde starten',
-'Reprendre la partie':'Runde fortsetzen',
+'Reprendre la partie':'Runde fortsetzen','Partie en cours':'Laufende Runde','Commencer une nouvelle partie':'Neue Runde starten','Une nouvelle partie remplace la partie en cours.':'Eine neue Runde ersetzt die laufende Runde.',
 'Statistiques':'Statistiken',
 'Ta partie en cours reste sur cet appareil.':'Deine laufende Runde bleibt auf diesem Gerät.',
 'Une fois enregistrée, elle est synchronisée sur ton compte.':'Nach dem Speichern wird sie mit deinem Konto synchronisiert.',
@@ -2969,7 +2975,11 @@ function refreshResume(){
   refreshStatsCard();renderNames();
   const saved=S||load();
   const box=$('#resume');
-  if(!saved||!saved.players){box.classList.add('hidden');return;}
+  const enCours=!!(saved&&saved.players);
+  const bs=$('#btnStart');
+  if(bs&&bs.firstChild&&bs.firstChild.nodeType===3)bs.firstChild.nodeValue=T(enCours?'Commencer une nouvelle partie':'Commencer la partie')+' ';
+  $('#newNote').classList.toggle('hidden',!enCours);
+  if(!enCours){box.classList.add('hidden');return;}
   box.classList.remove('hidden');
   const bits=[];
   if(saved.started)bits.push(dmy(saved.started));
