@@ -839,7 +839,6 @@ body.has-peek #app{height:calc(100dvh - var(--tab-h))}
   #clubRow{padding:7px 12px;margin-top:7px}
   #clubName{font-size:1.08rem}
   #clubIcon{width:27px;height:34px}#clubIcon svg{width:25px;height:33px}
-  #clubMeta{display:none}
   #hud button{padding:4px 9px;min-width:64px;border-radius:11px}
   #hud .hv{font-size:.84rem}
   .auth-head .mark{width:74px;height:74px}
@@ -981,6 +980,10 @@ input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text}
 body.areamode #bAreaNo,body.areamode #bAreaOk{display:inline-block}
 body.areamode #bCancel{display:none!important}
 #cElev.up b{color:#ff8fc2!important}
+
+/* v18 : carte de score et stats, fond crème sur toute la largeur comme « Mon sac » */
+#scBack.on{display:block!important;top:var(--hdr-h,64px);bottom:0;z-index:869;background:var(--cream);opacity:1!important;pointer-events:none}
+#scCover{background:var(--cream)}
 </style>
 </head>
 <body class="nogreen">
