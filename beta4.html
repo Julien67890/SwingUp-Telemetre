@@ -613,8 +613,8 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 .tool:active{background:var(--soft);transform:scale(.93)}
 .tool.armed{background:var(--lime);color:#073D25;box-shadow:0 0 0 3px rgba(128,201,54,.35),0 8px 18px -9px rgba(0,0,0,.6)}
 .tool.t-nav{background:rgba(255,255,255,.95);color:var(--d1)}
-.tool.t-area{background:#a6dfe9;color:#0e3a46;border:1.5px solid #fff}
-.tool.t-area.armed{background:#a6dfe9;color:#0e3a46;border-color:transparent;box-shadow:0 0 0 3px rgba(166,223,233,.4),0 8px 18px -9px rgba(0,0,0,.6)}
+.tool.t-area{background:#a6dfe9;color:#0e3a46;border:1.5px solid transparent;box-shadow:0 0 0 3px rgba(166,223,233,.3),0 0 16px 3px rgba(120,196,214,.55)}
+.tool.t-area.armed{background:#a6dfe9;color:#0e3a46;border-color:transparent;box-shadow:0 0 0 4px rgba(120,196,214,.45),0 0 20px 5px rgba(120,196,214,.7)}
 #bRot.follow{background:var(--lime);color:#073D25}
 #bRot.needs{border:2px dashed var(--lime)}
 
@@ -973,6 +973,7 @@ input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text}
 /* réglages : les lignes se répartissent sur toute la hauteur, espace constant avec la barre du bas */
 #setSheet .shBody{display:flex;flex-direction:column;padding-bottom:12px!important}
 #setSheet .shBody>.swrow,#setSheet .shBody>.linkrow{flex:1 1 0;min-height:60px;max-height:112px}
+#setSheet .shBody>.swrow:has(#setVibe){flex:0 0 auto;min-height:0;max-height:none;padding-top:10px;padding-bottom:10px}
 #setSheet .shBody>.linkrow:last-child{margin-bottom:0}
 
 /* v17 : barre zones */
@@ -991,11 +992,12 @@ body.areamode #bCancel{display:none!important}
 #setSheet .acctcard .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 #setSheet .acctcard .tx b{font-size:1.02rem;font-weight:800;color:#073D25}
 #setSheet .acctcard small{font-size:.78rem;color:#6d6a58;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#setSheet .setlinks{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:4px 6px 0}
-#setSheet .txtlink{background:none;border:0;padding:9px 0;font-family:inherit;font-size:.94rem;font-weight:600;color:#073D25;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:pointer;text-align:left}
+#setSheet .setlinks{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 6px 0}
+#setSheet .txtlink{background:none;border:0;padding:9px 0;font-family:inherit;font-size:.94rem;font-weight:600;color:#073D25;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:pointer;text-align:center}
 #setSheet .txtlink:active{opacity:.6}
 /* Connexion : « Essayer sans compte » est un vrai bouton, « Mot de passe oublié » reste un lien discret */
 #btnSkip{width:100%;margin-top:12px}
+#btnAuth{border:1.5px solid rgba(255,255,255,.55)}
 #btnReset{font-weight:500;font-size:.85rem;text-decoration:underline;margin-top:16px}
 </style>
 </head>

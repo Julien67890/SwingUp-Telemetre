@@ -1323,6 +1323,9 @@ html.su-bag #setup .badge{background:#e9f4d8;color:#073D25}
 html.su-bag .app:has(#stats:not(.hidden)){max-width:760px;padding-left:8px!important;padding-right:8px!important}
 html.su-bag #stats>#stBody{margin:0!important}
 html.su-bag #stats{padding-left:0!important;padding-right:0!important}
+
+/* Saisie des noms de joueurs : angles droits, sans arrondis */
+html.su-bag .nrow,html.su-bag .nrow .pip,html.su-bag .nrow .pickbtn,html.su-bag .nrow input,.nrow,.nrow .pip,.nrow .pickbtn,.nrow input{border-radius:0!important}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
@@ -3926,13 +3929,15 @@ async function recapBlob(){
   try{await document.fonts.ready;}catch(e){}
   /* Le canevas ne comprend pas var(--serif) : on lit la valeur réelle
      de la variable CSS, avec un repli si elle est indisponible. */
-  const F=(getComputedStyle(document.documentElement).getPropertyValue('--serif')||'').trim()
-          ||"'Playfair Display',Georgia,serif";
-  const O="'Outfit',system-ui,sans-serif";
+  const F="'Montserrat','Outfit',system-ui,sans-serif";
+  const O="'Outfit','Montserrat',system-ui,sans-serif";
+  try{await Promise.all(['500 16px','700 16px','800 16px','900 16px'].map(f=>document.fonts.load(f+' Montserrat')).concat(['500 16px','700 16px'].map(f=>document.fonts.load(f+' Outfit'))));}catch(e){}
+  /* Notre logo (le même que dans l'en-tête de l'app) */
+  const logo=await new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src='icons/icon-192.png';});
   const NH=S.holes, players=S.players;
   const PAD=36, NAMEW=176, TOTW=120;
   const cellW=NH>18?46:(NH>12?54:64);
-  const rowH=56, headH=228, gapT=30, legH=56, footH=88;
+  const rowH=56, headH=252, gapT=30, legH=56, footH=104;
   const tableW=NAMEW+NH*cellW+TOTW;
   const W=PAD*2+tableW;
   const rows=2+players.length;
@@ -3951,27 +3956,34 @@ async function recapBlob(){
   const ctx=cvs.getContext('2d');ctx.scale(k*scale,k*scale);
 
   /* Fond crème : la surface de référence de l'app. */
-  ctx.fillStyle='#f6f3e9';ctx.fillRect(0,0,W,HT);
+  ctx.fillStyle='#F7F2E5';ctx.fillRect(0,0,W,HT);
 
-  /* Bandeau vert profond, comme l'en-tête de l'app. */
-  const g=ctx.createLinearGradient(0,0,W,headH);
-  g.addColorStop(0,'#1b4332');g.addColorStop(.55,'#16402a');g.addColorStop(1,'#0f2a1a');
+  /* Bandeau vert forêt de la nouvelle charte, avec notre logo. */
+  const g=ctx.createLinearGradient(0,0,0,headH);
+  g.addColorStop(0,'#0a4a2c');g.addColorStop(1,'#073D25');
   ctx.fillStyle=g;ctx.fillRect(0,0,W,headH);
-  ctx.fillStyle='rgba(116,198,157,.5)';ctx.fillRect(0,headH-3,W,3);
+  ctx.fillStyle='#80C936';ctx.fillRect(0,headH-5,W,5);
 
   ctx.textBaseline='alphabetic';
 
-  /* Marque, centrée au-dessus du titre. */
-  ctx.font='900 54px '+F;
-  const bn='SwingUp', bw=ctx.measureText(bn).width, bs=60, bg=18;
-  const bx=(W-(bs+bg+bw))/2;
-  drawFlag(ctx,bx,24,bs,'#f6f3e9');
-  ctx.textAlign='left';ctx.fillStyle='#f6f3e9';
-  ctx.fillText(bn,bx+bs+bg,72);
+  /* Logo rond, centré, avec un léger halo. */
+  const LS=104, lx0=(W-LS)/2, ly0=20;
+  if(logo){
+    ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=22;ctx.shadowOffsetY=6;
+    ctx.drawImage(logo,lx0,ly0,LS,LS);ctx.restore();
+  }else{
+    drawFlag(ctx,(W-60)/2,ly0+20,60,'#F7F2E5');
+  }
+
+  /* Marque, en petites capitales vertes. */
+  ctx.textAlign='center';ctx.font='800 15px '+F;ctx.fillStyle='#80C936';
+  if('letterSpacing' in ctx)ctx.letterSpacing='5px';
+  ctx.fillText('SWINGUP',W/2+2,ly0+LS+26);
+  if('letterSpacing' in ctx)ctx.letterSpacing='0px';
 
   /* Titre : le nom du parcours prend la vedette. */
-  ctx.textAlign='center';ctx.font='900 38px '+F;ctx.fillStyle='#f6f3e9';
-  ctx.fillText(ellipsize(ctx,S.courseName||'Carte de score',W-PAD*2),W/2,158);
+  ctx.textAlign='center';ctx.font='800 36px '+F;ctx.fillStyle='#ffffff';
+  ctx.fillText(ellipsize(ctx,S.courseName||'Carte de score',W-PAD*2),W/2,ly0+LS+72);
 
   const done=S.pars.map((_,h)=>players.every(p=>typeof p.scores[h]==='number')).filter(Boolean).length;
   const dt=new Date(S.started||Date.now());
@@ -3983,21 +3995,21 @@ async function recapBlob(){
   bits.push(holesTxt);
   bits.push(done===NH?T('Partie terminée'):T('{n} trous saisis',{n:done+'/'+NH}));
   if(dateTxt)bits.push(dateTxt);
-  ctx.font='500 15px '+O;ctx.fillStyle='rgba(246,243,233,.62)';
-  ctx.fillText(bits.join('   ·   '),W/2,190);
+  ctx.font='500 15px '+O;ctx.fillStyle='rgba(247,242,229,.72)';
+  ctx.fillText(ellipsize(ctx,bits.join('   ·   '),W-PAD*2),W/2,ly0+LS+100);
 
   /* Tableau, posé sur le crème comme les cartes de l'app. */
   const x0=PAD, y0=headH+gapT, totX=x0+NAMEW+NH*cellW;
   const colX=h=>x0+NAMEW+h*cellW;
   ctx.save();
   ctx.shadowColor='rgba(27,67,50,.14)';ctx.shadowBlur=18;ctx.shadowOffsetY=5;
-  ctx.fillStyle='#ffffff';roundRect(ctx,x0,y0,tableW,rows*rowH,6);ctx.fill();
+  ctx.fillStyle='#ffffff';roundRect(ctx,x0,y0,tableW,rows*rowH,16);ctx.fill();
   ctx.restore();
 
   ctx.save();
-  roundRect(ctx,x0,y0,tableW,rows*rowH,6);ctx.clip();
-  ctx.fillStyle='#ece7d6';ctx.fillRect(x0,y0,tableW,rowH);
-  ctx.fillStyle='#f5f1e4';ctx.fillRect(x0,y0+rowH,tableW,rowH);
+  roundRect(ctx,x0,y0,tableW,rows*rowH,16);ctx.clip();
+  ctx.fillStyle='#073D25';ctx.fillRect(x0,y0,tableW,rowH);
+  ctx.fillStyle='#e9f4d8';ctx.fillRect(x0,y0+rowH,tableW,rowH);
   ctx.strokeStyle='#e6e0cd';ctx.lineWidth=1;
   for(let r=1;r<rows;r++){ctx.beginPath();ctx.moveTo(x0,y0+r*rowH);ctx.lineTo(x0+tableW,y0+r*rowH);ctx.stroke();}
   for(let h=1;h<NH;h++){ctx.beginPath();ctx.moveTo(colX(h),y0);ctx.lineTo(colX(h),y0+rows*rowH);ctx.stroke();}
@@ -4006,21 +4018,21 @@ async function recapBlob(){
   ctx.beginPath();ctx.moveTo(totX,y0);ctx.lineTo(totX,y0+rows*rowH);ctx.stroke();
   ctx.restore();
   ctx.strokeStyle='#ddd6c0';ctx.lineWidth=1.5;
-  roundRect(ctx,x0,y0,tableW,rows*rowH,6);ctx.stroke();
+  roundRect(ctx,x0,y0,tableW,rows*rowH,16);ctx.stroke();
 
   ctx.textBaseline='middle';
 
   let cy=y0+rowH/2;
-  ctx.textAlign='left';ctx.font='700 13px '+O;ctx.fillStyle='#8b8770';
+  ctx.textAlign='left';ctx.font='700 13px '+O;ctx.fillStyle='#80C936';
   ctx.fillText('TROU',x0+16,cy);
-  ctx.textAlign='center';ctx.font='700 16px '+O;
+  ctx.textAlign='center';ctx.font='700 16px '+O;ctx.fillStyle='#F7F2E5';
   for(let h=0;h<NH;h++)ctx.fillText(String(h+1),colX(h)+cellW/2,cy);
   ctx.font='700 13px '+O;ctx.fillText('VS PAR',totX+TOTW/2,cy);
 
   cy=y0+rowH+rowH/2;
-  ctx.textAlign='left';ctx.font='700 13px '+O;ctx.fillStyle='#2d6a4f';
+  ctx.textAlign='left';ctx.font='700 13px '+O;ctx.fillStyle='#126438';
   ctx.fillText('PAR',x0+16,cy);
-  ctx.textAlign='center';ctx.font='700 19px '+F;ctx.fillStyle='#2d6a4f';
+  ctx.textAlign='center';ctx.font='700 19px '+F;ctx.fillStyle='#126438';
   for(let h=0;h<NH;h++)ctx.fillText(String(S.pars[h]),colX(h)+cellW/2,cy);
   ctx.font='700 19px '+O;ctx.fillText(String(parTot()),totX+TOTW/2,cy);
 
@@ -4062,19 +4074,25 @@ async function recapBlob(){
     lx+=symb+ecart+ctx.measureText(l[1]).width+entre;
   });
 
-  /* Signature : c'est cette ligne qui fait connaître l'app quand la carte circule. */
-  ctx.textAlign='center';ctx.textBaseline='alphabetic';
-  const sigY=HT-footH+46;
-  ctx.strokeStyle='#e0dac6';ctx.lineWidth=1;
-  ctx.beginPath();ctx.moveTo(PAD,sigY-26);ctx.lineTo(W-PAD,sigY-26);ctx.stroke();
-  ctx.font='500 15px '+O;ctx.fillStyle='#8b8770';
-  ctx.fillText(SHARE_LINK.url?SHARE_LINK.label+' · '+SHARE_LINK.url:SHARE_LINK.label,W/2,sigY);
+  /* Signature : logo + nom, c'est ce qui fait connaître l'app quand la carte circule. */
+  ctx.textBaseline='middle';
+  const sigY=HT-footH+52;
+  ctx.strokeStyle='#E7DFC9';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(PAD,sigY-34);ctx.lineTo(W-PAD,sigY-34);ctx.stroke();
+  const sigTxt=SHARE_LINK.url?SHARE_LINK.label+' · '+SHARE_LINK.url:SHARE_LINK.label;
+  ctx.font='600 15px '+O;
+  const stw=ctx.measureText(sigTxt).width, LG=40, gp=12;
+  const sx=(W-(LG+gp+stw))/2;
+  if(logo)ctx.drawImage(logo,sx,sigY-LG/2,LG,LG);
+  ctx.textAlign='left';ctx.fillStyle='#073D25';
+  ctx.fillText(sigTxt,sx+(logo?LG+gp:0),sigY+1);
+  ctx.fillStyle='#80C936';ctx.fillRect(W/2-28,HT-8,56,4);
 
   /* Angles arrondis : on ne conserve que les pixels situés dans la forme,
      comme les cartes de l'app. Les coins deviennent transparents. */
   ctx.globalCompositeOperation='destination-in';
   ctx.fillStyle='#000';
-  roundRect(ctx,0,0,W,HT,22);
+  roundRect(ctx,0,0,W,HT,28);
   ctx.fill();
   ctx.globalCompositeOperation='source-over';
 
