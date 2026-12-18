@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "287840826427",
+    "project_id": "swingup-telemetre",
+    "storage_bucket": "swingup-telemetre.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:287840826427:android:360342f677fa502cb8181e",
+        "android_client_info": {
+          "package_name": "app.emqgroup.swinguprangefinder"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDBImd0v18GYULInwQfZiqsJTQjQ_gv7e4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

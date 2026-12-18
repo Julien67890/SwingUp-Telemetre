@@ -18,6 +18,7 @@ import groovy.xml.MarkupBuilder
 
 plugins {
     id 'com.android.application'
+    id 'com.google.gms.google-services'
 }
 
 def twaManifest = [
@@ -57,8 +58,8 @@ android {
         applicationId "app.emqgroup.swinguprangefinder"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 7
-        versionName "1.0.6"
+        versionCode 8
+        versionName "1.0.7"
 
         // The name for the application
         resValue "string", "appName", twaManifest.name
@@ -211,5 +212,8 @@ dependencies {
         implementation 'com.google.androidbrowserhelper:billing:1.2.0'
     
         implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.7.4'
+        // Firebase Analytics : installations, ouvertures, désinstallations (app_remove)
+        implementation platform('com.google.firebase:firebase-bom:33.7.0')
+        implementation 'com.google.firebase:firebase-analytics'
     
 }
