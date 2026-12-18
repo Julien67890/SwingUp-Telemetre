@@ -614,7 +614,7 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 .tool.armed{background:var(--lime);color:#073D25;box-shadow:0 0 0 3px rgba(128,201,54,.35),0 8px 18px -9px rgba(0,0,0,.6)}
 .tool.t-nav{background:rgba(255,255,255,.95);color:var(--d1)}
 .tool.t-area{background:#a6dfe9;color:#0e3a46;border:1.5px solid #fff}
-.tool.t-area.armed{background:#fff;color:#0e3a46;border-color:#a6dfe9;box-shadow:0 0 0 3px rgba(166,223,233,.7)}
+.tool.t-area.armed{background:#a6dfe9;color:#0e3a46;border-color:transparent;box-shadow:0 0 0 3px rgba(166,223,233,.4),0 8px 18px -9px rgba(0,0,0,.6)}
 #bRot.follow{background:var(--lime);color:#073D25}
 #bRot.needs{border:2px dashed var(--lime)}
 
@@ -652,7 +652,7 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 #cElev .l{display:block;font-size:.55rem;letter-spacing:.1em;color:rgba(255,255,255,.7);font-weight:700;text-transform:uppercase}
 #cElev b{display:block;margin:1px 0 0;font-size:.95rem;font-weight:800;color:var(--lime);font-variant-numeric:tabular-nums}
 #cElev b i{font-style:normal;font-size:.62rem;margin-left:1px;opacity:.85}
-#cElev.up b{color:#ff8d8a}
+#cElev.up b{color:#a6dfe9}
 #cells .c{background:none;min-width:0;text-align:center;padding:9px 4px;border-top:1px solid var(--line)}
 #cells .c .l{display:block;font-size:.62rem;letter-spacing:.09em;color:var(--mut);font-weight:700;text-transform:uppercase}
 #cells .c b{display:block;margin-top:3px;font-weight:800;font-size:1.25rem;color:var(--d1);
@@ -979,28 +979,24 @@ input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text}
 #bAreaNo,#bAreaOk{display:none}
 body.areamode #bAreaNo,body.areamode #bAreaOk{display:inline-block}
 body.areamode #bCancel{display:none!important}
-#cElev.up b{color:#ff8fc2!important}
+#cElev.up b{color:#a6dfe9!important}
 
 /* v18 : carte de score et stats, fond crème sur toute la largeur comme « Mon sac » */
 #scBack.on{display:block!important;top:var(--hdr-h,64px);bottom:0;z-index:869;background:var(--cream);opacity:1!important;pointer-events:none}
 #scCover{background:var(--cream)}
 
-/* ===== Bêta 4 : Mon compte — en-tête avec avatar, lignes-liens ===== */
-.acchead{display:flex;align-items:center;gap:14px;margin-bottom:4px}
-.accav{flex:0 0 auto;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--d1,#073D25);color:#fff;font-weight:800;font-size:1.35rem;box-shadow:0 0 0 3px #80C936}
-.acctxt{min-width:0}
-.acctxt h3{margin:0;font-size:1.2rem}
-.accmail{margin:2px 0 0;font-size:.82rem;color:#6d6a58;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.accmail b{font-weight:600;color:#17231D}
-.acclab{display:block;margin:14px 2px 5px;font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6d6a58}
-.acclinks{margin-top:14px}
-.modal .acclink{margin-bottom:8px;padding:13px 14px;font-family:inherit}
-.modal .acclink.hot{background:#073D25;border-color:#073D25}
-.modal .acclink.hot b{color:#fff}
-.modal .acclink.hot::after{border-color:#80C936}
-.modal .acclink.danger b{color:var(--bad,#b3261e)}
-.modal .acclink.danger{border-color:rgba(179,38,30,.25)}
-.modal .row{margin-top:12px}
+/* ===== Bêta 4 : Réglages — carte Mon compte et liens soulignés ===== */
+#setSheet .acctcard{gap:14px;padding:14px 16px;border:1.5px solid #cfe5b0;background:linear-gradient(135deg,#fff 0%,#f1f8e4 100%)}
+#setSheet .acctcard .av{flex:0 0 auto;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#073D25;color:#fff;font-weight:800;font-size:1.2rem;box-shadow:0 0 0 3px #80C936}
+#setSheet .acctcard .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#setSheet .acctcard .tx b{font-size:1.02rem;font-weight:800;color:#073D25}
+#setSheet .acctcard small{font-size:.78rem;color:#6d6a58;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#setSheet .setlinks{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:4px 6px 0}
+#setSheet .txtlink{background:none;border:0;padding:9px 0;font-family:inherit;font-size:.94rem;font-weight:600;color:#073D25;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:pointer;text-align:left}
+#setSheet .txtlink:active{opacity:.6}
+/* Connexion : « Essayer sans compte » est un vrai bouton, « Mot de passe oublié » reste un lien discret */
+#btnSkip{width:100%;margin-top:12px}
+#btnReset{font-weight:500;font-size:.85rem;text-decoration:underline;margin-top:16px}
 </style>
 </head>
 <body class="nogreen">
@@ -1056,7 +1052,7 @@ body.areamode #bCancel{display:none!important}
         <span data-t>Continuer avec Google</span>
       </button>
       <button class="authlink" id="btnReset" data-t>Mot de passe oublié ?</button>
-      <button class="authlink" id="btnSkip" data-t>Essayer sans compte</button>
+      <button class="btn btn-ghost" id="btnSkip" type="button" data-t>Essayer sans compte</button>
     </div>
     <p class="footnote"><span data-t>Tes greens tracés sont enregistrés sur ton compte</span><br><span data-t>et te suivent sur tous tes appareils.</span><br><b data-t>1 mois de sauvegarde offert à la création du compte.</b></p>
     <p class="footnote"><a class="privlink" id="privLink" href="confidentialite.html" target="_blank" rel="noopener" data-t>Politique de confidentialité</a></p>
@@ -1204,11 +1200,13 @@ body.areamode #bCancel{display:none!important}
     </div>
     <div class="swrow" id="setFsRow" style="display:none"><b data-t>Plein écran</b><span class="tg"><input type="checkbox" id="setFsTg"><i></i></span></div>
     <div class="swrow"><b data-t>Vibration</b><span class="tg"><input type="checkbox" id="setVibe"><i></i></span></div>
-    <button class="linkrow" id="setAcct" type="button"><b data-t>Mon compte</b></button>
-    <button class="linkrow" id="setShare" type="button"><b data-t>Partager SwingUp</b></button>
-    <a class="linkrow" id="setRate" href="https://play.google.com/store/apps/details?id=app.emqgroup.swinguprangefinder" target="_blank" rel="noopener"><b data-t>Noter SwingUp</b></a>
-    <button class="linkrow" id="setTuto" type="button"><b data-t>Revoir le tutoriel</b></button>
-    <a class="linkrow" id="setPriv" href="confidentialite.html" target="_blank" rel="noopener"><b data-t>Politique de confidentialité</b></a>
+    <button class="linkrow acctcard" id="setAcct" type="button"><span class="av" id="setAcctAv">?</span><span class="tx"><b data-t>Mon compte</b><small id="setAcctSub"></small></span></button>
+    <div class="setlinks">
+      <button class="txtlink" id="setShare" type="button" data-t>Partager SwingUp</button>
+      <a class="txtlink" id="setRate" href="https://play.google.com/store/apps/details?id=app.emqgroup.swinguprangefinder" target="_blank" rel="noopener" data-t>Noter SwingUp</a>
+      <button class="txtlink" id="setTuto" type="button" data-t>Revoir le tutoriel</button>
+      <a class="txtlink" id="setPriv" href="confidentialite.html" target="_blank" rel="noopener" data-t>Politique de confidentialité</a>
+    </div>
   </div>
 </section>
 
@@ -2507,6 +2505,8 @@ function majCompteUI(){
   const nom=invite?T('Invité'):(profileName||T('Compte'));
   $id('acctWho').textContent=nom;
   $id('acctAv').textContent=(nom[0]||'?').toUpperCase();
+  const sa=$id('setAcctAv'); if(sa)sa.textContent=(nom[0]||'?').toUpperCase();
+  const ss=$id('setAcctSub'); if(ss)ss.textContent=invite?T('Mode invité'):(currentUser&&currentUser.email?currentUser.email:nom);
 }
 function ecranCompte(){
   const ok=isPremium();
@@ -2516,39 +2516,33 @@ function ecranCompte(){
     abo='<div class="subline on"><b>'+esc(T('Version bêta'))+'</b><span>'+esc(T('Accès complet offert'))+' '+esc(T("jusqu'au"))+' '+esc(dateLoc(BETA.fin))+'</span></div>';
   }else if(ok&&!abonneActif()){
     abo='<div class="subline on"><b>'+esc(T('Essai gratuit'))+'</b><span>'+esc(T('Tout est ouvert jusqu\'au {d}.',{d:dateLoc(finEssai())}))+'</span></div>'
-      +'<button class="linkrow acclink" id="mUp" type="button"><b>'+esc(T('Découvrir Premium'))+'</b></button>';
+      +'<button class="btn btn-ghost" id="mUp" style="margin-top:10px">'+esc(T('Découvrir Premium'))+'</button>';
   }else if(ok){
     abo='<div class="subline on"><b>'+esc(PREMIUM.name)+'</b><span>'+esc(premium&&premium.status==='trialing'?T("Période d'essai"):T('Abonnement actif'))+esc(jusqu)+'</span></div>'
-      +((PREMIUM.portalUrl||(premium&&premium.source==='play'))?'<button class="linkrow acclink" id="mPortal" type="button"><b>'+esc(T('Gérer mon abonnement'))+'</b></button>':'');
+      +((PREMIUM.portalUrl||(premium&&premium.source==='play'))?'<button class="btn btn-ghost" id="mPortal" style="margin-top:10px">'+esc(T('Gérer mon abonnement'))+'</button>':'');
   }else{
     abo='<div class="subline"><b>'+esc(T('Offre gratuite'))+'</b><span>'+esc(T('Greens non sauvegardés'))+'</span></div>'
       +(enGrace()?'<p class="warn">'+esc(T('Tes greens enregistrés seront supprimés le {d}. Abonne-toi pour les garder.',{d:dateLoc(dateSuppression())}))+'</p>':'')
-      +'<button class="linkrow acclink hot" id="mUp" type="button"><b>'+esc(T('Découvrir Premium'))+'</b></button>';
+      +'<button class="btn btn-primary" id="mUp" style="margin-top:10px">'+esc(T('Découvrir Premium'))+'</button>';
   }
   const parMdp=!!(currentUser&&currentUser.providerData&&currentUser.providerData.some(p=>p&&p.providerId==='password'));
-  const nomA=invite?T('Invité'):(profileName||T('Compte'));
-  openModal('<div class="acchead"><span class="accav">'+esc((nomA[0]||'?').toUpperCase())+'</span>'
-    +'<div class="acctxt"><h3>'+esc(T('Mon compte'))+'</h3>'
-    +'<p class="accmail">'+(invite||!currentUser
+  openModal('<h3>'+esc(T('Mon compte'))+'</h3>'
+    +'<p class="txt">'+(invite||!currentUser
         ? esc(T('Mode invité'))
-        : '<b>'+esc(currentUser.email||'')+'</b>'+(parMdp?'':' <span class="propill">Google</span>'))+'</p></div></div>'
+        : esc(T('Connecté·e en tant que'))+' <b>'+esc(currentUser.email||'')+'</b>'+(parMdp?'':' <span class="propill">Google</span>'))+'</p>'
     +abo
-    +(currentUser?'<label class="acclab" for="mName">'+esc(T('Ton nom'))+'</label><input id="mName" type="text" maxlength="14" value="'+esc(profileName)+'" placeholder="'+esc(T('Ton nom'))+'">':'')
+    +(currentUser?'<input id="mName" type="text" maxlength="14" value="'+esc(profileName)+'" placeholder="'+esc(T('Ton nom'))+'">':'')
+    +'<div class="accbtns">'
     +(currentUser&&!parMdp?'<p class="hintsm">'+esc(T("Ton compte utilise la connexion Google : l'adresse e-mail et le mot de passe se gèrent depuis ton compte Google."))+'</p>':'')
-    +'<div class="acclinks">'
-    +'<button class="linkrow acclink" id="mTuto" type="button"><b>'+esc(T('Revoir le tutoriel'))+'</b></button>'
-    +'<a class="linkrow acclink" id="mPriv" href="confidentialite.html" target="_blank" rel="noopener"><b>'+esc(T('Politique de confidentialité'))+'</b></a>'
-    +(currentUser?'<button class="linkrow acclink danger" id="mDel" type="button"><b>'+esc(T('Supprimer mon compte'))+'</b></button>':'')
     +'</div>'
     +'<div class="row">'
     +(currentUser
         ? '<button class="btn btn-ghost" id="mLogout">'+esc(T('Se déconnecter'))+'</button><button class="btn btn-primary" id="mOk">'+esc(T('Enregistrer'))+'</button>'
         : '<button class="btn btn-ghost" id="mClose">'+esc(T('Fermer'))+'</button><button class="btn btn-primary" id="mIn">'+esc(T('Créer un compte'))+'</button>')
     +'</div>'
+    +(currentUser?'<button class="authlink" id="mDel" style="color:var(--bad)">'+esc(T('Supprimer mon compte'))+'</button>':'')
     );
   const del=$id('mDel'); if(del)del.onclick=ecranSuppression;
-  const tu=$id('mTuto'); if(tu)tu.onclick=()=>{ closeModal(); setTimeout(()=>{ if(window.lancerTuto)window.lancerTuto(true); },350); };
-  const pv=$id('mPriv'); if(pv)pv.addEventListener('click',()=>{ try{ if(window.PAGE_POLITIQUE)pv.href=window.PAGE_POLITIQUE(); }catch(e){} });
   const up=$id('mUp'); if(up)up.onclick=()=>{closeModal();ecranPremium();};
   const po=$id('mPortal'); if(po)po.onclick=openPortal;
   const cl=$id('mClose'); if(cl)cl.onclick=closeModal;
