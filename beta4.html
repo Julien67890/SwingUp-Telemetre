@@ -613,8 +613,8 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 .tool:active{background:var(--soft);transform:scale(.93)}
 .tool.armed{background:var(--lime);color:#073D25;box-shadow:0 0 0 3px rgba(128,201,54,.35),0 8px 18px -9px rgba(0,0,0,.6)}
 .tool.t-nav{background:rgba(255,255,255,.95);color:var(--d1)}
-.tool.t-area{background:var(--d1);color:var(--lime);border:1.5px solid rgba(128,201,54,.5)}
-.tool.t-area.armed{background:var(--lime);color:#073D25;border-color:transparent}
+.tool.t-area{background:#a6dfe9;color:#0e3a46;border:1.5px solid #fff}
+.tool.t-area.armed{background:#fff;color:#0e3a46;border-color:#a6dfe9;box-shadow:0 0 0 3px rgba(166,223,233,.7)}
 #bRot.follow{background:var(--lime);color:#073D25}
 #bRot.needs{border:2px dashed var(--lime)}
 
@@ -984,6 +984,23 @@ body.areamode #bCancel{display:none!important}
 /* v18 : carte de score et stats, fond crème sur toute la largeur comme « Mon sac » */
 #scBack.on{display:block!important;top:var(--hdr-h,64px);bottom:0;z-index:869;background:var(--cream);opacity:1!important;pointer-events:none}
 #scCover{background:var(--cream)}
+
+/* ===== Bêta 4 : Mon compte — en-tête avec avatar, lignes-liens ===== */
+.acchead{display:flex;align-items:center;gap:14px;margin-bottom:4px}
+.accav{flex:0 0 auto;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--d1,#073D25);color:#fff;font-weight:800;font-size:1.35rem;box-shadow:0 0 0 3px #80C936}
+.acctxt{min-width:0}
+.acctxt h3{margin:0;font-size:1.2rem}
+.accmail{margin:2px 0 0;font-size:.82rem;color:#6d6a58;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.accmail b{font-weight:600;color:#17231D}
+.acclab{display:block;margin:14px 2px 5px;font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6d6a58}
+.acclinks{margin-top:14px}
+.modal .acclink{margin-bottom:8px;padding:13px 14px;font-family:inherit}
+.modal .acclink.hot{background:#073D25;border-color:#073D25}
+.modal .acclink.hot b{color:#fff}
+.modal .acclink.hot::after{border-color:#80C936}
+.modal .acclink.danger b{color:var(--bad,#b3261e)}
+.modal .acclink.danger{border-color:rgba(179,38,30,.25)}
+.modal .row{margin-top:12px}
 </style>
 </head>
 <body class="nogreen">
@@ -2499,33 +2516,39 @@ function ecranCompte(){
     abo='<div class="subline on"><b>'+esc(T('Version bêta'))+'</b><span>'+esc(T('Accès complet offert'))+' '+esc(T("jusqu'au"))+' '+esc(dateLoc(BETA.fin))+'</span></div>';
   }else if(ok&&!abonneActif()){
     abo='<div class="subline on"><b>'+esc(T('Essai gratuit'))+'</b><span>'+esc(T('Tout est ouvert jusqu\'au {d}.',{d:dateLoc(finEssai())}))+'</span></div>'
-      +'<button class="btn btn-ghost" id="mUp" style="margin-top:10px">'+esc(T('Découvrir Premium'))+'</button>';
+      +'<button class="linkrow acclink" id="mUp" type="button"><b>'+esc(T('Découvrir Premium'))+'</b></button>';
   }else if(ok){
     abo='<div class="subline on"><b>'+esc(PREMIUM.name)+'</b><span>'+esc(premium&&premium.status==='trialing'?T("Période d'essai"):T('Abonnement actif'))+esc(jusqu)+'</span></div>'
-      +((PREMIUM.portalUrl||(premium&&premium.source==='play'))?'<button class="btn btn-ghost" id="mPortal" style="margin-top:10px">'+esc(T('Gérer mon abonnement'))+'</button>':'');
+      +((PREMIUM.portalUrl||(premium&&premium.source==='play'))?'<button class="linkrow acclink" id="mPortal" type="button"><b>'+esc(T('Gérer mon abonnement'))+'</b></button>':'');
   }else{
     abo='<div class="subline"><b>'+esc(T('Offre gratuite'))+'</b><span>'+esc(T('Greens non sauvegardés'))+'</span></div>'
       +(enGrace()?'<p class="warn">'+esc(T('Tes greens enregistrés seront supprimés le {d}. Abonne-toi pour les garder.',{d:dateLoc(dateSuppression())}))+'</p>':'')
-      +'<button class="btn btn-primary" id="mUp" style="margin-top:10px">'+esc(T('Découvrir Premium'))+'</button>';
+      +'<button class="linkrow acclink hot" id="mUp" type="button"><b>'+esc(T('Découvrir Premium'))+'</b></button>';
   }
   const parMdp=!!(currentUser&&currentUser.providerData&&currentUser.providerData.some(p=>p&&p.providerId==='password'));
-  openModal('<h3>'+esc(T('Mon compte'))+'</h3>'
-    +'<p class="txt">'+(invite||!currentUser
+  const nomA=invite?T('Invité'):(profileName||T('Compte'));
+  openModal('<div class="acchead"><span class="accav">'+esc((nomA[0]||'?').toUpperCase())+'</span>'
+    +'<div class="acctxt"><h3>'+esc(T('Mon compte'))+'</h3>'
+    +'<p class="accmail">'+(invite||!currentUser
         ? esc(T('Mode invité'))
-        : esc(T('Connecté·e en tant que'))+' <b>'+esc(currentUser.email||'')+'</b>'+(parMdp?'':' <span class="propill">Google</span>'))+'</p>'
+        : '<b>'+esc(currentUser.email||'')+'</b>'+(parMdp?'':' <span class="propill">Google</span>'))+'</p></div></div>'
     +abo
-    +(currentUser?'<input id="mName" type="text" maxlength="14" value="'+esc(profileName)+'" placeholder="'+esc(T('Ton nom'))+'">':'')
-    +'<div class="accbtns">'
+    +(currentUser?'<label class="acclab" for="mName">'+esc(T('Ton nom'))+'</label><input id="mName" type="text" maxlength="14" value="'+esc(profileName)+'" placeholder="'+esc(T('Ton nom'))+'">':'')
     +(currentUser&&!parMdp?'<p class="hintsm">'+esc(T("Ton compte utilise la connexion Google : l'adresse e-mail et le mot de passe se gèrent depuis ton compte Google."))+'</p>':'')
+    +'<div class="acclinks">'
+    +'<button class="linkrow acclink" id="mTuto" type="button"><b>'+esc(T('Revoir le tutoriel'))+'</b></button>'
+    +'<a class="linkrow acclink" id="mPriv" href="confidentialite.html" target="_blank" rel="noopener"><b>'+esc(T('Politique de confidentialité'))+'</b></a>'
+    +(currentUser?'<button class="linkrow acclink danger" id="mDel" type="button"><b>'+esc(T('Supprimer mon compte'))+'</b></button>':'')
     +'</div>'
     +'<div class="row">'
     +(currentUser
         ? '<button class="btn btn-ghost" id="mLogout">'+esc(T('Se déconnecter'))+'</button><button class="btn btn-primary" id="mOk">'+esc(T('Enregistrer'))+'</button>'
         : '<button class="btn btn-ghost" id="mClose">'+esc(T('Fermer'))+'</button><button class="btn btn-primary" id="mIn">'+esc(T('Créer un compte'))+'</button>')
     +'</div>'
-    +(currentUser?'<button class="authlink" id="mDel" style="color:var(--bad)">'+esc(T('Supprimer mon compte'))+'</button>':'')
     );
   const del=$id('mDel'); if(del)del.onclick=ecranSuppression;
+  const tu=$id('mTuto'); if(tu)tu.onclick=()=>{ closeModal(); setTimeout(()=>{ if(window.lancerTuto)window.lancerTuto(true); },350); };
+  const pv=$id('mPriv'); if(pv)pv.addEventListener('click',()=>{ try{ if(window.PAGE_POLITIQUE)pv.href=window.PAGE_POLITIQUE(); }catch(e){} });
   const up=$id('mUp'); if(up)up.onclick=()=>{closeModal();ecranPremium();};
   const po=$id('mPortal'); if(po)po.onclick=openPortal;
   const cl=$id('mClose'); if(cl)cl.onclick=closeModal;
