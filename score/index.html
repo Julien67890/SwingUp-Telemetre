@@ -1309,6 +1309,23 @@ html.su-bag .surface{background:transparent!important;border:0!important;box-sha
 html.su-bag .hero{padding-left:0!important;padding-right:0!important}
 html.su-bag .gtitle h2,html.su-bag .gtitle h2 *{color:#13361f!important;text-shadow:none!important}
 html.su-bag .card-main,html.su-bag .resume,html.su-bag .scorecard,html.su-bag .recap9{box-shadow:none!important}
+/* Reprendre la partie en cours : carte verte repérée, nettement distincte du formulaire de nouvelle partie */
+.resume .rtag{display:block;font-style:normal;font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#80C936;margin-bottom:3px}
+html.su-bag #resume{border:2px solid #80C936!important}
+html.su-bag #setup .badge{background:#e9f4d8;color:#073D25}
+.newnote{margin:10px 2px 0;text-align:center;font-size:.8rem;color:#6f6c5a}
+
+/* Titre « Nouvelle partie » sous la carte « Reprendre la partie » */
+.newtitle{order:0;margin:6px 2px 12px;font-family:'Outfit',system-ui,sans-serif;font-weight:800;font-size:1.45rem;color:#13361f;letter-spacing:-.01em}
+.newtitle.hidden{display:none!important}
+#newTitle:not(.hidden) ~ .surface .badge{display:none}
+/* Statistiques : on exploite toute la largeur */
+html.su-bag .app:has(#stats:not(.hidden)){max-width:760px;padding-left:8px!important;padding-right:8px!important}
+html.su-bag #stats>#stBody{margin:0!important}
+html.su-bag #stats{padding-left:0!important;padding-right:0!important}
+
+/* Saisie des noms de joueurs : angles droits, sans arrondis */
+html.su-bag .nrow,html.su-bag .nrow .pip,html.su-bag .nrow .pickbtn,html.su-bag .nrow input,.nrow,.nrow .pip,.nrow .pickbtn,.nrow input{border-radius:0!important}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
@@ -1377,6 +1394,7 @@ html.su-bag .card-main,html.su-bag .resume,html.su-bag .scorecard,html.su-bag .r
     <button class="acctbtn" id="btnAccount" aria-label="Mon compte"><span class="who" id="acctName">—</span><span class="av" id="acctAv">?</span></button>
   </header>
 
+  <h2 class="newtitle hidden" id="newTitle">Nouvelle partie</h2>
   <div class="surface">
     <figure class="subanner"><img src="../assets/golf-banner.webp" alt="" loading="lazy"></figure>
     <div class="hero">
@@ -1409,12 +1427,13 @@ html.su-bag .card-main,html.su-bag .resume,html.su-bag .scorecard,html.su-bag .r
       <button class="btn btn-primary" id="btnStart">Commencer la partie
         <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
+      <p class="newnote hidden" id="newNote">Une nouvelle partie remplace la partie en cours.</p>
     </div>
   </div>
 
   <div class="resume hidden" id="resume">
     <div class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M12 8v4l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/></svg></div>
-    <div><b>Reprendre la partie</b><span id="resumeInfo"></span></div>
+    <div><em class="rtag">Partie en cours</em><b>Reprendre la partie</b><span id="resumeInfo"></span></div>
     <div class="arrow">›</div>
   </div>
 
@@ -1610,7 +1629,7 @@ en:{
 'Partie libre':'Casual round',
 'Parcours':'Layout',
 'Commencer la partie':'Start the round',
-'Reprendre la partie':'Resume round',
+'Reprendre la partie':'Resume round','Partie en cours':'Round in progress','Commencer une nouvelle partie':'Start a new round','Une nouvelle partie remplace la partie en cours.':'A new round replaces the round in progress.',
 'Statistiques':'Statistics',
 'Ta partie en cours reste sur cet appareil.':'Your round in progress stays on this device.',
 'Une fois enregistrée, elle est synchronisée sur ton compte.':'Once saved, it syncs to your account.',
@@ -1894,7 +1913,7 @@ es:{
 'Partie libre':'Partida libre',
 'Parcours':'Recorrido',
 'Commencer la partie':'Empezar la partida',
-'Reprendre la partie':'Reanudar la partida',
+'Reprendre la partie':'Reanudar la partida','Partie en cours':'Partida en curso','Commencer une nouvelle partie':'Empezar una partida nueva','Une nouvelle partie remplace la partie en cours.':'Una partida nueva sustituye a la partida en curso.',
 'Statistiques':'Estadísticas',
 'Ta partie en cours reste sur cet appareil.':'Tu partida en curso permanece en este dispositivo.',
 'Une fois enregistrée, elle est synchronisée sur ton compte.':'Una vez guardada, se sincroniza con tu cuenta.',
@@ -2178,7 +2197,7 @@ de:{
 'Partie libre':'Freie Runde',
 'Parcours':'Platz',
 'Commencer la partie':'Runde starten',
-'Reprendre la partie':'Runde fortsetzen',
+'Reprendre la partie':'Runde fortsetzen','Partie en cours':'Laufende Runde','Commencer une nouvelle partie':'Neue Runde starten','Une nouvelle partie remplace la partie en cours.':'Eine neue Runde ersetzt die laufende Runde.',
 'Statistiques':'Statistiken',
 'Ta partie en cours reste sur cet appareil.':'Deine laufende Runde bleibt auf diesem Gerät.',
 'Une fois enregistrée, elle est synchronisée sur ton compte.':'Nach dem Speichern wird sie mit deinem Konto synchronisiert.',
@@ -2682,6 +2701,35 @@ function saveDB(d){
   marquerAEnvoyer(true);
   scheduleSync();
 }
+/* Parties et partie en cours saisies sans compte : elles rejoignent le compte
+   à la connexion. Les golfs ne sont fusionnés qu'après une lecture en ligne
+   réussie, pour ne jamais écraser l'historique du compte. */
+let dbLue=false;
+function reprendrePartieInvite(){
+  try{
+    const k='golf-carte-v1:anon',g=Store.get(k);
+    if(!g||!currentUser)return;
+    if(!Store.get(gameKey()))Store.set(gameKey(),g);
+    Store.del(k);S=null;
+  }catch(e){}
+}
+function reprendreGolfsInvite(){
+  if(!currentUser||!dbLue)return;
+  const k='golf-parcours-v1:anon';
+  let a=null;try{a=JSON.parse(Store.get(k));}catch(e){}
+  if(!a||!Array.isArray(a.courses))return;
+  if(a.courses.length){
+    const d=loadDB();
+    a.courses.forEach(c=>{
+      const m=d.courses.find(x=>x.id===c.id);
+      if(!m){d.courses.push(c);return;}
+      (c.layouts||[]).forEach(l=>{if(!m.layouts.some(x=>x.id===l.id))m.layouts.push(l);});
+      (c.rounds||[]).forEach(r=>{if(!m.rounds.some(x=>x.id===r.id))m.rounds.push(r);});
+    });
+    saveDB(d);
+  }
+  Store.del(k);
+}
 let syncT=null, syncPending=false;
 function scheduleSync(){
   if(!fbReady||!currentUser)return;
@@ -2744,6 +2792,7 @@ async function pullDB(){
       dbCache={courses:[]};
     }
     try{Store.set(dbLocalKey(),JSON.stringify(dbCache));}catch(e){}
+    dbLue=true;
   }catch(e){ console.error('Lecture cloud échouée :',e); }
 }
 const layoutOf=(c,r)=>(c.layouts||[]).find(l=>l.id===r.layoutId)||null;
@@ -2939,7 +2988,12 @@ function refreshResume(){
   refreshStatsCard();renderNames();
   const saved=S||load();
   const box=$('#resume');
-  if(!saved||!saved.players){box.classList.add('hidden');return;}
+  const enCours=!!(saved&&saved.players);
+  const bs=$('#btnStart');
+  if(bs&&bs.firstChild&&bs.firstChild.nodeType===3)bs.firstChild.nodeValue=T(enCours?'Commencer une nouvelle partie':'Commencer la partie')+' ';
+  $('#newNote').classList.toggle('hidden',!enCours);
+  $('#newTitle').classList.toggle('hidden',!enCours);
+  if(!enCours){box.classList.add('hidden');return;}
   box.classList.remove('hidden');
   const bits=[];
   if(saved.started)bits.push(dmy(saved.started));
@@ -3875,13 +3929,15 @@ async function recapBlob(){
   try{await document.fonts.ready;}catch(e){}
   /* Le canevas ne comprend pas var(--serif) : on lit la valeur réelle
      de la variable CSS, avec un repli si elle est indisponible. */
-  const F=(getComputedStyle(document.documentElement).getPropertyValue('--serif')||'').trim()
-          ||"'Playfair Display',Georgia,serif";
-  const O="'Outfit',system-ui,sans-serif";
+  const F="'Montserrat','Outfit',system-ui,sans-serif";
+  const O="'Outfit','Montserrat',system-ui,sans-serif";
+  try{await Promise.all(['500 16px','700 16px','800 16px','900 16px'].map(f=>document.fonts.load(f+' Montserrat')).concat(['500 16px','700 16px'].map(f=>document.fonts.load(f+' Outfit'))));}catch(e){}
+  /* Notre logo (le même que dans l'en-tête de l'app) */
+  const logo=await new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src='icons/icon-192.png';});
   const NH=S.holes, players=S.players;
   const PAD=36, NAMEW=176, TOTW=120;
   const cellW=NH>18?46:(NH>12?54:64);
-  const rowH=56, headH=228, gapT=30, legH=56, footH=88;
+  const rowH=56, headH=252, gapT=30, legH=56, footH=104;
   const tableW=NAMEW+NH*cellW+TOTW;
   const W=PAD*2+tableW;
   const rows=2+players.length;
@@ -3900,27 +3956,34 @@ async function recapBlob(){
   const ctx=cvs.getContext('2d');ctx.scale(k*scale,k*scale);
 
   /* Fond crème : la surface de référence de l'app. */
-  ctx.fillStyle='#f6f3e9';ctx.fillRect(0,0,W,HT);
+  ctx.fillStyle='#F7F2E5';ctx.fillRect(0,0,W,HT);
 
-  /* Bandeau vert profond, comme l'en-tête de l'app. */
-  const g=ctx.createLinearGradient(0,0,W,headH);
-  g.addColorStop(0,'#1b4332');g.addColorStop(.55,'#16402a');g.addColorStop(1,'#0f2a1a');
+  /* Bandeau vert forêt de la nouvelle charte, avec notre logo. */
+  const g=ctx.createLinearGradient(0,0,0,headH);
+  g.addColorStop(0,'#0a4a2c');g.addColorStop(1,'#073D25');
   ctx.fillStyle=g;ctx.fillRect(0,0,W,headH);
-  ctx.fillStyle='rgba(116,198,157,.5)';ctx.fillRect(0,headH-3,W,3);
+  ctx.fillStyle='#80C936';ctx.fillRect(0,headH-5,W,5);
 
   ctx.textBaseline='alphabetic';
 
-  /* Marque, centrée au-dessus du titre. */
-  ctx.font='900 54px '+F;
-  const bn='SwingUp', bw=ctx.measureText(bn).width, bs=60, bg=18;
-  const bx=(W-(bs+bg+bw))/2;
-  drawFlag(ctx,bx,24,bs,'#f6f3e9');
-  ctx.textAlign='left';ctx.fillStyle='#f6f3e9';
-  ctx.fillText(bn,bx+bs+bg,72);
+  /* Logo rond, centré, avec un léger halo. */
+  const LS=104, lx0=(W-LS)/2, ly0=20;
+  if(logo){
+    ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=22;ctx.shadowOffsetY=6;
+    ctx.drawImage(logo,lx0,ly0,LS,LS);ctx.restore();
+  }else{
+    drawFlag(ctx,(W-60)/2,ly0+20,60,'#F7F2E5');
+  }
+
+  /* Marque, en petites capitales vertes. */
+  ctx.textAlign='center';ctx.font='800 15px '+F;ctx.fillStyle='#80C936';
+  if('letterSpacing' in ctx)ctx.letterSpacing='5px';
+  ctx.fillText('SWINGUP',W/2+2,ly0+LS+26);
+  if('letterSpacing' in ctx)ctx.letterSpacing='0px';
 
   /* Titre : le nom du parcours prend la vedette. */
-  ctx.textAlign='center';ctx.font='900 38px '+F;ctx.fillStyle='#f6f3e9';
-  ctx.fillText(ellipsize(ctx,S.courseName||'Carte de score',W-PAD*2),W/2,158);
+  ctx.textAlign='center';ctx.font='800 36px '+F;ctx.fillStyle='#ffffff';
+  ctx.fillText(ellipsize(ctx,S.courseName||'Carte de score',W-PAD*2),W/2,ly0+LS+72);
 
   const done=S.pars.map((_,h)=>players.every(p=>typeof p.scores[h]==='number')).filter(Boolean).length;
   const dt=new Date(S.started||Date.now());
@@ -3932,21 +3995,21 @@ async function recapBlob(){
   bits.push(holesTxt);
   bits.push(done===NH?T('Partie terminée'):T('{n} trous saisis',{n:done+'/'+NH}));
   if(dateTxt)bits.push(dateTxt);
-  ctx.font='500 15px '+O;ctx.fillStyle='rgba(246,243,233,.62)';
-  ctx.fillText(bits.join('   ·   '),W/2,190);
+  ctx.font='500 15px '+O;ctx.fillStyle='rgba(247,242,229,.72)';
+  ctx.fillText(ellipsize(ctx,bits.join('   ·   '),W-PAD*2),W/2,ly0+LS+100);
 
   /* Tableau, posé sur le crème comme les cartes de l'app. */
   const x0=PAD, y0=headH+gapT, totX=x0+NAMEW+NH*cellW;
   const colX=h=>x0+NAMEW+h*cellW;
   ctx.save();
   ctx.shadowColor='rgba(27,67,50,.14)';ctx.shadowBlur=18;ctx.shadowOffsetY=5;
-  ctx.fillStyle='#ffffff';roundRect(ctx,x0,y0,tableW,rows*rowH,6);ctx.fill();
+  ctx.fillStyle='#ffffff';roundRect(ctx,x0,y0,tableW,rows*rowH,16);ctx.fill();
   ctx.restore();
 
   ctx.save();
-  roundRect(ctx,x0,y0,tableW,rows*rowH,6);ctx.clip();
-  ctx.fillStyle='#ece7d6';ctx.fillRect(x0,y0,tableW,rowH);
-  ctx.fillStyle='#f5f1e4';ctx.fillRect(x0,y0+rowH,tableW,rowH);
+  roundRect(ctx,x0,y0,tableW,rows*rowH,16);ctx.clip();
+  ctx.fillStyle='#073D25';ctx.fillRect(x0,y0,tableW,rowH);
+  ctx.fillStyle='#e9f4d8';ctx.fillRect(x0,y0+rowH,tableW,rowH);
   ctx.strokeStyle='#e6e0cd';ctx.lineWidth=1;
   for(let r=1;r<rows;r++){ctx.beginPath();ctx.moveTo(x0,y0+r*rowH);ctx.lineTo(x0+tableW,y0+r*rowH);ctx.stroke();}
   for(let h=1;h<NH;h++){ctx.beginPath();ctx.moveTo(colX(h),y0);ctx.lineTo(colX(h),y0+rows*rowH);ctx.stroke();}
@@ -3955,21 +4018,21 @@ async function recapBlob(){
   ctx.beginPath();ctx.moveTo(totX,y0);ctx.lineTo(totX,y0+rows*rowH);ctx.stroke();
   ctx.restore();
   ctx.strokeStyle='#ddd6c0';ctx.lineWidth=1.5;
-  roundRect(ctx,x0,y0,tableW,rows*rowH,6);ctx.stroke();
+  roundRect(ctx,x0,y0,tableW,rows*rowH,16);ctx.stroke();
 
   ctx.textBaseline='middle';
 
   let cy=y0+rowH/2;
-  ctx.textAlign='left';ctx.font='700 13px '+O;ctx.fillStyle='#8b8770';
+  ctx.textAlign='left';ctx.font='700 13px '+O;ctx.fillStyle='#80C936';
   ctx.fillText('TROU',x0+16,cy);
-  ctx.textAlign='center';ctx.font='700 16px '+O;
+  ctx.textAlign='center';ctx.font='700 16px '+O;ctx.fillStyle='#F7F2E5';
   for(let h=0;h<NH;h++)ctx.fillText(String(h+1),colX(h)+cellW/2,cy);
   ctx.font='700 13px '+O;ctx.fillText('VS PAR',totX+TOTW/2,cy);
 
   cy=y0+rowH+rowH/2;
-  ctx.textAlign='left';ctx.font='700 13px '+O;ctx.fillStyle='#2d6a4f';
+  ctx.textAlign='left';ctx.font='700 13px '+O;ctx.fillStyle='#126438';
   ctx.fillText('PAR',x0+16,cy);
-  ctx.textAlign='center';ctx.font='700 19px '+F;ctx.fillStyle='#2d6a4f';
+  ctx.textAlign='center';ctx.font='700 19px '+F;ctx.fillStyle='#126438';
   for(let h=0;h<NH;h++)ctx.fillText(String(S.pars[h]),colX(h)+cellW/2,cy);
   ctx.font='700 19px '+O;ctx.fillText(String(parTot()),totX+TOTW/2,cy);
 
@@ -4011,19 +4074,25 @@ async function recapBlob(){
     lx+=symb+ecart+ctx.measureText(l[1]).width+entre;
   });
 
-  /* Signature : c'est cette ligne qui fait connaître l'app quand la carte circule. */
-  ctx.textAlign='center';ctx.textBaseline='alphabetic';
-  const sigY=HT-footH+46;
-  ctx.strokeStyle='#e0dac6';ctx.lineWidth=1;
-  ctx.beginPath();ctx.moveTo(PAD,sigY-26);ctx.lineTo(W-PAD,sigY-26);ctx.stroke();
-  ctx.font='500 15px '+O;ctx.fillStyle='#8b8770';
-  ctx.fillText(SHARE_LINK.url?SHARE_LINK.label+' · '+SHARE_LINK.url:SHARE_LINK.label,W/2,sigY);
+  /* Signature : logo + nom, c'est ce qui fait connaître l'app quand la carte circule. */
+  ctx.textBaseline='middle';
+  const sigY=HT-footH+52;
+  ctx.strokeStyle='#E7DFC9';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(PAD,sigY-34);ctx.lineTo(W-PAD,sigY-34);ctx.stroke();
+  const sigTxt=SHARE_LINK.url?SHARE_LINK.label+' · '+SHARE_LINK.url:SHARE_LINK.label;
+  ctx.font='600 15px '+O;
+  const stw=ctx.measureText(sigTxt).width, LG=40, gp=12;
+  const sx=(W-(LG+gp+stw))/2;
+  if(logo)ctx.drawImage(logo,sx,sigY-LG/2,LG,LG);
+  ctx.textAlign='left';ctx.fillStyle='#073D25';
+  ctx.fillText(sigTxt,sx+(logo?LG+gp:0),sigY+1);
+  ctx.fillStyle='#80C936';ctx.fillRect(W/2-28,HT-8,56,4);
 
   /* Angles arrondis : on ne conserve que les pixels situés dans la forme,
      comme les cartes de l'app. Les coins deviennent transparents. */
   ctx.globalCompositeOperation='destination-in';
   ctx.fillStyle='#000';
-  roundRect(ctx,0,0,W,HT,22);
+  roundRect(ctx,0,0,W,HT,28);
   ctx.fill();
   ctx.globalCompositeOperation='source-over';
 
@@ -4582,8 +4651,10 @@ if(fbReady){
       /* Affichage immédiat depuis l'appareil ; les lectures cloud suivent. */
       try{const r=Store.get(dbLocalKey());dbCache=r?JSON.parse(r):{courses:[]};}catch(e){dbCache={courses:[]};}
       readPremiumCache();
+      dbLue=false;reprendrePartieInvite();
       enterApp();
       await pullDB();
+      reprendreGolfsInvite();
       await pullPremium();
       rattraperSync();
       Store.set('pname:'+user.uid,profileName);

@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="SwingUp - Télémètre">
 <meta name="theme-color" content="#0b2d1b">
 <meta name="description" content="Télémètre de golf : distances aux greens, dénivelé et club conseillé, sur vue satellite.">
-<title>SwingUp - Télémètre | GPS golf gratuit, distances au green</title>
+<title>BÊTA 4 · SwingUp - Télémètre | GPS golf gratuit, distances au green</title>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://julien67890.github.io/SwingUp-Telemetre/">
 <meta property="og:title" content="SwingUp - Télémètre">
@@ -467,7 +467,7 @@ body.has-peek #app{height:calc(100dvh - var(--peek-h))}
 #scHead #scHeadT{font-family:var(--serif);font-weight:900;color:#fff;font-size:1.2rem;line-height:1;letter-spacing:-.01em}
 #scHead #scClose{position:absolute;right:-6px;top:50%;transform:translateY(-50%)}
 #scHead button{background:none;border:0;color:var(--cream);font-size:1.5rem;line-height:1;padding:0 6px;cursor:pointer}
-#scFrame{position:fixed;bottom:0;height:calc(88dvh - 44px);z-index:870;border:0;background:#0f2a1a;visibility:hidden}
+#scFrame{position:fixed;bottom:0;height:calc(88dvh - 44px);z-index:870;border:0;background:#F7F2E5;visibility:hidden}
 body.has-peek #scHead{display:block}
 body.sc-vis #scFrame{visibility:visible}
 #scHead,#scFrame,#scBack{will-change:transform,opacity}
@@ -613,8 +613,8 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 .tool:active{background:var(--soft);transform:scale(.93)}
 .tool.armed{background:var(--lime);color:#073D25;box-shadow:0 0 0 3px rgba(128,201,54,.35),0 8px 18px -9px rgba(0,0,0,.6)}
 .tool.t-nav{background:rgba(255,255,255,.95);color:var(--d1)}
-.tool.t-area{background:var(--d1);color:var(--lime);border:1.5px solid rgba(128,201,54,.5)}
-.tool.t-area.armed{background:var(--lime);color:#073D25;border-color:transparent}
+.tool.t-area{background:#a6dfe9;color:#0e3a46;border:1.5px solid transparent;box-shadow:0 0 0 3px rgba(166,223,233,.3),0 0 16px 3px rgba(120,196,214,.55)}
+.tool.t-area.armed{background:#a6dfe9;color:#0e3a46;border-color:transparent;box-shadow:0 0 0 4px rgba(120,196,214,.45),0 0 20px 5px rgba(120,196,214,.7)}
 #bRot.follow{background:var(--lime);color:#073D25}
 #bRot.needs{border:2px dashed var(--lime)}
 
@@ -636,12 +636,12 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 
 /* ================= PANNEAU DU BAS ================= */
 #strip{background:var(--cream);border-radius:24px 24px 0 0;margin-top:-18px;position:relative;z-index:850;
-  padding:12px 15px 10px;box-shadow:0 -16px 34px -16px rgba(0,0,0,.6)}
-#distHero{text-align:center;padding:2px 74px 9px 0;position:relative}
-#bigDist{display:block;font-weight:800;font-size:3.4rem;line-height:1;letter-spacing:-.045em;
+  padding:8px 15px 10px;box-shadow:0 -16px 34px -16px rgba(0,0,0,.6)}
+#distHero{text-align:center;padding:0 74px 3px 0;position:relative}
+#bigDist{display:block;font-weight:800;font-size:3.4rem;line-height:.9;letter-spacing:-.045em;
   color:var(--d1);font-variant-numeric:tabular-nums}
 #bigDist small{font-size:1.35rem;font-weight:700;letter-spacing:0;margin-left:4px}
-#bigWhere{display:inline-flex;align-items:center;gap:6px;margin-top:5px;font-weight:600;font-size:.85rem;color:#5b6a5f}
+#bigWhere{display:inline-flex;align-items:center;gap:6px;margin-top:2px;font-weight:600;font-size:.85rem;color:#5b6a5f}
 #bigWhere::before{content:"";width:12px;height:15px;flex:0 0 auto;background-repeat:no-repeat;background-size:contain;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230b2d1b'%3E%3Cpath d='M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E")}
 #bigWhere:empty{display:none}
@@ -652,7 +652,7 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 #cElev .l{display:block;font-size:.55rem;letter-spacing:.1em;color:rgba(255,255,255,.7);font-weight:700;text-transform:uppercase}
 #cElev b{display:block;margin:1px 0 0;font-size:.95rem;font-weight:800;color:var(--lime);font-variant-numeric:tabular-nums}
 #cElev b i{font-style:normal;font-size:.62rem;margin-left:1px;opacity:.85}
-#cElev.up b{color:#ff8d8a}
+#cElev.up b{color:#a6dfe9}
 #cells .c{background:none;min-width:0;text-align:center;padding:9px 4px;border-top:1px solid var(--line)}
 #cells .c .l{display:block;font-size:.62rem;letter-spacing:.09em;color:var(--mut);font-weight:700;text-transform:uppercase}
 #cells .c b{display:block;margin-top:3px;font-weight:800;font-size:1.25rem;color:var(--d1);
@@ -829,17 +829,16 @@ body.has-peek #app{height:calc(100dvh - var(--tab-h))}
   #mtools{gap:5px}
   #carto{gap:5px}
   #strip{padding:9px 14px 7px}
-  #distHero{padding:1px 0 6px}
+  #distHero{padding:0 0 3px}
   #bigDist{font-size:2.7rem}
   #bigDist small{font-size:1.1rem}
-  #bigWhere{font-size:.78rem;margin-top:4px}
+  #bigWhere{font-size:.78rem;margin-top:2px}
   #cells .c{padding:6px 4px}
   #cells .c b{font-size:1.18rem}
 
   #clubRow{padding:7px 12px;margin-top:7px}
   #clubName{font-size:1.08rem}
   #clubIcon{width:27px;height:34px}#clubIcon svg{width:25px;height:33px}
-  #clubMeta{display:none}
   #hud button{padding:4px 9px;min-width:64px;border-radius:11px}
   #hud .hv{font-size:.84rem}
   .auth-head .mark{width:74px;height:74px}
@@ -855,7 +854,7 @@ body.disp-centre #cells .c:nth-child(1),body.disp-centre #cells .c:nth-child(3){
 
 /* ---------- carte de score et stats en plein écran ---------- */
 #scHead{display:none!important}
-#scFrame{top:var(--hdr-h,64px);bottom:0;height:calc(100dvh - var(--hdr-h,64px))!important;width:min(100%,560px);border-radius:0}
+#scFrame{top:var(--hdr-h,64px);bottom:0;height:calc(100dvh - var(--hdr-h,64px))!important;width:100%!important;left:0;right:0;border-radius:0}
 #scBack{display:none!important}
 /* sac : une seule page */
 .ptabs2{display:none}
@@ -974,13 +973,32 @@ input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text}
 /* réglages : les lignes se répartissent sur toute la hauteur, espace constant avec la barre du bas */
 #setSheet .shBody{display:flex;flex-direction:column;padding-bottom:12px!important}
 #setSheet .shBody>.swrow,#setSheet .shBody>.linkrow{flex:1 1 0;min-height:60px;max-height:112px}
+#setSheet .shBody>.swrow:has(#setVibe){flex:0 0 auto;min-height:0;max-height:none;padding-top:10px;padding-bottom:10px}
 #setSheet .shBody>.linkrow:last-child{margin-bottom:0}
 
 /* v17 : barre zones */
 #bAreaNo,#bAreaOk{display:none}
 body.areamode #bAreaNo,body.areamode #bAreaOk{display:inline-block}
 body.areamode #bCancel{display:none!important}
-#cElev.up b{color:#ff8fc2!important}
+#cElev.up b{color:#a6dfe9!important}
+
+/* v18 : carte de score et stats, fond crème sur toute la largeur comme « Mon sac » */
+#scBack.on{display:block!important;top:var(--hdr-h,64px);bottom:0;z-index:869;background:var(--cream);opacity:1!important;pointer-events:none}
+#scCover{background:var(--cream)}
+
+/* ===== Bêta 4 : Réglages — carte Mon compte et liens soulignés ===== */
+#setSheet .acctcard{gap:14px;padding:14px 16px;border:1.5px solid #cfe5b0;background:linear-gradient(135deg,#fff 0%,#f1f8e4 100%)}
+#setSheet .acctcard .av{flex:0 0 auto;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#073D25;color:#fff;font-weight:800;font-size:1.2rem;box-shadow:0 0 0 3px #80C936}
+#setSheet .acctcard .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#setSheet .acctcard .tx b{font-size:1.02rem;font-weight:800;color:#073D25}
+#setSheet .acctcard small{font-size:.78rem;color:#6d6a58;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#setSheet .setlinks{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 6px 0}
+#setSheet .txtlink{background:none;border:0;padding:9px 0;font-family:inherit;font-size:.94rem;font-weight:600;color:#073D25;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:pointer;text-align:center}
+#setSheet .txtlink:active{opacity:.6}
+/* Connexion : « Essayer sans compte » est un vrai bouton, « Mot de passe oublié » reste un lien discret */
+#btnSkip{width:100%;margin-top:12px}
+#btnAuth{border:1.5px solid rgba(255,255,255,.55)}
+#btnReset{font-weight:500;font-size:.85rem;text-decoration:underline;margin-top:16px}
 </style>
 </head>
 <body class="nogreen">
@@ -1036,7 +1054,7 @@ body.areamode #bCancel{display:none!important}
         <span data-t>Continuer avec Google</span>
       </button>
       <button class="authlink" id="btnReset" data-t>Mot de passe oublié ?</button>
-      <button class="authlink" id="btnSkip" data-t>Essayer sans compte</button>
+      <button class="btn btn-ghost" id="btnSkip" type="button" data-t>Essayer sans compte</button>
     </div>
     <p class="footnote"><span data-t>Tes greens tracés sont enregistrés sur ton compte</span><br><span data-t>et te suivent sur tous tes appareils.</span><br><b data-t>1 mois de sauvegarde offert à la création du compte.</b></p>
     <p class="footnote"><a class="privlink" id="privLink" href="confidentialite.html" target="_blank" rel="noopener" data-t>Politique de confidentialité</a></p>
@@ -1184,11 +1202,13 @@ body.areamode #bCancel{display:none!important}
     </div>
     <div class="swrow" id="setFsRow" style="display:none"><b data-t>Plein écran</b><span class="tg"><input type="checkbox" id="setFsTg"><i></i></span></div>
     <div class="swrow"><b data-t>Vibration</b><span class="tg"><input type="checkbox" id="setVibe"><i></i></span></div>
-    <button class="linkrow" id="setAcct" type="button"><b data-t>Mon compte</b></button>
-    <button class="linkrow" id="setShare" type="button"><b data-t>Partager SwingUp</b></button>
-    <a class="linkrow" id="setRate" href="https://play.google.com/store/apps/details?id=app.emqgroup.swinguprangefinder" target="_blank" rel="noopener"><b data-t>Noter SwingUp</b></a>
-    <button class="linkrow" id="setTuto" type="button"><b data-t>Revoir le tutoriel</b></button>
-    <a class="linkrow" id="setPriv" href="confidentialite.html" target="_blank" rel="noopener"><b data-t>Politique de confidentialité</b></a>
+    <button class="linkrow acctcard" id="setAcct" type="button"><span class="av" id="setAcctAv">?</span><span class="tx"><b data-t>Mon compte</b><small id="setAcctSub"></small></span></button>
+    <div class="setlinks">
+      <button class="txtlink" id="setShare" type="button" data-t>Partager SwingUp</button>
+      <a class="txtlink" id="setRate" href="https://play.google.com/store/apps/details?id=app.emqgroup.swinguprangefinder" target="_blank" rel="noopener" data-t>Noter SwingUp</a>
+      <button class="txtlink" id="setTuto" type="button" data-t>Revoir le tutoriel</button>
+      <a class="txtlink" id="setPriv" href="confidentialite.html" target="_blank" rel="noopener" data-t>Politique de confidentialité</a>
+    </div>
   </div>
 </section>
 
@@ -1545,7 +1565,7 @@ en:{
 'Rayon':'Radius','Valider':'Confirm','Refaire':'Redo','Garder':'Keep','Fermer':'Close','Annuler':'Cancel','Enregistrer':'Save',
 'En attente de position':'Waiting for position','Coup aveugle':'Blind shot','Club conseillé':'Suggested club',
 'Choisissez un green':'Pick a green','SAC':'BAG','Avant':'Front','Arrière':'Back','Gauche':'Left','Droite':'Right',
-'Déniv.':'Elev.','AV':'FRT','ARR':'BCK','CEN':'CTR','COMPÉT.':'COMP.','Trou {n}':'Hole {n}',"Carte de score":"Scorecard","Dans l'onglet <b>Carte de score</b>, choisissez le nombre de joueurs (jusqu'à 4), leurs noms et le golf, puis touchez <b>Commencer la partie</b>.":"In the <b>Scorecard</b> tab, choose the number of players (up to 4), their names and the course, then tap <b>Start the round</b>.","Saisir le score":"Enter the score","Pour chaque trou, réglez le <b>par</b>, puis saisissez les coups avec <b>− / +</b> ou un raccourci (Birdie, Par, Bogey, Double) et touchez <b>Valider le score</b>. Le récapitulatif se met à jour juste en dessous.":"For each hole, set the <b>par</b>, then enter strokes with <b>− / +</b> or a shortcut (Birdie, Par, Bogey, Double) and tap <b>Confirm score</b>. The summary updates right below.","Vos statistiques":"Your stats","Enregistrez vos parties sur un golf pour suivre votre <b>moyenne</b>, l'<b>évolution du score</b> et chaque partie jouée. Le détail trou par trou fait partie de l'offre <b>Premium</b>.":"Save your rounds to a course to follow your <b>average</b>, your <b>score trend</b> and every round played. The hole-by-hole detail is part of <b>Premium</b>.","Dans <b>Mon sac</b>, indiquez la distance que vous atteignez <b>régulièrement</b> avec chaque club, pas votre meilleur coup. Décochez les clubs que vous n'avez pas, ou <b>ajoutez les vôtres</b>.":"In <b>My bag</b>, enter the distance you <b>regularly</b> reach with each club, not your best shot. Untick the clubs you don't carry, or <b>add your own</b>.","Le club est choisi selon vos distances, <b>dénivelé compris</b>, avec le pourcentage de puissance à donner. <b>COMPÉT.</b> retire le dénivelé, interdit en compétition.":"The club is picked from your distances, <b>elevation included</b>, with the power percentage to use. <b>COMP.</b> removes elevation, which is not allowed in competition.","<b>Avant, arrière, gauche, droite</b> et <b>dénivelé</b> jusqu'au green sélectionné, mis à jour pendant que vous marchez. Touchez <b>AV · CEN · ARR</b>, à droite du club conseillé, pour viser le bord de votre choix.":"<b>Front, back, left, right</b> and <b>elevation</b> to the selected green, updated as you walk. Tap <b>FRT · CTR · BCK</b>, to the right of the suggested club, to aim at the edge you want.","Green sélectionné, touchez <b>+ AREA</b> pour placer une zone intermédiaire (jusqu'à 6, Ø 15 m par défaut) et glissez-la là où vous voulez jouer. <b>Touchez une zone ou le green</b> pour choisir la cible. <b>Appui long</b> sur une zone : la déplacer, changer son diamètre ou la supprimer.":"With a green selected, tap <b>+ AREA</b> to place a layup zone (up to 6, default Ø 15 m) and drag it where you want to play. <b>Tap a zone or the green</b> to choose your target. <b>Long-press</b> a zone to move it, change its diameter or delete it.","Réglages et compte":"Settings and account","Touchez la roue dentée pour régler l'unité, le plein écran et la vibration, ouvrir <b>Mon compte</b> (sauvegarde de vos greens, zones et sac), partager l'app ou <b>revoir ce tutoriel</b>.":"Tap the gear to set units, full screen and vibration, open <b>My account</b> (saving your greens, zones and bag), share the app or <b>replay this tutorial</b>.","Mon sac":"My bag",'Nom du trou':'Hole name','Noter SwingUp':'Rate SwingUp','Sac non sauvegardé : réservé à Premium ou à l’essai gratuit.':'Bag not saved: Premium or free trial only.','ajoutez une zone (+ AREA)':'add a layup zone (+ AREA)','Green {n}':'Green {n}',
+'Déniv.':'Elev.','AV':'FRT','ARR':'BCK','CEN':'CTR','COMPÉT.':'COMP.','Trou {n}':'Hole {n}',"Carte de score":"Scorecard","Dans l'onglet <b>Carte de score</b>, choisissez le nombre de joueurs (jusqu'à 4), leurs noms et le golf, puis touchez <b>Commencer la partie</b>.":"In the <b>Scorecard</b> tab, choose the number of players (up to 4), their names and the course, then tap <b>Start the round</b>.","Saisir le score":"Enter the score","Pour chaque trou, réglez le <b>par</b>, puis saisissez les coups avec <b>− / +</b> ou un raccourci (Birdie, Par, Bogey, Double) et touchez <b>Valider le score</b>. Le récapitulatif se met à jour juste en dessous.":"For each hole, set the <b>par</b>, then enter strokes with <b>− / +</b> or a shortcut (Birdie, Par, Bogey, Double) and tap <b>Confirm score</b>. The summary updates right below.","Vos statistiques":"Your stats","Enregistrez vos parties sur un golf pour suivre votre <b>moyenne</b>, l'<b>évolution du score</b> et chaque partie jouée.":"Save your rounds to a course to follow your <b>average</b>, your <b>score trend</b> and every round played.","Dans <b>Mon sac</b>, indiquez la distance que vous atteignez <b>régulièrement</b> avec chaque club, pas votre meilleur coup. Décochez les clubs que vous n'avez pas, ou <b>ajoutez les vôtres</b>.":"In <b>My bag</b>, enter the distance you <b>regularly</b> reach with each club, not your best shot. Untick the clubs you don't carry, or <b>add your own</b>.","Le club est choisi selon vos distances, <b>dénivelé compris</b>, avec le pourcentage de puissance à donner. <b>COMPÉT.</b> retire le dénivelé, interdit en compétition.":"The club is picked from your distances, <b>elevation included</b>, with the power percentage to use. <b>COMP.</b> removes elevation, which is not allowed in competition.","<b>Avant, arrière, gauche, droite</b> et <b>dénivelé</b> jusqu'au green sélectionné, mis à jour pendant que vous marchez. Touchez <b>AV · CEN · ARR</b>, à droite du club conseillé, pour viser le bord de votre choix.":"<b>Front, back, left, right</b> and <b>elevation</b> to the selected green, updated as you walk. Tap <b>FRT · CTR · BCK</b>, to the right of the suggested club, to aim at the edge you want.","Green sélectionné, touchez <b>+ AREA</b> pour placer une zone intermédiaire (jusqu'à 6, Ø 15 m par défaut) et glissez-la là où vous voulez jouer. <b>Touchez une zone ou le green</b> pour choisir la cible. <b>Appui long</b> sur une zone : la déplacer, changer son diamètre ou la supprimer.":"With a green selected, tap <b>+ AREA</b> to place a layup zone (up to 6, default Ø 15 m) and drag it where you want to play. <b>Tap a zone or the green</b> to choose your target. <b>Long-press</b> a zone to move it, change its diameter or delete it.","Réglages et compte":"Settings and account","Touchez la roue dentée pour régler l'unité, le plein écran et la vibration, ouvrir <b>Mon compte</b> (sauvegarde de vos greens, zones et sac), partager l'app ou <b>revoir ce tutoriel</b>.":"Tap the gear to set units, full screen and vibration, open <b>My account</b> (saving your greens, zones and bag), share the app or <b>replay this tutorial</b>.","Mon sac":"My bag",'Nom du trou':'Hole name','Noter SwingUp':'Rate SwingUp','Sac non sauvegardé : réservé à Premium ou à l’essai gratuit.':'Bag not saved: Premium or free trial only.','ajoutez une zone (+ AREA)':'add a layup zone (+ AREA)','Green {n}':'Green {n}',
 'Choisissez DÉTECT, TRACER ou POINTER, ou Fermer pour rétablir l\'ancien contour.':'Choose DETECT, DRAW or POINT, or Close to restore the previous outline.',
 'Il faut au moins trois points.':'You need at least three points.',
 'Rien à garder pour l\'instant.':'Nothing to keep yet.',
@@ -1675,7 +1695,7 @@ es:{
 'Enregistrer':'Guardar','En attente de position':'Esperando posición','Coup aveugle':'Golpe ciego',
 'Club conseillé':'Palo sugerido','Choisissez un green':'Elige un green','SAC':'BOLSA','Avant':'Delante',
 'Arrière':'Detrás','Gauche':'Izquierda','Droite':'Derecha','Déniv.':'Desn.','AV':'DEL','ARR':'DET','CEN':'CEN',
-'COMPÉT.':'COMPET.','Trou {n}':'Hoyo {n}',"Carte de score":"Tarjeta","Dans l'onglet <b>Carte de score</b>, choisissez le nombre de joueurs (jusqu'à 4), leurs noms et le golf, puis touchez <b>Commencer la partie</b>.":"En la pestaña <b>Tarjeta</b>, elige el número de jugadores (hasta 4), sus nombres y el campo, y toca <b>Empezar la partida</b>.","Saisir le score":"Introducir el resultado","Pour chaque trou, réglez le <b>par</b>, puis saisissez les coups avec <b>− / +</b> ou un raccourci (Birdie, Par, Bogey, Double) et touchez <b>Valider le score</b>. Le récapitulatif se met à jour juste en dessous.":"En cada hoyo, ajusta el <b>par</b>, introduce los golpes con <b>− / +</b> o un atajo (Birdie, Par, Bogey, Doble) y toca <b>Validar resultado</b>. El resumen se actualiza justo debajo.","Vos statistiques":"Tus estadísticas","Enregistrez vos parties sur un golf pour suivre votre <b>moyenne</b>, l'<b>évolution du score</b> et chaque partie jouée. Le détail trou par trou fait partie de l'offre <b>Premium</b>.":"Guarda tus partidas en un campo para seguir tu <b>media</b>, la <b>evolución del resultado</b> y cada partida jugada. El detalle hoyo a hoyo forma parte de <b>Premium</b>.","Dans <b>Mon sac</b>, indiquez la distance que vous atteignez <b>régulièrement</b> avec chaque club, pas votre meilleur coup. Décochez les clubs que vous n'avez pas, ou <b>ajoutez les vôtres</b>.":"En <b>Mi bolsa</b>, indica la distancia que alcanzas <b>habitualmente</b> con cada palo, no tu mejor golpe. Desmarca los palos que no llevas o <b>añade los tuyos</b>.","Le club est choisi selon vos distances, <b>dénivelé compris</b>, avec le pourcentage de puissance à donner. <b>COMPÉT.</b> retire le dénivelé, interdit en compétition.":"El palo se elige según tus distancias, <b>desnivel incluido</b>, con el porcentaje de potencia a dar. <b>COMPET.</b> quita el desnivel, prohibido en competición.","<b>Avant, arrière, gauche, droite</b> et <b>dénivelé</b> jusqu'au green sélectionné, mis à jour pendant que vous marchez. Touchez <b>AV · CEN · ARR</b>, à droite du club conseillé, pour viser le bord de votre choix.":"<b>Delante, detrás, izquierda, derecha</b> y <b>desnivel</b> hasta el green seleccionado, actualizados mientras caminas. Toca <b>DEL · CEN · DET</b>, a la derecha del palo recomendado, para apuntar al borde que quieras.","Green sélectionné, touchez <b>+ AREA</b> pour placer une zone intermédiaire (jusqu'à 6, Ø 15 m par défaut) et glissez-la là où vous voulez jouer. <b>Touchez une zone ou le green</b> pour choisir la cible. <b>Appui long</b> sur une zone : la déplacer, changer son diamètre ou la supprimer.":"Con un green seleccionado, toca <b>+ AREA</b> para colocar una zona intermedia (hasta 6, Ø 15 m por defecto) y arrástrala donde quieras jugar. <b>Toca una zona o el green</b> para elegir el objetivo. <b>Pulsación larga</b> en una zona: moverla, cambiar su diámetro o eliminarla.","Réglages et compte":"Ajustes y cuenta","Touchez la roue dentée pour régler l'unité, le plein écran et la vibration, ouvrir <b>Mon compte</b> (sauvegarde de vos greens, zones et sac), partager l'app ou <b>revoir ce tutoriel</b>.":"Toca la rueda dentada para ajustar la unidad, la pantalla completa y la vibración, abrir <b>Mi cuenta</b> (guardado de tus greens, zonas y bolsa), compartir la app o <b>ver de nuevo este tutorial</b>.","Mon sac":"Mi bolsa",'Nom du trou':'Nombre del hoyo','Noter SwingUp':'Valorar SwingUp','Sac non sauvegardé : réservé à Premium ou à l’essai gratuit.':'Bolsa sin guardar: solo con Premium o la prueba gratuita.','ajoutez une zone (+ AREA)':'añade una zona (+ AREA)','Green {n}':'Green {n}',
+'COMPÉT.':'COMPET.','Trou {n}':'Hoyo {n}',"Carte de score":"Tarjeta","Dans l'onglet <b>Carte de score</b>, choisissez le nombre de joueurs (jusqu'à 4), leurs noms et le golf, puis touchez <b>Commencer la partie</b>.":"En la pestaña <b>Tarjeta</b>, elige el número de jugadores (hasta 4), sus nombres y el campo, y toca <b>Empezar la partida</b>.","Saisir le score":"Introducir el resultado","Pour chaque trou, réglez le <b>par</b>, puis saisissez les coups avec <b>− / +</b> ou un raccourci (Birdie, Par, Bogey, Double) et touchez <b>Valider le score</b>. Le récapitulatif se met à jour juste en dessous.":"En cada hoyo, ajusta el <b>par</b>, introduce los golpes con <b>− / +</b> o un atajo (Birdie, Par, Bogey, Doble) y toca <b>Validar resultado</b>. El resumen se actualiza justo debajo.","Vos statistiques":"Tus estadísticas","Enregistrez vos parties sur un golf pour suivre votre <b>moyenne</b>, l'<b>évolution du score</b> et chaque partie jouée.":"Guarda tus partidas en un campo para seguir tu <b>media</b>, la <b>evolución del resultado</b> y cada partida jugada.","Dans <b>Mon sac</b>, indiquez la distance que vous atteignez <b>régulièrement</b> avec chaque club, pas votre meilleur coup. Décochez les clubs que vous n'avez pas, ou <b>ajoutez les vôtres</b>.":"En <b>Mi bolsa</b>, indica la distancia que alcanzas <b>habitualmente</b> con cada palo, no tu mejor golpe. Desmarca los palos que no llevas o <b>añade los tuyos</b>.","Le club est choisi selon vos distances, <b>dénivelé compris</b>, avec le pourcentage de puissance à donner. <b>COMPÉT.</b> retire le dénivelé, interdit en compétition.":"El palo se elige según tus distancias, <b>desnivel incluido</b>, con el porcentaje de potencia a dar. <b>COMPET.</b> quita el desnivel, prohibido en competición.","<b>Avant, arrière, gauche, droite</b> et <b>dénivelé</b> jusqu'au green sélectionné, mis à jour pendant que vous marchez. Touchez <b>AV · CEN · ARR</b>, à droite du club conseillé, pour viser le bord de votre choix.":"<b>Delante, detrás, izquierda, derecha</b> y <b>desnivel</b> hasta el green seleccionado, actualizados mientras caminas. Toca <b>DEL · CEN · DET</b>, a la derecha del palo recomendado, para apuntar al borde que quieras.","Green sélectionné, touchez <b>+ AREA</b> pour placer une zone intermédiaire (jusqu'à 6, Ø 15 m par défaut) et glissez-la là où vous voulez jouer. <b>Touchez une zone ou le green</b> pour choisir la cible. <b>Appui long</b> sur une zone : la déplacer, changer son diamètre ou la supprimer.":"Con un green seleccionado, toca <b>+ AREA</b> para colocar una zona intermedia (hasta 6, Ø 15 m por defecto) y arrástrala donde quieras jugar. <b>Toca una zona o el green</b> para elegir el objetivo. <b>Pulsación larga</b> en una zona: moverla, cambiar su diámetro o eliminarla.","Réglages et compte":"Ajustes y cuenta","Touchez la roue dentée pour régler l'unité, le plein écran et la vibration, ouvrir <b>Mon compte</b> (sauvegarde de vos greens, zones et sac), partager l'app ou <b>revoir ce tutoriel</b>.":"Toca la rueda dentada para ajustar la unidad, la pantalla completa y la vibración, abrir <b>Mi cuenta</b> (guardado de tus greens, zonas y bolsa), compartir la app o <b>ver de nuevo este tutorial</b>.","Mon sac":"Mi bolsa",'Nom du trou':'Nombre del hoyo','Noter SwingUp':'Valorar SwingUp','Sac non sauvegardé : réservé à Premium ou à l’essai gratuit.':'Bolsa sin guardar: solo con Premium o la prueba gratuita.','ajoutez une zone (+ AREA)':'añade una zona (+ AREA)','Green {n}':'Green {n}',
 'Choisissez DÉTECT, TRACER ou POINTER, ou Fermer pour rétablir l\'ancien contour.':'Elige DETECT, TRAZAR o PUNTO, o Cerrar para restablecer el contorno anterior.',
 'Il faut au moins trois points.':'Se necesitan al menos tres puntos.',
 'Rien à garder pour l\'instant.':'Nada que conservar por ahora.',
@@ -1808,7 +1828,7 @@ de:{
 'Annuler':'Abbrechen','Enregistrer':'Speichern','En attente de position':'Warte auf Position',
 'Coup aveugle':'Blinder Schlag','Club conseillé':'Empfohlener Schläger','Choisissez un green':'Wähle ein Green',
 'SAC':'BAG','Avant':'Vorne','Arrière':'Hinten','Gauche':'Links','Droite':'Rechts','Déniv.':'Höhe','AV':'VOR',
-'ARR':'HIN','CEN':'MIT','COMPÉT.':'WETTK.','Trou {n}':'Loch {n}',"Carte de score":"Scorekarte","Dans l'onglet <b>Carte de score</b>, choisissez le nombre de joueurs (jusqu'à 4), leurs noms et le golf, puis touchez <b>Commencer la partie</b>.":"Wähle im Tab <b>Scorekarte</b> die Spielerzahl (bis zu 4), die Namen und den Golfplatz und tippe auf <b>Runde starten</b>.","Saisir le score":"Score eintragen","Pour chaque trou, réglez le <b>par</b>, puis saisissez les coups avec <b>− / +</b> ou un raccourci (Birdie, Par, Bogey, Double) et touchez <b>Valider le score</b>. Le récapitulatif se met à jour juste en dessous.":"Stelle bei jedem Loch das <b>Par</b> ein, trage die Schläge mit <b>− / +</b> oder einer Schnellwahl (Birdie, Par, Bogey, Doppel) ein und tippe auf <b>Score bestätigen</b>. Die Übersicht darunter wird sofort aktualisiert.","Vos statistiques":"Deine Statistiken","Enregistrez vos parties sur un golf pour suivre votre <b>moyenne</b>, l'<b>évolution du score</b> et chaque partie jouée. Le détail trou par trou fait partie de l'offre <b>Premium</b>.":"Speichere deine Runden auf einem Golfplatz, um deinen <b>Schnitt</b>, den <b>Scoreverlauf</b> und jede gespielte Runde zu verfolgen. Die Loch-für-Loch-Details gehören zu <b>Premium</b>.","Dans <b>Mon sac</b>, indiquez la distance que vous atteignez <b>régulièrement</b> avec chaque club, pas votre meilleur coup. Décochez les clubs que vous n'avez pas, ou <b>ajoutez les vôtres</b>.":"Trage in <b>Mein Bag</b> die Weite ein, die du mit jedem Schläger <b>regelmäßig</b> erreichst, nicht deinen besten Schlag. Entferne die Haken bei Schlägern, die du nicht hast, oder <b>füge eigene hinzu</b>.","Le club est choisi selon vos distances, <b>dénivelé compris</b>, avec le pourcentage de puissance à donner. <b>COMPÉT.</b> retire le dénivelé, interdit en compétition.":"Der Schläger wird nach deinen Weiten gewählt, <b>Höhenunterschied inklusive</b>, mit dem Kraftanteil in Prozent. <b>WETTK.</b> blendet den Höhenunterschied aus, der im Turnier verboten ist.","<b>Avant, arrière, gauche, droite</b> et <b>dénivelé</b> jusqu'au green sélectionné, mis à jour pendant que vous marchez. Touchez <b>AV · CEN · ARR</b>, à droite du club conseillé, pour viser le bord de votre choix.":"<b>Vorne, hinten, links, rechts</b> und <b>Höhenunterschied</b> zum gewählten Grün, aktualisiert während du gehst. Tippe rechts neben dem empfohlenen Schläger auf <b>VOR · MIT · HIN</b>, um den gewünschten Rand anzuvisieren.","Green sélectionné, touchez <b>+ AREA</b> pour placer une zone intermédiaire (jusqu'à 6, Ø 15 m par défaut) et glissez-la là où vous voulez jouer. <b>Touchez une zone ou le green</b> pour choisir la cible. <b>Appui long</b> sur une zone : la déplacer, changer son diamètre ou la supprimer.":"Bei ausgewähltem Green tippe auf <b>+ AREA</b>, um eine Zwischenzone zu setzen (bis zu 6, Standard Ø 15 m), und ziehe sie dorthin, wo du spielen willst. <b>Tippe auf eine Zone oder das Green</b>, um dein Ziel zu wählen. <b>Lange drücken</b> auf eine Zone: verschieben, Durchmesser ändern oder löschen.","Réglages et compte":"Einstellungen und Konto","Touchez la roue dentée pour régler l'unité, le plein écran et la vibration, ouvrir <b>Mon compte</b> (sauvegarde de vos greens, zones et sac), partager l'app ou <b>revoir ce tutoriel</b>.":"Tippe auf das Zahnrad, um Einheit, Vollbild und Vibration einzustellen, <b>Mein Konto</b> zu öffnen (Speichern von Grüns, Zonen und Bag), die App zu teilen oder <b>dieses Tutorial erneut anzusehen</b>.","Mon sac":"Mein Bag",'Nom du trou':'Name des Lochs','Noter SwingUp':'SwingUp bewerten','Sac non sauvegardé : réservé à Premium ou à l’essai gratuit.':'Bag wird nicht gespeichert: nur mit Premium oder der kostenlosen Testphase.','ajoutez une zone (+ AREA)':'setze eine Zwischenzone (+ AREA)','Green {n}':'Grün {n}',
+'ARR':'HIN','CEN':'MIT','COMPÉT.':'WETTK.','Trou {n}':'Loch {n}',"Carte de score":"Scorekarte","Dans l'onglet <b>Carte de score</b>, choisissez le nombre de joueurs (jusqu'à 4), leurs noms et le golf, puis touchez <b>Commencer la partie</b>.":"Wähle im Tab <b>Scorekarte</b> die Spielerzahl (bis zu 4), die Namen und den Golfplatz und tippe auf <b>Runde starten</b>.","Saisir le score":"Score eintragen","Pour chaque trou, réglez le <b>par</b>, puis saisissez les coups avec <b>− / +</b> ou un raccourci (Birdie, Par, Bogey, Double) et touchez <b>Valider le score</b>. Le récapitulatif se met à jour juste en dessous.":"Stelle bei jedem Loch das <b>Par</b> ein, trage die Schläge mit <b>− / +</b> oder einer Schnellwahl (Birdie, Par, Bogey, Doppel) ein und tippe auf <b>Score bestätigen</b>. Die Übersicht darunter wird sofort aktualisiert.","Vos statistiques":"Deine Statistiken","Enregistrez vos parties sur un golf pour suivre votre <b>moyenne</b>, l'<b>évolution du score</b> et chaque partie jouée.":"Speichere deine Runden auf einem Golfplatz, um deinen <b>Schnitt</b>, den <b>Scoreverlauf</b> und jede gespielte Runde zu verfolgen.","Dans <b>Mon sac</b>, indiquez la distance que vous atteignez <b>régulièrement</b> avec chaque club, pas votre meilleur coup. Décochez les clubs que vous n'avez pas, ou <b>ajoutez les vôtres</b>.":"Trage in <b>Mein Bag</b> die Weite ein, die du mit jedem Schläger <b>regelmäßig</b> erreichst, nicht deinen besten Schlag. Entferne die Haken bei Schlägern, die du nicht hast, oder <b>füge eigene hinzu</b>.","Le club est choisi selon vos distances, <b>dénivelé compris</b>, avec le pourcentage de puissance à donner. <b>COMPÉT.</b> retire le dénivelé, interdit en compétition.":"Der Schläger wird nach deinen Weiten gewählt, <b>Höhenunterschied inklusive</b>, mit dem Kraftanteil in Prozent. <b>WETTK.</b> blendet den Höhenunterschied aus, der im Turnier verboten ist.","<b>Avant, arrière, gauche, droite</b> et <b>dénivelé</b> jusqu'au green sélectionné, mis à jour pendant que vous marchez. Touchez <b>AV · CEN · ARR</b>, à droite du club conseillé, pour viser le bord de votre choix.":"<b>Vorne, hinten, links, rechts</b> und <b>Höhenunterschied</b> zum gewählten Grün, aktualisiert während du gehst. Tippe rechts neben dem empfohlenen Schläger auf <b>VOR · MIT · HIN</b>, um den gewünschten Rand anzuvisieren.","Green sélectionné, touchez <b>+ AREA</b> pour placer une zone intermédiaire (jusqu'à 6, Ø 15 m par défaut) et glissez-la là où vous voulez jouer. <b>Touchez une zone ou le green</b> pour choisir la cible. <b>Appui long</b> sur une zone : la déplacer, changer son diamètre ou la supprimer.":"Bei ausgewähltem Green tippe auf <b>+ AREA</b>, um eine Zwischenzone zu setzen (bis zu 6, Standard Ø 15 m), und ziehe sie dorthin, wo du spielen willst. <b>Tippe auf eine Zone oder das Green</b>, um dein Ziel zu wählen. <b>Lange drücken</b> auf eine Zone: verschieben, Durchmesser ändern oder löschen.","Réglages et compte":"Einstellungen und Konto","Touchez la roue dentée pour régler l'unité, le plein écran et la vibration, ouvrir <b>Mon compte</b> (sauvegarde de vos greens, zones et sac), partager l'app ou <b>revoir ce tutoriel</b>.":"Tippe auf das Zahnrad, um Einheit, Vollbild und Vibration einzustellen, <b>Mein Konto</b> zu öffnen (Speichern von Grüns, Zonen und Bag), die App zu teilen oder <b>dieses Tutorial erneut anzusehen</b>.","Mon sac":"Mein Bag",'Nom du trou':'Name des Lochs','Noter SwingUp':'SwingUp bewerten','Sac non sauvegardé : réservé à Premium ou à l’essai gratuit.':'Bag wird nicht gespeichert: nur mit Premium oder der kostenlosen Testphase.','ajoutez une zone (+ AREA)':'setze eine Zwischenzone (+ AREA)','Green {n}':'Grün {n}',
 'Choisissez DÉTECT, TRACER ou POINTER, ou Fermer pour rétablir l\'ancien contour.':'Wähle ERKENN, ZEICHN oder PUNKT, oder Schließen, um die vorherige Kontur wiederherzustellen.',
 'Il faut au moins trois points.':'Es werden mindestens drei Punkte benötigt.',
 'Rien à garder pour l\'instant.':'Noch nichts zu behalten.',
@@ -1973,6 +1993,9 @@ Object.assign(LANGS.de,{
  "{p} % de puissance":"{p} % Kraft"
 });
 
+Object.assign(LANGS.en,{"Ton mois gratuit est terminé":"Your free month is over","Sans abonnement, tes greens enregistrés seront supprimés le {d}. Les statistiques et la sauvegarde de ton sac sont fermées.":"Without a subscription, your saved greens will be deleted on {d}. Stats and bag saving are now closed.","La mesure des distances reste gratuite.":"Measuring distances stays free.","Voir l'abonnement":"See the subscription","Tes greens enregistrés seront supprimés le {d}. Abonne-toi pour les garder.":"Your saved greens will be deleted on {d}. Subscribe to keep them.","Statistiques complètes":"Full stats","Moyenne, évolution du score et détail trou par trou.":"Average, score trend and hole-by-hole detail.","Après le mois gratuit, Premium conserve tes greens et ton sac, et les synchronise entre tes appareils quand tu as un compte.":"After the free month, Premium keeps your greens and your bag, and syncs them across your devices when you have an account.","Les distances et le club conseillé ne sont jamais payants.":"Distances and the suggested club are never paid.","Ce que comprend l'abonnement.":"What the subscription includes."});
+Object.assign(LANGS.es,{"Ton mois gratuit est terminé":"Tu mes gratis ha terminado","Sans abonnement, tes greens enregistrés seront supprimés le {d}. Les statistiques et la sauvegarde de ton sac sont fermées.":"Sin suscripción, tus greens guardados se eliminarán el {d}. Las estadísticas y el guardado de tu bolsa quedan cerrados.","La mesure des distances reste gratuite.":"Medir distancias sigue siendo gratis.","Voir l'abonnement":"Ver la suscripción","Tes greens enregistrés seront supprimés le {d}. Abonne-toi pour les garder.":"Tus greens guardados se eliminarán el {d}. Suscríbete para conservarlos.","Statistiques complètes":"Estadísticas completas","Moyenne, évolution du score et détail trou par trou.":"Media, evolución del resultado y detalle hoyo a hoyo.","Après le mois gratuit, Premium conserve tes greens et ton sac, et les synchronise entre tes appareils quand tu as un compte.":"Después del mes gratis, Premium conserva tus greens y tu bolsa, y los sincroniza entre tus dispositivos cuando tienes una cuenta.","Les distances et le club conseillé ne sont jamais payants.":"Las distancias y el palo aconsejado nunca son de pago.","Ce que comprend l'abonnement.":"Lo que incluye la suscripción."});
+Object.assign(LANGS.de,{"Ton mois gratuit est terminé":"Dein Gratismonat ist vorbei","Sans abonnement, tes greens enregistrés seront supprimés le {d}. Les statistiques et la sauvegarde de ton sac sont fermées.":"Ohne Abo werden deine gespeicherten Greens am {d} gelöscht. Statistiken und das Speichern deines Bags sind jetzt gesperrt.","La mesure des distances reste gratuite.":"Das Messen der Distanzen bleibt kostenlos.","Voir l'abonnement":"Abo ansehen","Tes greens enregistrés seront supprimés le {d}. Abonne-toi pour les garder.":"Deine gespeicherten Greens werden am {d} gelöscht. Abonniere, um sie zu behalten.","Statistiques complètes":"Vollständige Statistiken","Moyenne, évolution du score et détail trou par trou.":"Durchschnitt, Scoreverlauf und Details Loch für Loch.","Après le mois gratuit, Premium conserve tes greens et ton sac, et les synchronise entre tes appareils quand tu as un compte.":"Nach dem Gratismonat bewahrt Premium deine Greens und dein Bag und synchronisiert sie auf all deinen Geräten, wenn du ein Konto hast.","Les distances et le club conseillé ne sont jamais payants.":"Distanzen und empfohlener Schläger sind nie kostenpflichtig.","Ce que comprend l'abonnement.":"Was das Abo umfasst."});
 Object.assign(LANGS.en,{"Tolérance auto : {t}.":"Auto tolerance: {t}.","Puissance nécessaire":"Power needed"});
 Object.assign(LANGS.es,{"Tolérance auto : {t}.":"Tolerancia automática: {t}.","Puissance nécessaire":"Potencia necesaria"});
 Object.assign(LANGS.de,{"Tolérance auto : {t}.":"Automatische Toleranz: {t}.","Puissance nécessaire":"Nötige Kraft"});
@@ -2074,8 +2097,19 @@ function abonneActif(){
 }
 /* Fin du mois offert, ou 0 tant que la bêta tourne (ou compte inconnu). */
 function finEssai(){
-  if(BETA.actif||!BETA.bascule||!currentUser||!accountCreated)return 0;
+  if(BETA.actif||!BETA.bascule)return 0;
+  if(!currentUser){ const d=debutEssaiInvite(); return d?d+ESSAI.jours*JOUR:0; }
+  if(!accountCreated)return 0;
   return Math.max(accountCreated,BETA.bascule)+ESSAI.jours*JOUR;
+}
+/* Sans compte aussi, le premier mois est entièrement ouvert : il démarre à la
+   première ouverture en invité sur cet appareil. 0 tant qu'on n'est pas invité
+   (session de compte en cours de restauration). */
+function debutEssaiInvite(){
+  if(!invite)return 0;
+  let d=Number(Store.get('essaiDebut'))||0;
+  if(!d||d>Date.now()+JOUR){ d=Date.now(); Store.set('essaiDebut',String(d)); }
+  return d;
 }
 const enEssai=()=>{const f=finEssai();return !!f&&Date.now()<f;};
 const joursEssaiRestants=()=>Math.max(0,Math.ceil((finEssai()-Date.now())/JOUR));
@@ -2084,20 +2118,45 @@ function isPremium(){
   if(BETA.actif)return true;
   return abonneActif()||enEssai();
 }
-/* Date de suppression des greens en ligne, ou 0 si aucune n'est prévue
-   (bêta, abonné, essai en cours ou date de création inconnue). */
+/* Date de suppression des greens, ou 0 si aucune n'est prévue (bêta, abonné,
+   essai en cours ou date de création inconnue). Le délai de grâce court à
+   partir du jour où l'avertissement a réellement été AFFICHÉ : quelqu'un qui
+   n'ouvre pas l'app de l'hiver ne perd rien sans avoir été prévenu. */
+const cleAvert=()=>'finAvertie.'+(currentUser?currentUser.uid:'anon');
 function dateSuppression(){
-  if(BETA.actif||!currentUser||isPremium())return 0;
-  let fin=finEssai();
+  if(BETA.actif||isPremium())return 0;
+  const fin=finEssaiOuAbo();
   if(!fin)return 0;
-  if(premium&&premium.until)fin=Math.max(fin,premium.until+3*JOUR);
-  return fin+ESSAI.grace*JOUR;
+  const vu=Number(Store.get(cleAvert()))||0;
+  return (vu>=fin?vu:Date.now())+ESSAI.grace*JOUR;
 }
 const enGrace=()=>{const d=dateSuppression();return !!d&&Date.now()<d;};
+/* Seul avertissement de fin d'essai : une fenêtre, une fois, le mois écoulé. */
+function avertirFinEssai(){
+  if(!enGrace()||(currentUser&&!premiumFrais))return;
+  if((Number(Store.get(cleAvert()))||0)>=finEssaiOuAbo())return;
+  if(!$id('overlay').classList.contains('hidden')){ setTimeout(avertirFinEssai,5000); return; }
+  Store.set(cleAvert(),String(Date.now()));
+  openModal('<h3>'+esc(T('Ton mois gratuit est terminé'))+'</h3>'
+    +'<p class="txt">'+esc(T('Sans abonnement, tes greens enregistrés seront supprimés le {d}. Les statistiques et la sauvegarde de ton sac sont fermées.',{d:dateLoc(dateSuppression())}))+'</p>'
+    +'<p class="txt">'+esc(T('La mesure des distances reste gratuite.'))+'</p>'
+    +'<div class="row"><button class="btn btn-ghost" id="feNon">'+esc(T('Plus tard'))+'</button>'
+    +'<button class="btn btn-primary" id="feOui">'+esc(T(currentUser?"Voir l'abonnement":'Créer un compte'))+'</button></div>');
+  $id('feNon').onclick=closeModal;
+  $id('feOui').onclick=()=>{ closeModal(); if(currentUser)ecranPremium(); else ouvrirInscription(); };
+}
+function finEssaiOuAbo(){
+  let fin=finEssai();
+  if(fin&&premium&&premium.until)fin=Math.max(fin,premium.until+3*JOUR);
+  return fin;
+}
 async function purgerGreensExpires(){
   const d=dateSuppression();
+  if(!d||Date.now()<d)return;
+  if(!currentUser){ if(typeof effacerGreensLocaux==='function')effacerGreensLocaux(); return; }
   /* Jamais sur un état d'abonnement incertain (lecture serveur échouée). */
-  if(!d||Date.now()<d||!fbReady||!premiumFrais)return;
+  if(!fbReady||!premiumFrais)return;
+  if(typeof effacerGreensLocaux==='function')effacerGreensLocaux();
   try{
     const snap=await fs.collection('users').doc(currentUser.uid).collection('courses').get();
     await Promise.all(snap.docs.map(x=>x.ref.delete()));
@@ -2110,8 +2169,11 @@ function texteOffre(){
     ? T('Version bêta : tout est offert pour le moment. Ensuite, 1 mois de sauvegarde offert, puis {m} ou {a}, sans engagement.',v)
     : T('Sauvegarde de tes greens offerte pendant 1 mois. Ensuite, {m} ou {a}, sans engagement. La mesure reste gratuite.',v);
 }
-/* La sauvegarde en ligne est le seul verrou : mesurer et cartographier
-   restent gratuits, y compris sans compte. */
+/* Conservation sur l'appareil : abonné ou premier mois, avec ou sans compte.
+   La copie en ligne demande en plus un compte. Passé le mois, les données
+   restent lisibles jusqu'à leur suppression. */
+const peutGarder=()=>isPremium();
+const peutRelire=()=>isPremium()||enGrace();
 const peutSauvegarderCloud=()=>fbReady&&!!currentUser&&isPremium();
 
 /* ---------- Google Play Billing (app Android installée) ----------
@@ -2232,16 +2294,17 @@ function ecranPremium(origine){
      payant voit « Gérer mon abonnement ». */
   const pro=abonneActif();
   openModal('<h3>'+esc(PREMIUM.name)+'</h3>'
-    +'<p class="txt">'+esc(origine||T("L'abonnement ne porte que sur la sauvegarde en ligne."))+'</p>'
+    +'<p class="txt">'+esc(origine||T("Ce que comprend l'abonnement."))+'</p>'
     +'<div class="plan">'
-    +feat(T('Sauvegarde et synchronisation'),T('Sans abonnement, les greens que tu traces disparaissent à la fermeture. Avec Premium, ils sont conservés et te suivent sur tous tes appareils.'))
+    +feat(T('Sauvegarde et synchronisation'),T('Après le mois gratuit, Premium conserve tes greens et ton sac, et les synchronise entre tes appareils quand tu as un compte.'))
+    +feat(T('Statistiques complètes'),T('Moyenne, évolution du score et détail trou par trou.'))
     +feat(T('Vue satellite illimitée'),T('1500 tuiles gratuites par mois hors France, à volonté avec Premium.'))
-    +feat(T('Mesure et cartographie restent gratuites'),T("L'abonnement ne porte que sur la conservation de tes tracés."))
+    +feat(T('Mesure et cartographie restent gratuites'),T('Les distances et le club conseillé ne sont jamais payants.'))
     +'<div class="price" id="prixMois">'+esc(T(PREMIUM.price))+'</div><p class="pnote"><span id="prixAn">'+esc(T('ou {a}',{a:T(PREMIUM.priceYear)}))+'</span> · '+esc(T(PREMIUM.note))+'</p></div>'
     +(BETA.actif?'<div class="subline on"><b>'+esc(T('Version bêta'))+'</b><span>'+esc(T('Tout est ouvert jusqu\'au {d}.',{d:dateLoc(BETA.fin)}))+'</span></div>':'')
-    +(!BETA.actif&&enEssai()&&!abonneActif()?'<div class="subline on"><b>'+esc(T('Essai gratuit'))+'</b><span>'+esc(T("Sauvegarde offerte jusqu'au {d}",{d:dateLoc(finEssai())}))+'</span></div>':'')
-    +(!BETA.actif&&invite?'<div class="subline on"><b>'+esc(T('Un mois offert'))+'</b><span>'+esc(T('Il te suffit de te connecter avec ton adresse e-mail pour en profiter.'))+'</span></div>':'')
-    +(enGrace()?'<p class="warn">'+esc(T('Tes greens en ligne seront supprimés le {d}. Abonne-toi pour les garder.',{d:dateLoc(dateSuppression())}))+'</p>':'')
+    +(!BETA.actif&&enEssai()&&!abonneActif()?'<div class="subline on"><b>'+esc(T('Essai gratuit'))+'</b><span>'+esc(T('Tout est ouvert jusqu\'au {d}.',{d:dateLoc(finEssai())}))+'</span></div>':'')
+    +(!BETA.actif&&invite&&!enEssai()?'<div class="subline on"><b>'+esc(T('Un mois offert'))+'</b><span>'+esc(T('Il te suffit de te connecter avec ton adresse e-mail pour en profiter.'))+'</span></div>':'')
+    +(enGrace()?'<p class="warn">'+esc(T('Tes greens enregistrés seront supprimés le {d}. Abonne-toi pour les garder.',{d:dateLoc(dateSuppression())}))+'</p>':'')
     +'<div class="row">'
     +'<button class="btn btn-ghost" id="mClose">'+esc(T('Fermer'))+'</button>'
     +(pro?'<button class="btn btn-primary" id="mPortal">'+esc(T('Gérer mon abonnement'))+'</button>'
@@ -2301,6 +2364,7 @@ async function lancerAuth(){
     if(modeSignup){
       const nom=$id('auName').value.trim()||em.split('@')[0];
       const cred=await auth.createUserWithEmailAndPassword(em,pw);
+      try{ window.ev('compte_cree',{methode:'email'}); }catch(e){}
       profileName=nom.slice(0,14);
       await cred.user.updateProfile({displayName:profileName});
       await envoyerVerification(cred.user);
@@ -2372,7 +2436,8 @@ async function authGoogle(){
   prov.setCustomParameters({prompt:'select_account'});
   $id('btnGoogle').classList.add('loading');
   try{
-    await auth.signInWithPopup(prov);
+    const rs=await auth.signInWithPopup(prov);
+    try{ window.ev(rs&&rs.additionalUserInfo&&rs.additionalUserInfo.isNewUser?'compte_cree':'connexion',{methode:'google'}); }catch(_){}
   }catch(e){
     if(e&&(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')){
       $id('btnGoogle').classList.remove('loading');
@@ -2442,6 +2507,8 @@ function majCompteUI(){
   const nom=invite?T('Invité'):(profileName||T('Compte'));
   $id('acctWho').textContent=nom;
   $id('acctAv').textContent=(nom[0]||'?').toUpperCase();
+  const sa=$id('setAcctAv'); if(sa)sa.textContent=(nom[0]||'?').toUpperCase();
+  const ss=$id('setAcctSub'); if(ss)ss.textContent=invite?T('Mode invité'):(currentUser&&currentUser.email?currentUser.email:nom);
 }
 function ecranCompte(){
   const ok=isPremium();
@@ -2450,14 +2517,14 @@ function ecranCompte(){
   if(BETA.actif){
     abo='<div class="subline on"><b>'+esc(T('Version bêta'))+'</b><span>'+esc(T('Accès complet offert'))+' '+esc(T("jusqu'au"))+' '+esc(dateLoc(BETA.fin))+'</span></div>';
   }else if(ok&&!abonneActif()){
-    abo='<div class="subline on"><b>'+esc(T('Essai gratuit'))+'</b><span>'+esc(T("Sauvegarde offerte jusqu'au {d}",{d:dateLoc(finEssai())}))+'</span></div>'
-      +'<button class="btn btn-primary" id="mUp" style="margin-top:10px">'+esc(T('Découvrir Premium'))+'</button>';
+    abo='<div class="subline on"><b>'+esc(T('Essai gratuit'))+'</b><span>'+esc(T('Tout est ouvert jusqu\'au {d}.',{d:dateLoc(finEssai())}))+'</span></div>'
+      +'<button class="btn btn-ghost" id="mUp" style="margin-top:10px">'+esc(T('Découvrir Premium'))+'</button>';
   }else if(ok){
     abo='<div class="subline on"><b>'+esc(PREMIUM.name)+'</b><span>'+esc(premium&&premium.status==='trialing'?T("Période d'essai"):T('Abonnement actif'))+esc(jusqu)+'</span></div>'
       +((PREMIUM.portalUrl||(premium&&premium.source==='play'))?'<button class="btn btn-ghost" id="mPortal" style="margin-top:10px">'+esc(T('Gérer mon abonnement'))+'</button>':'');
   }else{
     abo='<div class="subline"><b>'+esc(T('Offre gratuite'))+'</b><span>'+esc(T('Greens non sauvegardés'))+'</span></div>'
-      +(enGrace()?'<p class="warn">'+esc(T('Tes greens en ligne seront supprimés le {d}. Abonne-toi pour les garder.',{d:dateLoc(dateSuppression())}))+'</p>':'')
+      +(enGrace()?'<p class="warn">'+esc(T('Tes greens enregistrés seront supprimés le {d}. Abonne-toi pour les garder.',{d:dateLoc(dateSuppression())}))+'</p>':'')
       +'<button class="btn btn-primary" id="mUp" style="margin-top:10px">'+esc(T('Découvrir Premium'))+'</button>';
   }
   const parMdp=!!(currentUser&&currentUser.providerData&&currentUser.providerData.some(p=>p&&p.providerId==='password'));
@@ -2553,6 +2620,13 @@ function ecranSuppression(){
   };
 }
 
+/* ---------- repères de mesure (bêta 4) : tout est protégé, l'app ne dépend jamais d'eux ---------- */
+window.__evq=window.__evq||[]; window.__evVus={};
+window.ev=function(nom,p){ try{ if(window.gtag) gtag('event',nom,p||{}); else if(window.__evq.length<60) window.__evq.push([nom,p||{}]); }catch(e){} };
+window.evUne=function(nom,p){ try{ if(window.__evVus[nom]) return; window.__evVus[nom]=1; window.ev(nom,p); }catch(e){} };
+window.addEventListener('error',function(e){ try{ window.evUne('erreur_js',{message:String(e&&e.message||'').slice(0,80),ligne:e&&e.lineno||0}); }catch(_){} });
+window.addEventListener('unhandledrejection',function(e){ try{ window.evUne('erreur_promesse',{message:String(e&&e.reason&&e.reason.message||e&&e.reason||'').slice(0,80)}); }catch(_){} });
+window.evUne('app_ouverte',{standalone:(matchMedia('(display-mode: standalone)').matches?1:0)});
 /* ---------- mesure d'audience ---------- */
 function chargerAnalytics(){
   if(!ANALYTICS.id)return;
@@ -2562,6 +2636,7 @@ function chargerAnalytics(){
   window.dataLayer=window.dataLayer||[];
   function gtag(){dataLayer.push(arguments);}
   window.gtag=gtag;gtag('js',new Date());gtag('config',ANALYTICS.id,{anonymize_ip:true});
+  try{ (window.__evq||[]).forEach(function(q){ gtag('event',q[0],q[1]); }); window.__evq=[]; }catch(e){}
 }
 function initConsentement(){
   if(!ANALYTICS.id)return;
@@ -2583,6 +2658,7 @@ function ouvrirInscription(){
 }
 function entrerDansApp(){
   if(typeof majBandeauFree==='function')setTimeout(majBandeauFree,50);
+  if(!currentUser&&invite){ setTimeout(()=>{ if(invite&&!currentUser){ purgerGreensExpires(); avertirFinEssai(); } },1500); }
   $id('auth').classList.add('hidden');
   $id('app').classList.remove('hidden');
   majCompteUI();
@@ -2610,6 +2686,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     i.focus();
   };
   $id('btnSkip').onclick=()=>{
+    invite=true;
+    if(isPremium()){ Store.set('invite','1'); entrerDansApp(); return; }
+    invite=false;
     /* Avant d'entrer en invité : rappeler que rien n'est gardé, et qu'un
        compte gratuit sauvegarde les greens sur tous les appareils. */
     openModal('<h3>'+esc(T('Sans compte, tes greens ne sont pas gardés'))+'</h3>'
@@ -2667,18 +2746,22 @@ document.addEventListener('DOMContentLoaded',()=>{
       invite=false; Store.del('invite');
       Store.del('gRedirect');
       Store.set('sessionUid',u.uid);
+      /* Date de création et abonnement mémorisés AVANT de charger les greens de
+         l'appareil : sans eux, la copie locale était jugée non autorisée. */
+      const cree=Number(Store.get('created_'+u.uid))||0;
+      if(cree){ accountCreated=cree; readPremiumCache(); }
       if(typeof changementCompte==='function')changementCompte();
       profileName=(u.displayName||profileName||(u.email||'').split('@')[0]||'').slice(0,14);
       /* Entrée immédiate avec l'état mémorisé sur l'appareil (date de création,
          abonnement) : les greens enregistrés localement s'affichent tout de
          suite, la vérification en ligne suit en arrière-plan. */
-      const cree=Number(Store.get('created_'+u.uid))||0;
-      if(cree){ accountCreated=cree; readPremiumCache(); entrerDansApp(); }
+      if(cree) entrerDansApp();
       await pullProfil(); await pullPremium();
       /* La purge attend la restauration Play : un abonné qui vient de se
          réabonner sur un autre appareil ne doit jamais perdre ses greens. */
-      restaurerAchatsPlay().then(purgerGreensExpires);
+      restaurerAchatsPlay().then(purgerGreensExpires).then(avertirFinEssai);
       if(!cree) entrerDansApp(); else { majCompteUI(); if(typeof rechargerGreens==='function')rechargerGreens(); }
+      if(typeof reprendreInvite==='function')reprendreInvite();
       if(typeof reprendreTraces==='function')reprendreTraces();
       afterCheckout();
       if(typeof majBandeauFree==='function')majBandeauFree();
@@ -2780,7 +2863,7 @@ let rot = 0, rotMode = "north", rotAnim = null, askResolve = null;
    l'identifiant du compte connecté. L'ancien sac commun au téléphone est
    rattaché une seule fois au compte qui était connecté lors de la mise à
    jour, pour ne pas faire repartir son propriétaire du sac par défaut. */
-function cleBag(){ return BAG + "." + ((typeof currentUser !== "undefined" && currentUser) ? currentUser.uid : (Store.get("sessionUid") || "anon")); }
+function cleBag(){ return BAG + "." + ((typeof currentUser !== "undefined" && currentUser) ? currentUser.uid : ((!invite && Store.get("sessionUid")) || "anon")); }
 function migrerSacCommun(){
   try{
     const ancien = Store.get(BAG); if (!ancien) return;
@@ -2791,12 +2874,12 @@ function migrerSacCommun(){
 }
 function loadBag(){
   migrerSacCommun();
-  if (!peutSauvegarderCloud()) return preset("men");
+  if (!peutRelire()) return preset("men");
   try{ const b = JSON.parse(Store.get(cleBag())); if (Array.isArray(b) && b.length) return b; }catch(e){}
   return preset("men");
 }
 const saveBag = () => {
-  if (!peutSauvegarderCloud()) return;
+  if (!peutGarder()) return;
   try{ Store.set(cleBag(), JSON.stringify(S.bag)); }catch(e){}
   if (peutSauvegarderCloud()){
     fs.collection("users").doc(currentUser.uid).set({ bag:S.bag }, { merge:true }).catch(()=>{});
@@ -2828,15 +2911,14 @@ const saveOver = () => { try{ Store.set(cleOver(), JSON.stringify(S.over)); }cat
 const cleZones = () => ZONES + "." + uidLocal();
 function loadZones(){
   try{
-    if (typeof peutSauvegarderCloud === "function" && !peutSauvegarderCloud()) return {};
+    if (!peutRelire()) return {};
     const z = JSON.parse(Store.get(cleZones())); if (z && typeof z === "object") return z;
   }catch(e){}
   return {};
 }
 function storeZones(){
   try{
-    if (peutSauvegarderCloud()) Store.set(cleZones(), JSON.stringify(S.zones));
-    else Store.del(cleZones());
+    if (peutGarder()) Store.set(cleZones(), JSON.stringify(S.zones));
   }catch(e){}
 }
 
@@ -3028,6 +3110,7 @@ function setBase(fr, force){
   };
   /* Avertissement : seulement si même l'image de secours est introuvable. */
   const signaler = () => {
+    try{ window.evUne('tuile_echec',{fond:String(kind)}); }catch(e){}
     if (tuileAvertie || !calme()) return;
     erreurs++;
     if (tErr) return;
@@ -3225,7 +3308,7 @@ function tap(ll){
      conseil de club disparaissent au lieu de rester sur un green
      qu'on ne joue plus. */
   const hit = hitTest(ll);
-  if (hit){ S.sel = hit; S.zTgt = null; refresh(); }
+  if (hit){ S.sel = hit; S.zTgt = null; try{ window.evUne('green_choisi'); }catch(e){} refresh(); }
   else if (S.sel){ S.sel = null; S.zTgt = null; refresh(); }
 }
 function longPress(ll){
@@ -3289,6 +3372,7 @@ function majAccBadge(acc, manual){
 }
 function setPos(lat, lon, acc, manual){
   const first = !S.pos;
+  if (first){ try{ window.evUne(manual?'position_manuelle':'gps_trouve',{precision:Math.round(acc||0)}); }catch(e){} }
   S.pos = { lat, lon }; S.acc = acc;
   try{ Store.set(LAST, JSON.stringify({ lat, lon })); }catch(e){}
   if (first){ meMarker.addTo(map); accRing.addTo(map); map.setView([lat,lon], 18); }
@@ -4129,11 +4213,22 @@ function pushDraft(ll){
   drawEditHandles(draftMsg);
   draftMsg();
 }
-/* La conservation des greens — sur l'appareil comme dans le cloud — est
-   une fonction Premium. Sans abonnement, ils vivent le temps de la session
-   et disparaissent à la fermeture : rien n'est écrit sur le téléphone. */
+/* Les greens sont gardés sur l'appareil pendant le premier mois (avec ou sans
+   compte) et avec Premium. Ensuite, les nouveaux tracés vivent le temps de la
+   session ; ceux déjà gardés restent lisibles jusqu'à effacerGreensLocaux(),
+   seul endroit qui les efface (délai de grâce écoulé). */
+window.effacerGreensLocaux = () => {
+  const ids = new Set(lireGreensGardes().map(g => g.id));
+  Store.del(cleGreens()); Store.del(cleZones());
+  S.greens = S.greens.filter(g => !ids.has(g.id)); S.zones = {};
+  if (S.sel && ids.has(S.sel.id)) S.sel = null;
+  if (map){ drawGreens(); refresh(); }
+};
+function lireGreensGardes(){
+  try{ return JSON.parse(Store.get(cleGreens())) || []; }catch(e){ return []; }
+}
 function readCustom(){
-  if (!peutSauvegarderCloud()){ Store.del(cleGreens()); return []; }
+  if (!peutRelire()) return [];
   try{ return (JSON.parse(Store.get(cleGreens()))||[]).map(g=>({...g, src:"draw", mk:g.mk||"draw"})); }catch(e){ return []; }
 }
 function serialiserGreens(){
@@ -4148,7 +4243,7 @@ function serialiserGreens(){
 function ptsOut(coords){ return (coords||[]).map(p => ({ lat:p[0], lng:p[1] })); }
 function ptsIn(coords){ return (coords||[]).map(p => Array.isArray(p) ? p : [p.lat, p.lng]); }
 function writeCustom(){
-  if (!peutSauvegarderCloud()){ Store.del(cleGreens()); majBandeauFree(); return; }
+  if (!peutGarder()){ majBandeauFree(); return; }
   /* S.greens ne contient plus que le parcours courant (voir loadCourse) :
      on ne peut donc plus écraser tout le stockage local avec son seul
      contenu, sous peine d'effacer les greens des autres parcours à
@@ -4180,12 +4275,12 @@ function majBandeauFree(){
   const bar = $("freeBar");
   if (!bar) return;
   const titre = bar.querySelector(".ftx b");
-  if (peutSauvegarderCloud()){
-    /* Rappel après 3 semaines d'essai : sans Premium, les greens seront supprimés. */
+  if (peutGarder()){
+    /* Premier mois ou abonné : aucun rappel. */
     bar.classList.add("hidden");
     return;
   }
-  const n = S.greens.filter(g => g.src === "draw").length;
+  const n = greensNonGardes().length;
   if (typeof enGrace==="function" && enGrace()){
     titre.textContent = L_("Greens bientôt supprimés");
     $("freeSub").textContent = L_("Supprimés le {d} sans abonnement",{d:dateLoc(dateSuppression())});
@@ -4213,10 +4308,15 @@ window.majBandeauFree = majBandeauFree;
    second Retour la ferme. Le bouton Accueil et la fermeture depuis les applis
    récentes ne peuvent pas être interceptés par une page web : pour eux, le
    bandeau ci-dessus prévient dès le premier tracé. */
+function greensNonGardes(){
+  const ids = new Set(readCustom().map(g => g.id));
+  return S.greens.filter(g => g.src === "draw" && !ids.has(g.id));
+}
 function tracesNonGardes(){
-  if (peutSauvegarderCloud()) return false;
-  return S.greens.some(g => g.src === "draw")
-    || Object.values(S.zones||{}).some(z => z && z.p && z.p.length);
+  if (peutGarder()) return false;
+  const gardees = loadZones();
+  return greensNonGardes().length > 0
+    || Object.entries(S.zones||{}).some(([id, z]) => z && z.p && z.p.length && !gardees[id]);
 }
 let garde = false;
 function poserGarde(){
@@ -4230,7 +4330,7 @@ window.addEventListener("popstate", () => {
   garde = false;
   if (!tracesNonGardes() || $("app").classList.contains("hidden")) return;
   const compte = !!currentUser;
-  const n = S.greens.filter(g => g.src === "draw").length;
+  const n = greensNonGardes().length;
   openModal('<h3>'+esc(compte ? L_("Greens non conservés") : L_("Sans compte, tes greens ne sont pas gardés"))+'</h3>'
     +'<p class="txt">'+esc(compte ? L_("{n} tracé(s) perdu(s) à la fermeture. Premium les conserve.",{n:n})
       : L_("Les greens et les zones que tu traces disparaissent à la fermeture de l'app. Crée un compte gratuit : ils seront sauvegardés sur tous tes appareils."))+'</p>'
@@ -4261,6 +4361,47 @@ window.reprendreTraces = () => {
   for (const [id, z] of Object.entries(a.zones||{})) if (!S.zones[id]) S.zones[id] = z;
   writeCustom(); storeZones();
   if (map){ drawGreens(); refresh(); }
+};
+
+/* Tout ce qu'un invité a gardé sur l'appareil (greens de tous les parcours,
+   zones, noms, sac) rejoint le compte qu'il crée ou auquel il se connecte.
+   Écrit d'abord dans la copie locale du compte, puis complété en ligne
+   parcours par parcours, sans jamais remplacer ce que le compte contient. */
+window.reprendreInvite = async () => {
+  if (!currentUser || !peutGarder()) return;
+  const lire = k => { try{ return JSON.parse(Store.get(k + ".anon")); }catch(e){ return null; } };
+  const aG = lire(KEY), aZ = lire(ZONES), aO = lire(OVER), aB = lire(BAG);
+  if (!aG && !aZ && !aO && !aB) return;
+  const miens = lireGreensGardes(), vus = new Set(miens.map(g => g.id));
+  const ajout = (Array.isArray(aG) ? aG : []).filter(g => g && g.coords && !vus.has(g.id));
+  if (ajout.length) Store.set(cleGreens(), JSON.stringify(miens.concat(ajout)));
+  const ici = parcoursId(), affiches = new Set(S.greens.map(g => g.id));
+  for (const g of ajout) if (greenCourseId(g) === ici && !affiches.has(g.id)) S.greens.push({ ...g, src:"draw", mk:g.mk||"draw" });
+  for (const [id, z] of Object.entries(aZ||{})) if (!S.zones[id]) S.zones[id] = z;
+  storeZones();
+  if (aO){
+    S.over.names = Object.assign({}, aO.names, S.over.names);
+    S.over.hidden = [...new Set([...(S.over.hidden||[]), ...(aO.hidden||[])])];
+    saveOver();
+  }
+  if (Array.isArray(aB) && aB.length && !Store.get(cleBag())){ S.bag = aB; saveBag(); if (typeof renderBag === "function") renderBag(); }
+  [KEY, ZONES, OVER, BAG].forEach(k => Store.del(k + ".anon"));
+  if (map){ drawGreens(); refresh(); }
+  /* Le parcours affiché est envoyé par pullGreens ; les autres le sont ici. */
+  if (!peutSauvegarderCloud()) return;
+  const uid = currentUser.uid, groupes = new Map();
+  for (const g of ajout){
+    const c = greenCourseId(g); if (c === ici) continue;
+    if (!groupes.has(c)) groupes.set(c, []);
+    groupes.get(c).push({ id:g.id, name:g.name||null, mk:g.mk||"draw", c:g.c||null, r:g.r||null, coords:ptsOut(g.coords) });
+  }
+  for (const [c, greens] of groupes){
+    try{
+      const ref = fs.collection("users").doc(uid).collection("courses").doc(c);
+      const dist = ((await ref.get()).data()||{}).greens || [], la = new Set(dist.map(g => g.id));
+      await ref.set({ greens:dist.concat(greens.filter(g => !la.has(g.id))), updated:Date.now() }, { merge:true });
+    }catch(e){ console.warn("Reprise des greens invités en ligne échouée :", e); }
+  }
 };
 
 /* ---------- synchronisation cloud ----------
@@ -4401,6 +4542,7 @@ async function saveGreen(coords, meta){
   const g = { id:"c"+Date.now(), name, coords, src:"draw", mk:(meta&&meta.mk)||"draw",
               c:(meta&&meta.c)||null, r:(meta&&meta.r)||null };
   S.greens.push(g); S.sel = g; writeCustom(); poserGarde();
+  try{ window.ev('green_cree',{methode:(meta&&meta.mk)||'?'}); }catch(e){}
   if (zKeep && zKeep.length) setZones(g, zKeep);
   drawGreens(); refresh();
   return true;
@@ -4603,6 +4745,7 @@ function render(m){
   const nb = (v,n=0) => Number.isFinite(v) ? uF(v,n) : "—";
   const set = (id,v) => $(id).innerHTML = v === "—" ? "—" : v + "<i>" + UNITE + "</i>";
   const compet = $("compet").classList.contains("on");
+  try{ if (m && S.sel) window.evUne('distance_affichee'); }catch(e){}
   document.body.classList.toggle("nogreen", !m || !S.sel);
   if (!m || !S.sel){
     $("gName").textContent = S.greens.length ? L_("Touchez ou ajoutez un green") : (S.pos ? L_("Aucun green trouvé") : L_("En attente de position"));
@@ -5259,6 +5402,7 @@ function boot(){
      (LAST) signe une installation existante, on marque donc le tuto comme
      vu sans l'afficher. À tester AVANT startGeo, qui écrit LAST. */
   try{ if (!Store.get("tuto.v1") && (Store.get(LAST) || Store.get("avis"))) Store.set("tuto.v1", "0"); }catch(e){}
+  S.bag = loadBag();   /* le sac gardé n'est lisible qu'une fois l'invité ou le compte connu */
   buildChips(); fitModals();
   initMap();
   preafficherDernier();
@@ -5368,6 +5512,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
     if(e.data&&e.data.su==='shown'&&e.data.view===want){ want=null; clearTimeout(hideT); frShow(); }
   });
   function openScore(stats){
+    try{ window.evUne('carte_score_ouverte'); }catch(e){}
     closeSheets();
     tst.classList.toggle('on',!!stats);
     function go(){ frHide(); g('scPeek').click(); ask(stats); setTimeout(paint,60); }
@@ -5388,7 +5533,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   /* ---- sac : onglets, ajout et retrait de club ---- */
   g('bBag').addEventListener('click',function(){ g('bagBody').scrollTop=0; });
   (function(){ var n=D.createElement('p'); n.id='bagFree'; g('bagList').parentNode.insertBefore(n,g('bagList'));
-    function upd(){ var ok=true; try{ ok=peutSauvegarderCloud(); }catch(e){} n.textContent=ok?'':L_("Sac non sauvegardé : réservé à Premium ou à l’essai gratuit."); n.style.display=ok?'none':''; }
+    function upd(){ var ok=true; try{ ok=peutGarder(); }catch(e){} n.textContent=ok?'':L_("Sac non sauvegardé : réservé à Premium ou à l’essai gratuit."); n.style.display=ok?'none':''; }
     g('bBag').addEventListener('click',function(){ setTimeout(upd,30); }); upd(); })();
   var nType='';
   D.querySelectorAll('#bagNewType button').forEach(function(bt){ bt.addEventListener('click',function(){ nType=bt.dataset.k; D.querySelectorAll('#bagNewType button').forEach(function(x){ x.classList.toggle('on',x===bt); }); }); });
@@ -5446,7 +5591,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
       ["Réglages et compte","Touchez la roue dentée pour régler l'unité, le plein écran et la vibration, ouvrir <b>Mon compte</b> (sauvegarde de vos greens, zones et sac), partager l'app ou <b>revoir ce tutoriel</b>."],
       ["Carte de score","Dans l'onglet <b>Carte de score</b>, choisissez le nombre de joueurs (jusqu'à 4), leurs noms et le golf, puis touchez <b>Commencer la partie</b>."],
       ["Saisir le score","Pour chaque trou, réglez le <b>par</b>, puis saisissez les coups avec <b>− / +</b> ou un raccourci (Birdie, Par, Bogey, Double) et touchez <b>Valider le score</b>. Le récapitulatif se met à jour juste en dessous."],
-      ["Vos statistiques","Enregistrez vos parties sur un golf pour suivre votre <b>moyenne</b>, l'<b>évolution du score</b> et chaque partie jouée. Le détail trou par trou fait partie de l'offre <b>Premium</b>."]];
+      ["Vos statistiques","Enregistrez vos parties sur un golf pour suivre votre <b>moyenne</b>, l'<b>évolution du score</b> et chaque partie jouée."]];
     TUTO.length=0;
     TX.forEach(function(x,i){ TUTO.push({k:null,t:x[0],p:x[1],shot:STEPS[i].s,hl:STEPS[i].hl}); });
     function overlay(hl,id){
@@ -5586,7 +5731,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   }
   function charger(){
     if(loaded)return; loaded=true;
-    frame.src='score/index.html?embedded=1'+(window.SC_VIEW?('&view='+window.SC_VIEW):'');
+    frame.src='score/index.html?embedded=1&bag=1'+(window.SC_VIEW?('&view='+window.SC_VIEW):'');
   }
   /* Le bandeau n'existe que lorsque le Télémètre est affiché (pas sur l'écran de connexion). */
   function appliquer(){
