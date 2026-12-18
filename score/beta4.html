@@ -1314,6 +1314,15 @@ html.su-bag .card-main,html.su-bag .resume,html.su-bag .scorecard,html.su-bag .r
 html.su-bag #resume{border:2px solid #80C936!important}
 html.su-bag #setup .badge{background:#e9f4d8;color:#073D25}
 .newnote{margin:10px 2px 0;text-align:center;font-size:.8rem;color:#6f6c5a}
+
+/* Titre « Nouvelle partie » sous la carte « Reprendre la partie » */
+.newtitle{order:0;margin:6px 2px 12px;font-family:'Outfit',system-ui,sans-serif;font-weight:800;font-size:1.45rem;color:#13361f;letter-spacing:-.01em}
+.newtitle.hidden{display:none!important}
+#newTitle:not(.hidden) ~ .surface .badge{display:none}
+/* Statistiques : on exploite toute la largeur */
+html.su-bag .app:has(#stats:not(.hidden)){max-width:760px;padding-left:8px!important;padding-right:8px!important}
+html.su-bag #stats>#stBody{margin:0!important}
+html.su-bag #stats{padding-left:0!important;padding-right:0!important}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
@@ -1382,6 +1391,7 @@ html.su-bag #setup .badge{background:#e9f4d8;color:#073D25}
     <button class="acctbtn" id="btnAccount" aria-label="Mon compte"><span class="who" id="acctName">—</span><span class="av" id="acctAv">?</span></button>
   </header>
 
+  <h2 class="newtitle hidden" id="newTitle">Nouvelle partie</h2>
   <div class="surface">
     <figure class="subanner"><img src="../assets/golf-banner.webp" alt="" loading="lazy"></figure>
     <div class="hero">
@@ -2979,6 +2989,7 @@ function refreshResume(){
   const bs=$('#btnStart');
   if(bs&&bs.firstChild&&bs.firstChild.nodeType===3)bs.firstChild.nodeValue=T(enCours?'Commencer une nouvelle partie':'Commencer la partie')+' ';
   $('#newNote').classList.toggle('hidden',!enCours);
+  $('#newTitle').classList.toggle('hidden',!enCours);
   if(!enCours){box.classList.add('hidden');return;}
   box.classList.remove('hidden');
   const bits=[];
