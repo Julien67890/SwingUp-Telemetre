@@ -4704,29 +4704,9 @@ function track(nom,params){
 }
 
 function consentBanner(){
+  /* Plus de bandeau : mesure d'audience active d'emblée. */
   if(!ANALYTICS.id)return;
-  let choix=null;
-  try{choix=Store.get(CONSENT_KEY);}catch(e){}
-  if(choix==='yes'){loadAnalytics();return;}
-  if(choix==='no')return;
-
-  const b=document.createElement('div');
-  b.className='consent';
-  b.innerHTML='<b>'+T("Mesure d'audience")+'</b>'+
-    '<p>'+T("On aimerait mesurer l'usage de l'app pour l'améliorer.")+
-    (ANALYTICS.policyUrl?' <a href="'+esc(ANALYTICS.policyUrl==='auto'?PAGE_POLITIQUE():ANALYTICS.policyUrl)+'" target="_blank" rel="noopener">'+T('En savoir plus')+'</a>':'')+'</p>'+
-    '<div class="crow"><button class="btn btn-ghost" id="cNo">'+T('Refuser')+'</button>'+
-    '<button class="btn btn-primary" id="cYes">'+T('Accepter')+'</button></div>';
-  document.body.appendChild(b);
-  requestAnimationFrame(()=>b.classList.add('on'));
-  const ferme=v=>{
-    try{Store.set(CONSENT_KEY,v);}catch(e){}
-    if(v==='yes')loadAnalytics();
-    b.classList.remove('on');
-    setTimeout(()=>{if(b.parentNode)b.parentNode.removeChild(b);},350);
-  };
-  b.querySelector('#cYes').onclick=()=>ferme('yes');
-  b.querySelector('#cNo').onclick=()=>ferme('no');
+  loadAnalytics();
 }
 
 </script>

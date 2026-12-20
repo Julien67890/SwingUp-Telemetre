@@ -1363,15 +1363,6 @@ body.areamode #bCancel{display:none!important}
 <div id="scBack"></div>
 <div id="scHead"><div class="grip"></div><div class="t"><span id="scHeadT">Carte de score</span><button type="button" id="scClose" aria-label="Fermer">&times;</button></div></div>
 <iframe id="scFrame" title="SwingUp Carte de score" allow=""></iframe>
-<div id="consent" class="hidden">
-  <div class="in">
-    <p data-t>Nous mesurons l'audience pour améliorer l'application. Aucune donnée n'est revendue et refuser ne limite rien.</p>
-    <div class="row">
-      <button class="btn btn-ghost" id="cNo" data-t>Refuser</button>
-      <button class="btn btn-primary" id="cYes" data-t>Accepter</button>
-    </div>
-  </div>
-</div>
 
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
@@ -2639,13 +2630,9 @@ function chargerAnalytics(){
   try{ (window.__evq||[]).forEach(function(q){ gtag('event',q[0],q[1]); }); window.__evq=[]; }catch(e){}
 }
 function initConsentement(){
+  /* Mesure d'audience active d'emblée (plus de bandeau). */
   if(!ANALYTICS.id)return;
-  const c=Store.get('consent');
-  if(c==='yes'){chargerAnalytics();return;}
-  if(c==='no')return;
-  $id('consent').classList.remove('hidden');
-  $id('cYes').onclick=()=>{Store.set('consent','yes');$id('consent').classList.add('hidden');chargerAnalytics();};
-  $id('cNo').onclick=()=>{Store.set('consent','no');$id('consent').classList.add('hidden');};
+  chargerAnalytics();
 }
 
 /* ---------- démarrage ---------- */
