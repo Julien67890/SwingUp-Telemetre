@@ -4684,8 +4684,10 @@ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 const CONSENT_KEY='analytics-consent';
 let gaLoaded=false;
 
+function statsOn(){try{return localStorage.getItem('su.stats')!=='0';}catch(e){return true;}}
 function loadAnalytics(){
   if(gaLoaded||!ANALYTICS.id)return;
+  if(!statsOn()){window['ga-disable-'+ANALYTICS.id]=true;return;}
   gaLoaded=true;
   const s=document.createElement('script');
   s.async=true;

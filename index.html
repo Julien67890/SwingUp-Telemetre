@@ -973,7 +973,7 @@ input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text}
 /* réglages : les lignes se répartissent sur toute la hauteur, espace constant avec la barre du bas */
 #setSheet .shBody{display:flex;flex-direction:column;padding-bottom:12px!important}
 #setSheet .shBody>.swrow,#setSheet .shBody>.linkrow{flex:1 1 0;min-height:60px;max-height:112px}
-#setSheet .shBody>.swrow:has(#setVibe){flex:0 0 auto;min-height:0;max-height:none;padding-top:10px;padding-bottom:10px}
+#setSheet .shBody>.swrow:has(#setVibe),#setSheet .shBody>.swrow:has(#setStats){flex:0 0 auto;min-height:0;max-height:none;padding-top:10px;padding-bottom:10px}
 #setSheet .shBody>.linkrow:last-child{margin-bottom:0}
 
 /* v17 : barre zones */
@@ -1047,6 +1047,7 @@ body.areamode #bCancel{display:none!important}
         </div>
       </div>
       <p class="hintsm hidden" id="signupInfo" style="margin:0 0 12px"></p>
+      <label class="hintsm hidden" id="signupStats" style="display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;cursor:pointer"><input type="checkbox" id="auStats" checked style="margin-top:2px;flex:0 0 auto"><span data-t>J'accepte les statistiques anonymes d'utilisation (modifiable à tout moment dans Réglages).</span></label>
       <button class="btn btn-primary" id="btnAuth" data-t>Se connecter</button>
       <div class="authsep"><span data-t>ou</span></div>
       <button class="btn btn-google" id="btnGoogle">
@@ -1202,6 +1203,7 @@ body.areamode #bCancel{display:none!important}
     </div>
     <div class="swrow" id="setFsRow" style="display:none"><b data-t>Plein écran</b><span class="tg"><input type="checkbox" id="setFsTg"><i></i></span></div>
     <div class="swrow"><b data-t>Vibration</b><span class="tg"><input type="checkbox" id="setVibe"><i></i></span></div>
+    <div class="swrow" id="setStatsRow"><b data-t>Statistiques anonymes</b><span class="tg"><input type="checkbox" id="setStats"><i></i></span></div>
     <button class="linkrow acctcard" id="setAcct" type="button"><span class="av" id="setAcctAv">?</span><span class="tx"><b data-t>Mon compte</b><small id="setAcctSub"></small></span></button>
     <div class="setlinks">
       <button class="txtlink" id="setShare" type="button" data-t>Partager SwingUp</button>
@@ -1990,6 +1992,9 @@ Object.assign(LANGS.de,{"Ton mois gratuit est terminé":"Dein Gratismonat ist vo
 Object.assign(LANGS.en,{"Tolérance auto : {t}.":"Auto tolerance: {t}.","Puissance nécessaire":"Power needed"});
 Object.assign(LANGS.es,{"Tolérance auto : {t}.":"Tolerancia automática: {t}.","Puissance nécessaire":"Potencia necesaria"});
 Object.assign(LANGS.de,{"Tolérance auto : {t}.":"Automatische Toleranz: {t}.","Puissance nécessaire":"Nötige Kraft"});
+Object.assign(LANGS.en,{"Statistiques anonymes":"Anonymous statistics","J'accepte les statistiques anonymes d'utilisation (modifiable à tout moment dans Réglages).":"I agree to anonymous usage statistics (can be changed anytime in Settings)."});
+Object.assign(LANGS.es,{"Statistiques anonymes":"Estadísticas anónimas","J'accepte les statistiques anonymes d'utilisation (modifiable à tout moment dans Réglages).":"Acepto las estadísticas anónimas de uso (modificable en cualquier momento en Ajustes)."});
+Object.assign(LANGS.de,{"Statistiques anonymes":"Anonyme Statistiken","J'accepte les statistiques anonymes d'utilisation (modifiable à tout moment dans Réglages).":"Ich stimme anonymen Nutzungsstatistiken zu (jederzeit in den Einstellungen änderbar)."});
 
 const LANGUES=['en','fr','es','de'];
 const LANGUE_DEFAUT='en';
@@ -2324,6 +2329,7 @@ function majOngletsAuth(){
   $id('tabSignup').classList.toggle('on',modeSignup);
   $id('fldName').classList.toggle('hidden',!modeSignup);
   const si=$id('signupInfo'); if(si){si.textContent=texteOffre();si.classList.toggle('hidden',!modeSignup);}
+  const ss=$id('signupStats'); if(ss) ss.classList.toggle('hidden',!modeSignup);
   $id('auPass').autocomplete=modeSignup?'new-password':'current-password';
   const b=$id('btnAuth');b.dataset.src=modeSignup?'Créer un compte':'Se connecter';
   b.textContent=T(b.dataset.src);
@@ -2355,6 +2361,7 @@ async function lancerAuth(){
     if(modeSignup){
       const nom=$id('auName').value.trim()||em.split('@')[0];
       const cred=await auth.createUserWithEmailAndPassword(em,pw);
+      try{ majStats($id('auStats').checked); }catch(e){}
       try{ window.ev('compte_cree',{methode:'email'}); }catch(e){}
       profileName=nom.slice(0,14);
       await cred.user.updateProfile({displayName:profileName});
@@ -2619,8 +2626,19 @@ window.addEventListener('error',function(e){ try{ window.evUne('erreur_js',{mess
 window.addEventListener('unhandledrejection',function(e){ try{ window.evUne('erreur_promesse',{message:String(e&&e.reason&&e.reason.message||e&&e.reason||'').slice(0,80)}); }catch(_){} });
 window.evUne('app_ouverte',{standalone:(matchMedia('(display-mode: standalone)').matches?1:0)});
 /* ---------- mesure d'audience ---------- */
+/* Statistiques anonymes : actives par défaut, désactivables dans Réglages (clé su.stats = '0'). */
+function statsOn(){try{return localStorage.getItem('su.stats')!=='0';}catch(e){return true;}}
+function majStats(on){
+  try{ localStorage.setItem('su.stats',on?'1':'0'); }catch(e){}
+  if(ANALYTICS.id){
+    window['ga-disable-'+ANALYTICS.id]=!on;
+    try{ var f=document.getElementById('scFrame'); if(f&&f.contentWindow) f.contentWindow['ga-disable-'+ANALYTICS.id]=!on; }catch(e){}
+  }
+  if(on&&!window.gtag) chargerAnalytics();
+}
 function chargerAnalytics(){
   if(!ANALYTICS.id)return;
+  if(!statsOn()){ window['ga-disable-'+ANALYTICS.id]=true; return; }
   const s=document.createElement('script');
   s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+ANALYTICS.id;
   document.head.appendChild(s);
@@ -5565,8 +5583,12 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
       {s:'a',hl:[[336,10,46,46]]},
       {s:'d',hl:[[30,258,330,164],[30,713,330,58]]},
       {s:'e',hl:[[41,460,307,92],[41,562,307,57]]},
-      {s:'f',hl:[[40,96,305,258],[40,530,335,122]]}];
-    var ADJ={de:{2:[[0,-13,0,0]],3:[[0,-14,0,14]],10:[[0,0,0,12],[0,16,0,0]]},en:{4:[[0,-20,0,0],[0,0,0,0]]}};
+      {s:'e',hl:[[16,650,358,190]]},
+      {s:'e',hl:[[331,78,42,48]]},
+      {s:'f',hl:[[38,94,314,80],[38,182,314,170]]},
+      {s:'f',hl:[[38,365,314,168],[38,516,314,160]]},
+      {s:'f',hl:[[38,690,314,76]]}];
+    var ADJ={de:{2:[[0,-13,0,0]],3:[[0,-14,0,14]]},en:{4:[[0,-20,0,0],[0,0,0,0]]}};
     var TX=[
       ["Bienvenue sur SwingUp Télémètre","Distances au green, dénivelé et club conseillé, calculés depuis votre <b>position GPS</b> sur l'imagerie satellite. Voici l'essentiel en quelques étapes."],
       ["Sélectionner ou créer un green","<b>Touchez un green</b> pour le sélectionner, touchez la carte dans le vide pour le relâcher. Green absent ? Touchez <b>+ GREEN</b> puis <b>DÉTECT</b> (touchez le centre du green), <b>TRACER</b> (posez les points du contour) ou <b>POINTER</b> (le centre puis le rayon), et <b>Garder</b>. Appui long sur un green pour le renommer, le retracer ou le supprimer."],
@@ -5576,11 +5598,57 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
       ["+ AREA : vos zones de jeu","Green sélectionné, touchez <b>+ AREA</b> pour placer une zone intermédiaire (jusqu'à 6, Ø 15 m par défaut) et glissez-la là où vous voulez jouer. <b>Touchez une zone ou le green</b> pour choisir la cible. <b>Appui long</b> sur une zone : la déplacer, changer son diamètre ou la supprimer."],
       ["Orientation","<b>NORD</b> change le sens de la carte : nord en haut, rotation libre à deux doigts, ou boussole. <b>MOI</b> recentre la carte sur vous."],
       ["Réglages et compte","Touchez la roue dentée pour régler l'unité, le plein écran et la vibration, ouvrir <b>Mon compte</b> (sauvegarde de vos greens, zones et sac), partager l'app ou <b>revoir ce tutoriel</b>."],
-      ["Carte de score","Dans l'onglet <b>Carte de score</b>, choisissez le nombre de joueurs (jusqu'à 4), leurs noms et le golf, puis touchez <b>Commencer la partie</b>."],
-      ["Saisir le score","Pour chaque trou, réglez le <b>par</b>, puis saisissez les coups avec <b>− / +</b> ou un raccourci (Birdie, Par, Bogey, Double) et touchez <b>Valider le score</b>. Le récapitulatif se met à jour juste en dessous."],
-      ["Vos statistiques","Enregistrez vos parties sur un golf pour suivre votre <b>moyenne</b>, l'<b>évolution du score</b> et chaque partie jouée."]];
-    TUTO.length=0;
-    TX.forEach(function(x,i){ TUTO.push({k:null,t:x[0],p:x[1],shot:STEPS[i].s,hl:STEPS[i].hl}); });
+      ["Carte de score : préparer la partie","Dans l'onglet <b>Carte de score</b>, choisissez le nombre de joueurs (jusqu'à 4), leurs noms, le golf et le parcours (ou <b>Partie libre</b>) et le nombre de trous, puis touchez <b>Commencer la partie</b>. Une partie interrompue reste sur l'appareil : touchez <b>Reprendre la partie</b> pour la rouvrir."],
+      ["Saisir le score","Pour chaque trou, réglez le <b>par</b> avec − / +, saisissez les coups avec − / + ou un raccourci (Birdie, Par, Bogey, Double), puis touchez <b>Valider le score</b>. Avec plusieurs joueurs, changez de joueur avec les onglets du haut. La flèche ← ramène à l'accueil."],
+      ["Le récapitulatif en direct","Sous le score, la grille se remplit trou après trou et affiche le total <b>Vs par</b> (l'écart au par) de chaque joueur. Les couleurs distinguent par ou mieux, bogey et double bogey ou plus."],
+      ["Terminer, enregistrer, partager","Touchez le <b>drapeau</b> en haut à droite pour terminer. Le récapitulatif affiche le classement et le tableau complet. <b>Enregistrer ma partie</b> l'ajoute à vos statistiques (choisissez le golf et le parcours), <b>Partager le récapitulatif</b> crée une image à envoyer, <b>Retoucher la carte</b> corrige un score."],
+      ["Vos statistiques","Une fois des parties enregistrées, l'onglet <b>Stats</b> affiche le nombre de parties, votre <b>moyenne sur 18 trous</b> et l'<b>évolution du score</b> par rapport au par."],
+      ["Golf, parcours et historique","Choisissez un <b>golf</b> puis un <b>parcours</b> pour voir votre <b>meilleur tour</b> et votre <b>écart moyen</b> au par (crayon : renommer, corbeille : supprimer). Faites défiler les <b>parties jouées</b> : touchez-en une pour la revoir ou la modifier, × pour la supprimer."],
+      ["Trous à travailler","Avec un golf et un parcours choisis, <b>Évolution trou par trou</b> montre votre moyenne sur chaque trou, et <b>Trous à travailler</b> repère ceux qui vous coûtent des coups, selon votre forme récente. Ces analyses détaillées et l'historique complet font partie de l'offre <b>Premium</b>."]];
+    var FULL=TX.map(function(x,i){ return {k:null,t:x[0],p:x[1],shot:STEPS[i].s,hl:STEPS[i].hl}; });
+    /* Parcours express (1re ouverture) : les vrais boutons, en surbrillance, sur l'écran en direct. */
+    var QUICK=[
+      {k:["#bCarto"],t:"Ajoutez un green",p:"Aucun green sur la carte ? Touchez <b>+ GREEN</b>, puis <b>DÉTECTER</b> (touchez le centre du green) ou <b>TRACER</b> (posez les points du contour)."},
+      {k:["#bArea"],t:"Ajoutez une zone (facultatif)",p:"Un obstacle à éviter, un point de chute ? Touchez <b>+ AREA</b> pour placer une zone intermédiaire que vous pourrez viser comme cible."},
+      {k:["#clubRow","#distHero"],demo:true,t:"Le conseil de club",p:"Ici, SwingUp affiche la distance, le dénivelé et le <b>club conseillé</b> pour ce coup, d'après les distances de votre sac. Ces chiffres sont un exemple."}];
+    var NEW={
+      en:{"Ajoutez un green":"Add a green","Aucun green sur la carte ? Touchez <b>+ GREEN</b>, puis <b>DÉTECTER</b> (touchez le centre du green) ou <b>TRACER</b> (posez les points du contour).":"No green on the map? Tap <b>+ GREEN</b>, then <b>DETECT</b> (tap the centre of the green) or <b>DRAW</b> (place the points of its outline).",
+        "Ajoutez une zone (facultatif)":"Add an area (optional)","Un obstacle à éviter, un point de chute ? Touchez <b>+ AREA</b> pour placer une zone intermédiaire que vous pourrez viser comme cible.":"A hazard to avoid or a landing spot? Tap <b>+ AREA</b> to place an intermediate area you can then pick as your target.",
+        "Le conseil de club":"Your club advice","Ici, SwingUp affiche la distance, le dénivelé et le <b>club conseillé</b> pour ce coup, d'après les distances de votre sac. Ces chiffres sont un exemple.":"Here SwingUp shows the distance, the elevation change and the <b>suggested club</b> for this shot, based on the distances in your bag. These figures are an example.",
+        "Carte de score : préparer la partie":"Scorecard: set up the round","Dans l'onglet <b>Carte de score</b>, choisissez le nombre de joueurs (jusqu'à 4), leurs noms, le golf et le parcours (ou <b>Partie libre</b>) et le nombre de trous, puis touchez <b>Commencer la partie</b>. Une partie interrompue reste sur l'appareil : touchez <b>Reprendre la partie</b> pour la rouvrir.":"In the <b>Scorecard</b> tab, choose the number of players (up to 4), their names, the course and layout (or <b>Casual round</b>) and the number of holes, then tap <b>Start the round</b>. An unfinished round stays on your device: tap <b>Resume round</b> to reopen it.",
+        "Saisir le score":"Enter the score","Pour chaque trou, réglez le <b>par</b> avec − / +, saisissez les coups avec − / + ou un raccourci (Birdie, Par, Bogey, Double), puis touchez <b>Valider le score</b>. Avec plusieurs joueurs, changez de joueur avec les onglets du haut. La flèche ← ramène à l'accueil.":"For each hole, set the <b>par</b> with − / +, enter the strokes with − / + or a shortcut (Birdie, Par, Bogey, Double), then tap <b>Confirm score</b>. With several players, switch player with the tabs at the top. The ← arrow goes back to the home screen.",
+        "Le récapitulatif en direct":"The running summary","Sous le score, la grille se remplit trou après trou et affiche le total <b>Vs par</b> (l'écart au par) de chaque joueur. Les couleurs distinguent par ou mieux, bogey et double bogey ou plus.":"Under the score, the grid fills in hole after hole and shows each player's <b>To par</b> total. Colours tell apart par or better, bogey and double bogey or worse.",
+        "Terminer, enregistrer, partager":"Finish, save and share","Touchez le <b>drapeau</b> en haut à droite pour terminer. Le récapitulatif affiche le classement et le tableau complet. <b>Enregistrer ma partie</b> l'ajoute à vos statistiques (choisissez le golf et le parcours), <b>Partager le récapitulatif</b> crée une image à envoyer, <b>Retoucher la carte</b> corrige un score.":"Tap the <b>flag</b> at the top right to finish. The summary shows the ranking and the full table. <b>Save my round</b> adds it to your stats (pick the course and layout), <b>Share the summary</b> creates an image to send, and <b>Edit the card</b> fixes a score.",
+        "Une fois des parties enregistrées, l'onglet <b>Stats</b> affiche le nombre de parties, votre <b>moyenne sur 18 trous</b> et l'<b>évolution du score</b> par rapport au par.":"Once rounds are saved, the <b>Stats</b> tab shows the number of rounds, your <b>18-hole average</b> and your <b>score trend</b> against par.",
+        "Golf, parcours et historique":"Course, layout and history","Choisissez un <b>golf</b> puis un <b>parcours</b> pour voir votre <b>meilleur tour</b> et votre <b>écart moyen</b> au par (crayon : renommer, corbeille : supprimer). Faites défiler les <b>parties jouées</b> : touchez-en une pour la revoir ou la modifier, × pour la supprimer.":"Pick a <b>course</b> then a <b>layout</b> to see your <b>best round</b> and your <b>average to par</b> (pencil: rename, bin: delete). Scroll through the <b>rounds played</b>: tap one to review or edit it, × to delete it.",
+        "Trous à travailler":"Holes to work on","Avec un golf et un parcours choisis, <b>Évolution trou par trou</b> montre votre moyenne sur chaque trou, et <b>Trous à travailler</b> repère ceux qui vous coûtent des coups, selon votre forme récente. Ces analyses détaillées et l'historique complet font partie de l'offre <b>Premium</b>.":"With a course and layout selected, <b>Hole-by-hole progress</b> shows your average on each hole and <b>Holes to work on</b> points out the ones costing you strokes, based on your recent form. These detailed analyses and the full history are part of <b>Premium</b>."},
+      es:{"Ajoutez un green":"Añade un green","Aucun green sur la carte ? Touchez <b>+ GREEN</b>, puis <b>DÉTECTER</b> (touchez le centre du green) ou <b>TRACER</b> (posez les points du contour).":"¿No hay green en el mapa? Toca <b>+ GREEN</b> y luego <b>DETECTAR</b> (toca el centro del green) o <b>TRAZAR</b> (marca los puntos del contorno).",
+        "Ajoutez une zone (facultatif)":"Añade una zona (opcional)","Un obstacle à éviter, un point de chute ? Touchez <b>+ AREA</b> pour placer une zone intermédiaire que vous pourrez viser comme cible.":"¿Un obstáculo que evitar o un punto de caída? Toca <b>+ AREA</b> para colocar una zona intermedia que podrás elegir como objetivo.",
+        "Le conseil de club":"El consejo de palo","Ici, SwingUp affiche la distance, le dénivelé et le <b>club conseillé</b> pour ce coup, d'après les distances de votre sac. Ces chiffres sont un exemple.":"Aquí SwingUp muestra la distancia, el desnivel y el <b>palo aconsejado</b> para este golpe, según las distancias de tu bolsa. Estas cifras son un ejemplo.",
+        "Carte de score : préparer la partie":"Tarjeta: preparar la partida","Dans l'onglet <b>Carte de score</b>, choisissez le nombre de joueurs (jusqu'à 4), leurs noms, le golf et le parcours (ou <b>Partie libre</b>) et le nombre de trous, puis touchez <b>Commencer la partie</b>. Une partie interrompue reste sur l'appareil : touchez <b>Reprendre la partie</b> pour la rouvrir.":"En la pestaña <b>Tarjeta</b>, elige el número de jugadores (hasta 4), sus nombres, el campo y el recorrido (o <b>Partida libre</b>) y el número de hoyos, y toca <b>Empezar la partida</b>. Una partida sin terminar se queda en el dispositivo: toca <b>Reanudar la partida</b> para reabrirla.",
+        "Saisir le score":"Anotar el resultado","Pour chaque trou, réglez le <b>par</b> avec − / +, saisissez les coups avec − / + ou un raccourci (Birdie, Par, Bogey, Double), puis touchez <b>Valider le score</b>. Avec plusieurs joueurs, changez de joueur avec les onglets du haut. La flèche ← ramène à l'accueil.":"En cada hoyo, ajusta el <b>par</b> con − / +, anota los golpes con − / + o un atajo (Birdie, Par, Bogey, Doble) y toca <b>Validar resultado</b>. Con varios jugadores, cambia de jugador con las pestañas de arriba. La flecha ← vuelve al inicio.",
+        "Le récapitulatif en direct":"El resumen en directo","Sous le score, la grille se remplit trou après trou et affiche le total <b>Vs par</b> (l'écart au par) de chaque joueur. Les couleurs distinguent par ou mieux, bogey et double bogey ou plus.":"Debajo del resultado, la cuadrícula se rellena hoyo a hoyo y muestra el total <b>Sobre par</b> de cada jugador. Los colores distinguen par o mejor, bogey y doble bogey o peor.",
+        "Terminer, enregistrer, partager":"Terminar, guardar y compartir","Touchez le <b>drapeau</b> en haut à droite pour terminer. Le récapitulatif affiche le classement et le tableau complet. <b>Enregistrer ma partie</b> l'ajoute à vos statistiques (choisissez le golf et le parcours), <b>Partager le récapitulatif</b> crée une image à envoyer, <b>Retoucher la carte</b> corrige un score.":"Toca la <b>bandera</b> arriba a la derecha para terminar. El resumen muestra la clasificación y la tabla completa. <b>Guardar mi partida</b> la añade a tus estadísticas (elige campo y recorrido), <b>Compartir el resumen</b> crea una imagen para enviar y <b>Retocar la tarjeta</b> corrige un resultado.",
+        "Une fois des parties enregistrées, l'onglet <b>Stats</b> affiche le nombre de parties, votre <b>moyenne sur 18 trous</b> et l'<b>évolution du score</b> par rapport au par.":"Con partidas guardadas, la pestaña <b>Estad.</b> muestra el número de partidas, tu <b>media a 18 hoyos</b> y la <b>evolución del resultado</b> respecto al par.",
+        "Golf, parcours et historique":"Campo, recorrido e historial","Choisissez un <b>golf</b> puis un <b>parcours</b> pour voir votre <b>meilleur tour</b> et votre <b>écart moyen</b> au par (crayon : renommer, corbeille : supprimer). Faites défiler les <b>parties jouées</b> : touchez-en une pour la revoir ou la modifier, × pour la supprimer.":"Elige un <b>campo</b> y un <b>recorrido</b> para ver tu <b>mejor vuelta</b> y tu <b>media sobre par</b> (lápiz: renombrar, papelera: eliminar). Recorre las <b>partidas jugadas</b>: toca una para revisarla o editarla, × para eliminarla.",
+        "Trous à travailler":"Hoyos a mejorar","Avec un golf et un parcours choisis, <b>Évolution trou par trou</b> montre votre moyenne sur chaque trou, et <b>Trous à travailler</b> repère ceux qui vous coûtent des coups, selon votre forme récente. Ces analyses détaillées et l'historique complet font partie de l'offre <b>Premium</b>.":"Con un campo y un recorrido elegidos, <b>Evolución hoyo a hoyo</b> muestra tu media en cada hoyo y <b>Hoyos a mejorar</b> señala los que te cuestan golpes, según tu forma reciente. Estos análisis detallados y el historial completo forman parte de <b>Premium</b>."},
+      de:{"Ajoutez un green":"Grün hinzufügen","Aucun green sur la carte ? Touchez <b>+ GREEN</b>, puis <b>DÉTECTER</b> (touchez le centre du green) ou <b>TRACER</b> (posez les points du contour).":"Kein Grün auf der Karte? Tippe auf <b>+ GRÜN</b>, dann auf <b>ERKENNEN</b> (tippe auf die Mitte des Grüns) oder <b>ZEICHN</b> (setze die Punkte der Kontur).",
+        "Ajoutez une zone (facultatif)":"Zone hinzufügen (optional)","Un obstacle à éviter, un point de chute ? Touchez <b>+ AREA</b> pour placer une zone intermédiaire que vous pourrez viser comme cible.":"Ein Hindernis oder ein Landepunkt? Tippe auf <b>+ AREA</b>, um eine Zwischenzone zu setzen, die du als Ziel wählen kannst.",
+        "Le conseil de club":"Der Schlägertipp","Ici, SwingUp affiche la distance, le dénivelé et le <b>club conseillé</b> pour ce coup, d'après les distances de votre sac. Ces chiffres sont un exemple.":"Hier zeigt SwingUp die Distanz, den Höhenunterschied und den <b>empfohlenen Schläger</b> für diesen Schlag, basierend auf den Distanzen in deinem Bag. Diese Zahlen sind ein Beispiel.",
+        "Carte de score : préparer la partie":"Scorekarte: Runde vorbereiten","Dans l'onglet <b>Carte de score</b>, choisissez le nombre de joueurs (jusqu'à 4), leurs noms, le golf et le parcours (ou <b>Partie libre</b>) et le nombre de trous, puis touchez <b>Commencer la partie</b>. Une partie interrompue reste sur l'appareil : touchez <b>Reprendre la partie</b> pour la rouvrir.":"Wähle im Tab <b>Scorekarte</b> die Anzahl der Spieler (bis zu 4), ihre Namen, den Golfplatz und Platz (oder <b>Freie Runde</b>) sowie die Anzahl der Löcher und tippe auf <b>Runde starten</b>. Eine unterbrochene Runde bleibt auf dem Gerät: Tippe auf <b>Runde fortsetzen</b>, um sie wieder zu öffnen.",
+        "Saisir le score":"Score eintragen","Pour chaque trou, réglez le <b>par</b> avec − / +, saisissez les coups avec − / + ou un raccourci (Birdie, Par, Bogey, Double), puis touchez <b>Valider le score</b>. Avec plusieurs joueurs, changez de joueur avec les onglets du haut. La flèche ← ramène à l'accueil.":"Stelle für jedes Loch das <b>Par</b> mit − / + ein, trage die Schläge mit − / + oder per Kurzwahl (Birdie, Par, Bogey, Doppel) ein und tippe auf <b>Score bestätigen</b>. Bei mehreren Spielern wechselst du den Spieler über die Tabs oben. Der Pfeil ← führt zurück zum Start.",
+        "Le récapitulatif en direct":"Die laufende Übersicht","Sous le score, la grille se remplit trou après trou et affiche le total <b>Vs par</b> (l'écart au par) de chaque joueur. Les couleurs distinguent par ou mieux, bogey et double bogey ou plus.":"Unter dem Score füllt sich die Tabelle Loch für Loch und zeigt die Summe <b>Zum Par</b> jedes Spielers. Die Farben unterscheiden Par oder besser, Bogey und Doppelbogey oder schlechter.",
+        "Terminer, enregistrer, partager":"Beenden, speichern, teilen","Touchez le <b>drapeau</b> en haut à droite pour terminer. Le récapitulatif affiche le classement et le tableau complet. <b>Enregistrer ma partie</b> l'ajoute à vos statistiques (choisissez le golf et le parcours), <b>Partager le récapitulatif</b> crée une image à envoyer, <b>Retoucher la carte</b> corrige un score.":"Tippe oben rechts auf die <b>Flagge</b>, um die Runde zu beenden. Die Zusammenfassung zeigt die Platzierung und die ganze Tabelle. <b>Runde speichern</b> fügt sie deinen Statistiken hinzu (Golfplatz und Platz wählen), <b>Zusammenfassung teilen</b> erstellt ein Bild zum Versenden und <b>Karte bearbeiten</b> korrigiert einen Score.",
+        "Une fois des parties enregistrées, l'onglet <b>Stats</b> affiche le nombre de parties, votre <b>moyenne sur 18 trous</b> et l'<b>évolution du score</b> par rapport au par.":"Sobald Runden gespeichert sind, zeigt der Tab <b>Stats</b> die Anzahl der Runden, deinen <b>18-Loch-Schnitt</b> und den <b>Scoreverlauf</b> im Vergleich zum Par.",
+        "Golf, parcours et historique":"Golfplatz, Platz und Verlauf","Choisissez un <b>golf</b> puis un <b>parcours</b> pour voir votre <b>meilleur tour</b> et votre <b>écart moyen</b> au par (crayon : renommer, corbeille : supprimer). Faites défiler les <b>parties jouées</b> : touchez-en une pour la revoir ou la modifier, × pour la supprimer.":"Wähle einen <b>Golfplatz</b> und einen <b>Platz</b>, um deine <b>beste Runde</b> und deinen <b>Schnitt zum Par</b> zu sehen (Stift: umbenennen, Papierkorb: löschen). Blättere durch die <b>gespielten Runden</b>: Tippe eine an, um sie anzusehen oder zu bearbeiten, × zum Löschen.",
+        "Trous à travailler":"Löcher zum Üben","Avec un golf et un parcours choisis, <b>Évolution trou par trou</b> montre votre moyenne sur chaque trou, et <b>Trous à travailler</b> repère ceux qui vous coûtent des coups, selon votre forme récente. Ces analyses détaillées et l'historique complet font partie de l'offre <b>Premium</b>.":"Mit gewähltem Golfplatz und Platz zeigt <b>Entwicklung Loch für Loch</b> deinen Schnitt pro Loch und <b>Löcher zum Üben</b> nennt die, die dich Schläge kosten, basierend auf deiner aktuellen Form. Diese Detailanalysen und der vollständige Verlauf gehören zu <b>Premium</b>."}};
+    try{ for(var l in NEW){ if(!LANGS[l])LANGS[l]={}; for(var k in NEW[l]) LANGS[l][k]=NEW[l][k]; } }catch(e){}
+    var TMODE='quick', showLive=tutoShow;
+    function setTuto(list){ TUTO.length=0; list.forEach(function(x){ TUTO.push(x); }); }
+    setTuto(QUICK);
+    window.__tutoMode=function(m){ TMODE=m; window.__ng=document.body.classList.contains('nogreen'); setTuto(m==='full'?FULL:QUICK); };
+    /* Étape de démonstration : sans green sélectionné le bandeau du bas est masqué (nogreen), on le montre le temps de l'étape. */
+    var demo0=tutoDemo; tutoDemo=function(){ document.body.classList.remove('nogreen'); demo0(); };
     function overlay(hl,id){
       if(!hl.length) return '';
       var holes=hl.map(function(r){ return '<rect x="'+r[0]+'" y="'+r[1]+'" width="'+r[2]+'" height="'+r[3]+'" rx="10" fill="#000"/>'; }).join('');
@@ -5588,6 +5656,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
       return '<svg class="hl" viewBox="0 0 390 844" preserveAspectRatio="none" aria-hidden="true"><defs><mask id="tm'+id+'"><rect width="390" height="844" fill="#fff"/>'+holes+'</mask></defs><rect width="390" height="844" fill="rgba(6,20,12,.62)" mask="url(#tm'+id+')"/>'+rings+'</svg>';
     }
     tutoShow=function(){
+      if(TMODE==='quick'){ if(!TUTO[tutoI].demo&&window.__ng) document.body.classList.add('nogreen'); return showLive(); }
       var st=TUTO[tutoI], card=g('tutoCard'), hole=g('tutoHole'), last=tutoI===TUTO.length-1;
       var lg=(LANG==='en'||LANG==='es'||LANG==='de')?LANG:'fr';
       g('tutoK').textContent=L_("Étape {n} sur {m}",{n:tutoI+1,m:TUTO.length});
@@ -5602,6 +5671,43 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
       hole.classList.add('none'); card.className='wide';
     };
   })();
+  (function(){ var orig=window.lancerTuto;
+    window.lancerTuto=function(force,mode){
+      var qp=new URLSearchParams(location.search).get('tuto');
+      mode=mode||(qp==='full'?'full':'quick'); if(qp==='full')force=true;
+      if(mode==='full'){ window.__tutoMode(mode); return orig(force); }
+      /* Premier lancement : courte vidéo plutôt que le tutoriel pas à pas. */
+      if(qp==='1'||qp==='video') force=true;
+      var vu=false; try{ vu=!!Store.get('tuto.v1'); }catch(e){}
+      if(vu&&!force) return;
+      return window.__tutoVideo(); }; })();
+  /* Vidéo « Ajouter un green » */
+  (function(){
+    var TX={fr:['Ajoutez votre premier green','Passer','Tutoriel complet','C\'est compris'],
+            en:['Add your first green','Skip','Full tutorial','Got it'],
+            es:['Añade tu primer green','Saltar','Tutorial completo','Entendido'],
+            de:['Füge dein erstes Green hinzu','Überspringen','Komplettes Tutorial','Verstanden']};
+    var st=D.createElement('style');
+    st.textContent='#tutoVid{position:fixed;inset:0;z-index:1300;display:none;background:rgba(4,30,18,.94);flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom))}'
+      +'#tutoVid.on{display:flex}#tutoVid h3{margin:0;color:#fff;font:800 20px/1.2 Montserrat,system-ui,sans-serif;text-align:center}'
+      +'#tutoVid video{flex:0 1 auto;max-width:100%;max-height:calc(100dvh - 190px);aspect-ratio:1080/2340;border-radius:18px;border:2px solid #7ec83c;background:#000}'
+      +'#tutoVid .r{display:flex;gap:10px;width:min(100%,420px)}#tutoVid button{flex:1;border-radius:14px;padding:13px 10px;font:700 15px Montserrat,system-ui,sans-serif;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer}'
+      +'#tutoVid button.p{background:#7ec83c;border-color:#7ec83c;color:#073a24}';
+    D.head.appendChild(st);
+    var box=D.createElement('div'); box.id='tutoVid'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true');
+    box.innerHTML='<h3></h3><video playsinline muted loop preload="none" poster="assets/tuto/ajouter-green.jpg"><source src="assets/tuto/ajouter-green.mp4" type="video/mp4"></video><div class="r"><button class="f"></button><button class="p"></button></div>';
+    D.body.appendChild(box);
+    var vid=box.querySelector('video');
+    function close(){ box.classList.remove('on'); try{vid.pause();}catch(e){} try{ Store.set('tuto.v1','1'); }catch(e){} }
+    box.querySelector('.p').addEventListener('click',close);
+    box.querySelector('.f').addEventListener('click',function(){ close(); setTimeout(function(){ window.lancerTuto(true,'full'); },200); });
+    window.__tutoVideo=function(){
+      var t=TX[LANG]||TX.fr;
+      box.querySelector('h3').textContent=t[0]; box.querySelector('.f').textContent=t[2]; box.querySelector('.p').textContent=t[3];
+      box.classList.add('on'); vid.controls=true; vid.currentTime=0;
+      var pr=vid.play(); if(pr&&pr.catch)pr.catch(function(){});
+    };
+  })();
   (function(){ var st=g('strip'), hint=D.createElement('div'); hint.id='areaHint'; st.insertBefore(hint,g('clubRow'));
     var bm=g('barMsg'), ba=g('bArea');
     function sync(){ var on=ba.classList.contains('armed'); D.body.classList.toggle('areamode',on); hint.innerHTML=on?bm.innerHTML:''; }
@@ -5612,7 +5718,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   g('aboutBack').addEventListener('click',function(){ closeSheet(abS); });
   g('setAcct').addEventListener('click',function(){ closeSheet(setS); g('btnAcct').click(); });
   g('setShare').addEventListener('click',function(){ if(window.partagerApp) window.partagerApp(); });
-  g('setTuto').addEventListener('click',function(){ closeSheet(setS); setTimeout(function(){ if(window.lancerTuto) window.lancerTuto(true); },350); });
+  g('setTuto').addEventListener('click',function(){ closeSheet(setS); setTimeout(function(){ if(window.lancerTuto) window.lancerTuto(true,'full'); },350); });
   g('setPriv').addEventListener('click',function(){ try{ if(window.PAGE_POLITIQUE) g('setPriv').href=window.PAGE_POLITIQUE(); }catch(e){} });
   (function(){ var d=D.documentElement, ok=!!(d.requestFullscreen||d.webkitRequestFullscreen),
       sa=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -5629,6 +5735,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
     var mode = localStorage.getItem('su.disp')||'all';
     D.querySelectorAll('#setDisp button').forEach(function(b){ b.classList.toggle('on', b.dataset.d===mode); });
     g('setVibe').checked = localStorage.getItem('su.vibe')!=='0';
+    g('setStats').checked = statsOn();
   }
   D.querySelectorAll('#setUnit button').forEach(function(b){
     b.addEventListener('click',function(){
@@ -5651,6 +5758,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   g('setVibe').addEventListener('change',function(){
     localStorage.setItem('su.vibe', g('setVibe').checked?'1':'0');
   });
+  g('setStats').addEventListener('change',function(){ majStats(g('setStats').checked); });
   applyDisp(); syncSet();
 })();
 

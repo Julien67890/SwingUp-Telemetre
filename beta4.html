@@ -973,7 +973,7 @@ input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text}
 /* réglages : les lignes se répartissent sur toute la hauteur, espace constant avec la barre du bas */
 #setSheet .shBody{display:flex;flex-direction:column;padding-bottom:12px!important}
 #setSheet .shBody>.swrow,#setSheet .shBody>.linkrow{flex:1 1 0;min-height:60px;max-height:112px}
-#setSheet .shBody>.swrow:has(#setVibe){flex:0 0 auto;min-height:0;max-height:none;padding-top:10px;padding-bottom:10px}
+#setSheet .shBody>.swrow:has(#setVibe),#setSheet .shBody>.swrow:has(#setStats){flex:0 0 auto;min-height:0;max-height:none;padding-top:10px;padding-bottom:10px}
 #setSheet .shBody>.linkrow:last-child{margin-bottom:0}
 
 /* v17 : barre zones */
@@ -1047,6 +1047,7 @@ body.areamode #bCancel{display:none!important}
         </div>
       </div>
       <p class="hintsm hidden" id="signupInfo" style="margin:0 0 12px"></p>
+      <label class="hintsm hidden" id="signupStats" style="display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;cursor:pointer"><input type="checkbox" id="auStats" checked style="margin-top:2px;flex:0 0 auto"><span data-t>J'accepte les statistiques anonymes d'utilisation (modifiable à tout moment dans Réglages).</span></label>
       <button class="btn btn-primary" id="btnAuth" data-t>Se connecter</button>
       <div class="authsep"><span data-t>ou</span></div>
       <button class="btn btn-google" id="btnGoogle">
@@ -1202,6 +1203,7 @@ body.areamode #bCancel{display:none!important}
     </div>
     <div class="swrow" id="setFsRow" style="display:none"><b data-t>Plein écran</b><span class="tg"><input type="checkbox" id="setFsTg"><i></i></span></div>
     <div class="swrow"><b data-t>Vibration</b><span class="tg"><input type="checkbox" id="setVibe"><i></i></span></div>
+    <div class="swrow" id="setStatsRow"><b data-t>Statistiques anonymes</b><span class="tg"><input type="checkbox" id="setStats"><i></i></span></div>
     <button class="linkrow acctcard" id="setAcct" type="button"><span class="av" id="setAcctAv">?</span><span class="tx"><b data-t>Mon compte</b><small id="setAcctSub"></small></span></button>
     <div class="setlinks">
       <button class="txtlink" id="setShare" type="button" data-t>Partager SwingUp</button>
@@ -1990,6 +1992,9 @@ Object.assign(LANGS.de,{"Ton mois gratuit est terminé":"Dein Gratismonat ist vo
 Object.assign(LANGS.en,{"Tolérance auto : {t}.":"Auto tolerance: {t}.","Puissance nécessaire":"Power needed"});
 Object.assign(LANGS.es,{"Tolérance auto : {t}.":"Tolerancia automática: {t}.","Puissance nécessaire":"Potencia necesaria"});
 Object.assign(LANGS.de,{"Tolérance auto : {t}.":"Automatische Toleranz: {t}.","Puissance nécessaire":"Nötige Kraft"});
+Object.assign(LANGS.en,{"Statistiques anonymes":"Anonymous statistics","J'accepte les statistiques anonymes d'utilisation (modifiable à tout moment dans Réglages).":"I agree to anonymous usage statistics (can be changed anytime in Settings)."});
+Object.assign(LANGS.es,{"Statistiques anonymes":"Estadísticas anónimas","J'accepte les statistiques anonymes d'utilisation (modifiable à tout moment dans Réglages).":"Acepto las estadísticas anónimas de uso (modificable en cualquier momento en Ajustes)."});
+Object.assign(LANGS.de,{"Statistiques anonymes":"Anonyme Statistiken","J'accepte les statistiques anonymes d'utilisation (modifiable à tout moment dans Réglages).":"Ich stimme anonymen Nutzungsstatistiken zu (jederzeit in den Einstellungen änderbar)."});
 
 const LANGUES=['en','fr','es','de'];
 const LANGUE_DEFAUT='en';
@@ -2324,6 +2329,7 @@ function majOngletsAuth(){
   $id('tabSignup').classList.toggle('on',modeSignup);
   $id('fldName').classList.toggle('hidden',!modeSignup);
   const si=$id('signupInfo'); if(si){si.textContent=texteOffre();si.classList.toggle('hidden',!modeSignup);}
+  const ss=$id('signupStats'); if(ss) ss.classList.toggle('hidden',!modeSignup);
   $id('auPass').autocomplete=modeSignup?'new-password':'current-password';
   const b=$id('btnAuth');b.dataset.src=modeSignup?'Créer un compte':'Se connecter';
   b.textContent=T(b.dataset.src);
@@ -2355,6 +2361,7 @@ async function lancerAuth(){
     if(modeSignup){
       const nom=$id('auName').value.trim()||em.split('@')[0];
       const cred=await auth.createUserWithEmailAndPassword(em,pw);
+      try{ majStats($id('auStats').checked); }catch(e){}
       try{ window.ev('compte_cree',{methode:'email'}); }catch(e){}
       profileName=nom.slice(0,14);
       await cred.user.updateProfile({displayName:profileName});
@@ -2619,8 +2626,19 @@ window.addEventListener('error',function(e){ try{ window.evUne('erreur_js',{mess
 window.addEventListener('unhandledrejection',function(e){ try{ window.evUne('erreur_promesse',{message:String(e&&e.reason&&e.reason.message||e&&e.reason||'').slice(0,80)}); }catch(_){} });
 window.evUne('app_ouverte',{standalone:(matchMedia('(display-mode: standalone)').matches?1:0)});
 /* ---------- mesure d'audience ---------- */
+/* Statistiques anonymes : actives par défaut, désactivables dans Réglages (clé su.stats = '0'). */
+function statsOn(){try{return localStorage.getItem('su.stats')!=='0';}catch(e){return true;}}
+function majStats(on){
+  try{ localStorage.setItem('su.stats',on?'1':'0'); }catch(e){}
+  if(ANALYTICS.id){
+    window['ga-disable-'+ANALYTICS.id]=!on;
+    try{ var f=document.getElementById('scFrame'); if(f&&f.contentWindow) f.contentWindow['ga-disable-'+ANALYTICS.id]=!on; }catch(e){}
+  }
+  if(on&&!window.gtag) chargerAnalytics();
+}
 function chargerAnalytics(){
   if(!ANALYTICS.id)return;
+  if(!statsOn()){ window['ga-disable-'+ANALYTICS.id]=true; return; }
   const s=document.createElement('script');
   s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+ANALYTICS.id;
   document.head.appendChild(s);
@@ -5717,6 +5735,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
     var mode = localStorage.getItem('su.disp')||'all';
     D.querySelectorAll('#setDisp button').forEach(function(b){ b.classList.toggle('on', b.dataset.d===mode); });
     g('setVibe').checked = localStorage.getItem('su.vibe')!=='0';
+    g('setStats').checked = statsOn();
   }
   D.querySelectorAll('#setUnit button').forEach(function(b){
     b.addEventListener('click',function(){
@@ -5739,6 +5758,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   g('setVibe').addEventListener('change',function(){
     localStorage.setItem('su.vibe', g('setVibe').checked?'1':'0');
   });
+  g('setStats').addEventListener('change',function(){ majStats(g('setStats').checked); });
   applyDisp(); syncSet();
 })();
 
