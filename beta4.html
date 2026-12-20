@@ -3581,6 +3581,7 @@ function ecrireOsm(id, v){
   }catch(e){}
 }
 function composerGreens(osm){
+  osm = [];   /* plus de greens préchargés (OpenStreetMap) : chaque joueur détecte ou trace les siens */
   const dessines = S.greens && S.greens.length
     ? S.greens.filter(g => g.src === "draw")
     : readCustom().filter(g => greenCourseId(g) === parcoursId());
@@ -3593,7 +3594,7 @@ function preafficherDernier(){
   try{
     const l = JSON.parse(Store.get(LAST)); if (!l) return;
     const id = parcoursId(l.lat, l.lon), cache = lireOsm(id);
-    const osm = cache ? cache.greens : [];
+    const osm = [];   /* plus de greens préchargés */
     S.greens = osm.filter(g => S.over.hidden.indexOf(g.id) < 0).map(g => ({ ...g }))
       .concat(readCustom().filter(g => greenCourseId(g) === id));
     for (const g of S.greens) if (S.over.names[g.id]) g.name = S.over.names[g.id];
@@ -3672,10 +3673,7 @@ async function loadCourse(){
   pullGreens();
   /* 2. Mise à jour OpenStreetMap en arrière-plan. */
   const q = `[out:json][timeout:25];
-    (way["golf"="green"](around:2500,${S.pos.lat},${S.pos.lon});
-     relation["golf"="green"](around:2500,${S.pos.lat},${S.pos.lon});
-     way["golf"="hole"](around:2500,${S.pos.lat},${S.pos.lon});
-     way["leisure"="golf_course"](around:2500,${S.pos.lat},${S.pos.lon});
+    (way["leisure"="golf_course"](around:2500,${S.pos.lat},${S.pos.lon});
      relation["leisure"="golf_course"](around:2500,${S.pos.lat},${S.pos.lon}););
     out geom tags;`;
   let greens = [], holes = [], name = null, ok = false;
@@ -3708,7 +3706,7 @@ async function loadCourse(){
   if (parcoursId() !== ici) return;            /* l'utilisateur a changé de parcours entre-temps */
   if (!ok){
     /* Réseau lent ou absent : on garde ce qui est déjà affiché. */
-    if (!S.greens.length){ $("courseName").textContent = L_("Aucun parcours trouvé"); openCarto(); }
+    if (!S.greens.length){ $("courseName").textContent = L_("Touchez ou ajoutez un green"); openCarto(); }
     return;
   }
   ecrireOsm(ici, { greens: greens.map(g => ({ id:g.id, name:g.name, coords:g.coords, src:g.src })), name });
@@ -3717,8 +3715,8 @@ async function loadCourse(){
   if (selId){ const n = S.greens.find(g => g.id === selId); if (n) S.sel = n; }
   $("courseName").textContent = S.greens.length
     ? (L_("Parcours chargés") + (name ? " · " + name : ""))
-    : L_("Aucun parcours trouvé");
-  if (!greens.length && !(cache && cache.greens.length)) openCarto();   /* pas de bandeau : chaque joueur détecte ou trace ses propres greens */
+    : (name || L_("Touchez ou ajoutez un green"));
+  if (!S.greens.length) openCarto();   /* pas de bandeau : chaque joueur détecte ou trace ses propres greens */
   drawGreens(); refresh();
 }
 function drawGreens(){
