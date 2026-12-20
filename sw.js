@@ -4,7 +4,7 @@
    la carte de score, même si les deux sont sur le même domaine.
    Incrémenter CACHE_VERSION à chaque mise en ligne.
    ========================================================= */
-const CACHE_VERSION = 'swingup-telemetre-v57';
+const CACHE_VERSION = 'swingup-telemetre-v58';
 
 /* Cache des tuiles d'imagerie : nom FIXE, volontairement en dehors de
    CACHE_VERSION, pour survivre aux mises à jour de l'appli (sinon chaque
@@ -119,6 +119,9 @@ self.addEventListener('fetch', event => {
 
   /* Extensions du navigateur et autres schémas : le cache les refuse. */
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+
+  /* Vidéos : lues en flux par le navigateur (requêtes Range), jamais interceptées. */
+  if (/\.mp4$/.test(url.pathname)) return;
 
   /* Altimétrie, Overpass : on laisse passer sans intervenir (données changeantes). */
   if (TILE_HOSTS.some(h => url.hostname.endsWith(h))) return;

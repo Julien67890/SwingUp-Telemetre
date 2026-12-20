@@ -5657,7 +5657,39 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
     window.lancerTuto=function(force,mode){
       var qp=new URLSearchParams(location.search).get('tuto');
       mode=mode||(qp==='full'?'full':'quick'); if(qp==='full')force=true;
-      window.__tutoMode(mode); return orig(force); }; })();
+      if(mode==='full'){ window.__tutoMode(mode); return orig(force); }
+      /* Premier lancement : courte vidéo plutôt que le tutoriel pas à pas. */
+      if(qp==='1'||qp==='video') force=true;
+      var vu=false; try{ vu=!!Store.get('tuto.v1'); }catch(e){}
+      if(vu&&!force) return;
+      return window.__tutoVideo(); }; })();
+  /* Vidéo « Ajouter un green » */
+  (function(){
+    var TX={fr:['Ajoutez votre premier green','Passer','Tutoriel complet','C\'est compris'],
+            en:['Add your first green','Skip','Full tutorial','Got it'],
+            es:['Añade tu primer green','Saltar','Tutorial completo','Entendido'],
+            de:['Füge dein erstes Green hinzu','Überspringen','Komplettes Tutorial','Verstanden']};
+    var st=D.createElement('style');
+    st.textContent='#tutoVid{position:fixed;inset:0;z-index:1300;display:none;background:rgba(4,30,18,.94);flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom))}'
+      +'#tutoVid.on{display:flex}#tutoVid h3{margin:0;color:#fff;font:800 20px/1.2 Montserrat,system-ui,sans-serif;text-align:center}'
+      +'#tutoVid video{flex:0 1 auto;max-width:100%;max-height:calc(100dvh - 190px);aspect-ratio:1080/2340;border-radius:18px;border:2px solid #7ec83c;background:#000}'
+      +'#tutoVid .r{display:flex;gap:10px;width:min(100%,420px)}#tutoVid button{flex:1;border-radius:14px;padding:13px 10px;font:700 15px Montserrat,system-ui,sans-serif;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer}'
+      +'#tutoVid button.p{background:#7ec83c;border-color:#7ec83c;color:#073a24}';
+    D.head.appendChild(st);
+    var box=D.createElement('div'); box.id='tutoVid'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true');
+    box.innerHTML='<h3></h3><video playsinline muted loop preload="none" poster="assets/tuto/ajouter-green.jpg"><source src="assets/tuto/ajouter-green.mp4" type="video/mp4"></video><div class="r"><button class="f"></button><button class="p"></button></div>';
+    D.body.appendChild(box);
+    var vid=box.querySelector('video');
+    function close(){ box.classList.remove('on'); try{vid.pause();}catch(e){} try{ Store.set('tuto.v1','1'); }catch(e){} }
+    box.querySelector('.p').addEventListener('click',close);
+    box.querySelector('.f').addEventListener('click',function(){ close(); setTimeout(function(){ window.lancerTuto(true,'full'); },200); });
+    window.__tutoVideo=function(){
+      var t=TX[LANG]||TX.fr;
+      box.querySelector('h3').textContent=t[0]; box.querySelector('.f').textContent=t[2]; box.querySelector('.p').textContent=t[3];
+      box.classList.add('on'); vid.controls=true; vid.currentTime=0;
+      var pr=vid.play(); if(pr&&pr.catch)pr.catch(function(){});
+    };
+  })();
   (function(){ var st=g('strip'), hint=D.createElement('div'); hint.id='areaHint'; st.insertBefore(hint,g('clubRow'));
     var bm=g('barMsg'), ba=g('bArea');
     function sync(){ var on=ba.classList.contains('armed'); D.body.classList.toggle('areamode',on); hint.innerHTML=on?bm.innerHTML:''; }
