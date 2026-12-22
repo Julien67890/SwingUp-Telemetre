@@ -5702,9 +5702,10 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
       +'#tutoVid button.p{background:#7ec83c;border-color:#7ec83c;color:#073a24}';
     D.head.appendChild(st);
     var box=D.createElement('div'); box.id='tutoVid'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true');
-    box.innerHTML='<h3></h3><video playsinline muted loop preload="none" poster="assets/tuto/ajouter-green.jpg"><source src="assets/tuto/ajouter-green.mp4" type="video/mp4"></video><div class="r"><button class="f"></button><button class="p"></button></div>';
+    box.innerHTML='<h3></h3><video playsinline muted preload="none" poster="assets/tuto/ajouter-green.jpg"><source src="assets/tuto/ajouter-green.mp4" type="video/mp4"></video><div class="r"><button class="f"></button><button class="p"></button></div>';
     D.body.appendChild(box);
     var vid=box.querySelector('video');
+    vid.addEventListener('ended',function(){ vid.load(); });
     function close(){ box.classList.remove('on'); try{vid.pause();}catch(e){} try{ Store.set('tuto.v1','1'); }catch(e){} }
     box.querySelector('.p').addEventListener('click',close);
     box.querySelector('.f').addEventListener('click',function(){ close(); setTimeout(function(){ window.lancerTuto(true,'full'); },200); });
