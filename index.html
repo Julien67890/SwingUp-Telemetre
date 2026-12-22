@@ -2534,6 +2534,7 @@ function ecranCompte(){
         ? esc(T('Mode invité'))
         : esc(T('Connecté·e en tant que'))+' <b>'+esc(currentUser.email||'')+'</b>'+(parMdp?'':' <span class="propill">Google</span>'))+'</p>'
     +abo
+    +'<button class="authlink" id="mVid">'+esc(({en:'Watch the video: add a green',es:'Ver el vídeo: añadir un green',de:'Video ansehen: Green hinzufügen'})[LANG]||'Voir la vidéo : ajouter un green')+'</button>'
     +(currentUser?'<input id="mName" type="text" maxlength="14" value="'+esc(profileName)+'" placeholder="'+esc(T('Ton nom'))+'">':'')
     +'<div class="accbtns">'
     +(currentUser&&!parMdp?'<p class="hintsm">'+esc(T("Ton compte utilise la connexion Google : l'adresse e-mail et le mot de passe se gèrent depuis ton compte Google."))+'</p>':'')
@@ -2546,6 +2547,7 @@ function ecranCompte(){
     +(currentUser?'<button class="authlink" id="mDel" style="color:var(--bad)">'+esc(T('Supprimer mon compte'))+'</button>':'')
     );
   const del=$id('mDel'); if(del)del.onclick=ecranSuppression;
+  const mv=$id('mVid'); if(mv)mv.onclick=()=>{closeModal(); if(window.__tutoVideo)window.__tutoVideo();};
   const up=$id('mUp'); if(up)up.onclick=()=>{closeModal();ecranPremium();};
   const po=$id('mPortal'); if(po)po.onclick=openPortal;
   const cl=$id('mClose'); if(cl)cl.onclick=closeModal;
