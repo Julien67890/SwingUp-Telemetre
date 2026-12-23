@@ -1366,6 +1366,9 @@ html.su-embedded #game .quick button span{color:var(--d)!important}
 html.su-embedded #game .quick button.on{background:var(--sage)!important;border-color:#8e9c88!important}
 html.su-embedded #game .quick button.on svg,html.su-embedded #game .quick button.on svg path{color:var(--d)!important}
 html.su-embedded #game .quick button.q-par.on svg path:first-child{fill:#9aab98!important}
+/* birdie, bogey, double : contours seuls (le drapeau du par reste plein) */
+html.su-embedded #game .quick button:is(.q-bir,.q-bog,.q-dbl) svg{overflow:visible}
+html.su-embedded #game .quick button:is(.q-bir,.q-bog,.q-dbl) svg path{fill:none!important;stroke:currentColor!important;stroke-width:2px;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 /* bouton principal */
 html body #game .gvalid{background:var(--d)!important;border-radius:999px!important;color:#fff!important}
 /* récapitulatif */
