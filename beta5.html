@@ -1016,6 +1016,14 @@ body.areamode #bCancel{display:none!important}
 .sr-att{margin:6px 2px 0;font-size:.62rem;color:#5a6a5e;text-align:right}
 #ailBar{position:absolute;left:8px;top:8px;z-index:850;max-width:calc(100% - 76px);border:0;border-radius:20px;padding:9px 14px;background:#80C936;color:#073D25;font-weight:700;font-size:.76rem;box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
 </style>
+<style id="b5sc">
+/* Carte de score ouverte : en-tête et fond assortis */
+body.sc-vis header{background:#163524!important}
+body.sc-vis .brand h1{font-family:Lora,Georgia,serif!important;color:#fff}
+body.sc-vis .brand h1 em{color:#c9b47f!important}
+body.sc-vis .brand p{color:#c9b47f!important}
+body.sc-vis #scBack.on,body.sc-vis #scFrame{background:#faf6ec!important}
+</style>
 </head>
 <body class="nogreen">
 
@@ -5938,7 +5946,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   }
   function charger(){
     if(loaded)return; loaded=true;
-    frame.src='score/index.html?embedded=1&bag=1'+(window.SC_VIEW?('&view='+window.SC_VIEW):'');
+    frame.src='score/beta5.html?embedded=1&bag=1'+(window.SC_VIEW?('&view='+window.SC_VIEW):'');
   }
   /* Le bandeau n'existe que lorsque le Télémètre est affiché (pas sur l'écran de connexion). */
   function appliquer(){
