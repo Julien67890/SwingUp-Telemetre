@@ -1377,7 +1377,11 @@ html #game .rgrid .rn,html #game .rgrid .rt{background:#fff}
 html #game .rgrid .rp,html #game .rgrid .rp.rn{background:#faf8f1!important;color:#426b58!important}
 html #game .rgrid .rh.hn.now{background:#1f8f4a!important;/* vert du bouton drapeau */color:#fff!important}
 html #game .rgrid .rc.now{background:#eceee2!important}
-html #game .rgrid .rt b{background:#6f6c5a!important;/* gris de la légende */color:#fff!important}
+/* Vs par : toute la case en gris foncé, comme la colonne des statistiques */
+html body #game .rgrid .rt:not(.rth){background:#2f3d36!important;padding:0!important;align-items:stretch!important;border-bottom:1px solid rgba(255,255,255,.14)!important}
+html body #game .rgrid .rt.rth{background:#f7f4ea!important;padding:0!important}
+html body #game .rgrid .rt.rth b{background:transparent!important;color:var(--d)!important}
+html body #game .rgrid .rt:not(.rth) b{background:transparent!important;border-radius:0!important;box-shadow:none!important;height:100%!important;min-height:28px;color:#fff!important}
 html #game .rgrid [class*="mk"]{color:var(--d)!important}
 html #game .sclegend .b1 i{background:#9aab98}
 /* drapeau du par : même traitement, intérieur gris et contour foncé */
@@ -3144,7 +3148,7 @@ function renderRecap9(){
   g.style.gridTemplateColumns=emb?(n>9?'84px repeat('+n+',42px) 58px':'minmax(64px,84px) repeat('+n+',minmax(32px,42px)) minmax(50px,58px)'):'minmax(0,3.4fr) repeat('+n+',minmax(0,1fr)) minmax(0,1.8fr)';
   let h='<div class="rh rn">'+esc(T('Trou'))+'</div>';
   for(let i=from;i<to;i++)h+='<div class="rh hn'+(i===S.cur?' now':'')+'" data-h="'+i+'">'+(i+1)+'</div>';
-  h+='<div class="rt"><b>'+esc(T('Vs par'))+'</b></div>';
+  h+='<div class="rt rth"><b>'+esc(T('Vs par'))+'</b></div>';
   if(emb){
     h+='<div class="rn rp">Par</div>';
     for(let i=from;i<to;i++)h+='<div class="rc rp'+(i===S.cur?' now':'')+'">'+S.pars[i]+'</div>';
