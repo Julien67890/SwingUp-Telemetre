@@ -5361,11 +5361,11 @@ function noteMesure(id){
   if (a.jours.indexOf(j) < 0){ a.jours.push(j); if (a.jours.length > 10) a.jours.shift(); }
   try{ Store.set("avis", JSON.stringify(a)); }catch(e){}
 }
-function proposerAvis(){
+function proposerAvis(finParcours){
   if (!/Android/i.test(navigator.userAgent) || demoPos()) return;
   const a = lireAvis();
   if (a.jamais || (a.apres && Date.now() < a.apres)) return;
-  if (a.ids.length < AVIS.greens || a.jours.length < AVIS.jours) return;
+  if (!finParcours && (a.ids.length < AVIS.greens || a.jours.length < AVIS.jours)) return;   /* un parcours enregistré suffit */
   const garder = o => { try{ Store.set("avis", JSON.stringify(Object.assign(lireAvis(), o))); }catch(e){} };
   openModal('<h3>'+esc(L_("Tu aimes SwingUp ?"))+'</h3>'
     +'<p class="txt">'+esc(L_("Un avis sur Google Play aide beaucoup d'autres golfeurs à trouver l'app."))+'</p>'
@@ -5530,6 +5530,7 @@ function boot(){
   setTimeout(proposerAvis, 4000);
 }
 window.boot = boot;
+window.proposerAvis = proposerAvis;   /* appelé par la carte de score, autre bloc <script> */
 window.rechargerGreens = () => { S.bag = loadBag(); if (map) { drawGreens(); refresh(); } };
 /* Changement de compte sans rechargement : on repart des greens du NOUVEAU
    compte uniquement (copie locale), le cloud complète ensuite. */
@@ -6070,6 +6071,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
     }else if(a==='back-result'){ onBackResult(!!e.data.handled); }
     else if(a==='score-summary'){ holeNow=e.data.active?e.data.hole:null; paintText(); paintStrip(e.data); }
     else if(a==='request-state'){ envoyerEtat(true); }
+    else if(a==='round-saved'){ if(window.proposerAvis) window.proposerAvis(true); }
     else if(a==='open-premium'){
       var PREM={
         en:{h:"The full history is part of the Premium plan.",s:"The hole-by-hole detail is part of the Premium plan.",d:"Here is what the Premium plan unlocks."},

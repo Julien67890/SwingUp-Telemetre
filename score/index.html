@@ -3449,7 +3449,8 @@ function storeRound(courseId,newName,list){
   S.savedTo=c.id;S.courseId=c.id;S.courseName=c.name;S.layoutId=L.id;S.layoutName=L.name;save();
   openModal('<h3>'+T('Partie enregistrée')+'</h3><p class="txt">'+T('Ajoutée à <b>{c}</b> · {l}, qui compte maintenant {r}.',{c:esc(c.name),l:esc(L.name),r:cptParties(c.rounds.length)})+'</p>'+
     '<div class="row"><button class="btn btn-ghost" id="mClose">'+T('Fermer')+'</button><button class="btn btn-primary" id="mStats">'+T('Voir les stats')+'</button></div>');
-  $('#mClose').onclick=()=>{closeModal();refreshRecapButtons();};
+  $('#mClose').onclick=()=>{closeModal();refreshRecapButtons();
+    try{ parent.postMessage({ source:'swingup-pro', action:'round-saved' }, location.origin); }catch(e){} };
   $('#mStats').onclick=()=>{closeModal();openStats(c.id,L.id);};
 }
 function refreshRecapButtons(){$('#btnSaveRound').classList.toggle('hidden',!!(S&&S.savedTo));}
