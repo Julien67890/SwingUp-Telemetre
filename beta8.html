@@ -977,7 +977,7 @@ input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text}
 /* réglages : les lignes se répartissent sur toute la hauteur, espace constant avec la barre du bas */
 #setSheet .shBody{display:flex;flex-direction:column;padding-bottom:12px!important}
 #setSheet .shBody>.swrow,#setSheet .shBody>.linkrow{flex:1 1 0;min-height:60px;max-height:112px}
-#setSheet .shBody>.swrow:has(#setVibe),#setSheet .shBody>.swrow:has(#setStats){flex:0 0 auto;min-height:0;max-height:none;padding-top:10px;padding-bottom:10px}
+#setSheet .shBody>.swrow:has(#setVent),#setSheet .shBody>.swrow:has(#setVibe),#setSheet .shBody>.swrow:has(#setStats){flex:0 0 auto;min-height:0;max-height:none;padding-top:10px;padding-bottom:10px}
 #setSheet .shBody>.linkrow:last-child{margin-bottom:0}
 
 /* v17 : barre zones */
@@ -1022,7 +1022,7 @@ body.areamode #bCancel{display:none!important}
 /* Carte de score ouverte : fond assorti (l'en-tête garde les couleurs du Télémètre) */
 body.sc-vis #scBack.on,body.sc-vis #scFrame{background:#faf6ec!important}
 </style>
-<link rel="stylesheet" href="voix/voix.css?v=9">
+<link rel="stylesheet" href="voix/voix.css?v=10">
 </head>
 <body class="nogreen">
 
@@ -1238,6 +1238,11 @@ body.sc-vis #scBack.on,body.sc-vis #scFrame{background:#faf6ec!important}
     <div class="segrow" id="setUnit">
       <button data-u="m" type="button" data-t>Mètres</button><button data-u="yd" type="button" data-t>Yards</button>
     </div>
+    <p class="flabel" data-t>Vitesse du vent</p>
+    <div class="segrow" id="setVentU">
+      <button data-v="kmh" type="button">km/h</button><button data-v="mph" type="button">mph</button>
+    </div>
+    <div class="swrow"><b data-t>Prise en compte du vent</b><span class="tg"><input type="checkbox" id="setVent" aria-label="Prise en compte du vent"><i></i></span></div>
     <div class="swrow" id="setFsRow" style="display:none"><b data-t>Plein écran</b><span class="tg"><input type="checkbox" id="setFsTg"><i></i></span></div>
     <div class="swrow"><b data-t>Vibration</b><span class="tg"><input type="checkbox" id="setVibe"><i></i></span></div>
     <div class="swrow" id="setStatsRow"><b data-t>Statistiques anonymes</b><span class="tg"><input type="checkbox" id="setStats"><i></i></span></div>
@@ -2032,6 +2037,9 @@ Object.assign(LANGS.de,{"Ton mois gratuit est terminé":"Dein Gratismonat ist vo
 Object.assign(LANGS.en,{"Tolérance auto : {t}.":"Auto tolerance: {t}.","Puissance nécessaire":"Power needed"});
 Object.assign(LANGS.es,{"Tolérance auto : {t}.":"Tolerancia automática: {t}.","Puissance nécessaire":"Potencia necesaria"});
 Object.assign(LANGS.de,{"Tolérance auto : {t}.":"Automatische Toleranz: {t}.","Puissance nécessaire":"Nötige Kraft"});
+Object.assign(LANGS.en,{"Vitesse du vent":"Wind speed","Prise en compte du vent":"Allow for wind"});
+Object.assign(LANGS.es,{"Vitesse du vent":"Velocidad del viento","Prise en compte du vent":"Tener en cuenta el viento"});
+Object.assign(LANGS.de,{"Vitesse du vent":"Windgeschwindigkeit","Prise en compte du vent":"Wind berücksichtigen"});
 Object.assign(LANGS.en,{"Statistiques anonymes":"Anonymous statistics","J'accepte les statistiques anonymes d'utilisation (modifiable à tout moment dans Réglages).":"I agree to anonymous usage statistics (can be changed anytime in Settings)."});
 Object.assign(LANGS.es,{"Statistiques anonymes":"Estadísticas anónimas","J'accepte les statistiques anonymes d'utilisation (modifiable à tout moment dans Réglages).":"Acepto las estadísticas anónimas de uso (modificable en cualquier momento en Ajustes)."});
 Object.assign(LANGS.de,{"Statistiques anonymes":"Anonyme Statistiken","J'accepte les statistiques anonymes d'utilisation (modifiable à tout moment dans Réglages).":"Ich stimme anonymen Nutzungsstatistiken zu (jederzeit in den Einstellungen änderbar)."});
@@ -5811,7 +5819,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
       g('tutoT').textContent=L_(st.t);
       g('tutoP').innerHTML=L_(st.p);
       var ad=(ADJ[lg]&&ADJ[lg][tutoI])||null, hl=ad?st.hl.map(function(r,k){ var d=ad[k]||[0,0,0,0]; return [r[0]+d[0],r[1]+d[1],r[2]+d[2],r[3]+d[3]]; }):st.hl;
-      g('tutoImg').innerHTML='<img alt="" src="assets/tuto/'+st.shot+'-'+lg+'.webp?v=9">'+overlay(hl,tutoI);
+      g('tutoImg').innerHTML='<img alt="" src="assets/tuto/'+st.shot+'-'+lg+'.webp?v=10">'+overlay(hl,tutoI);
       g('tutoDots').innerHTML=TUTO.map(function(_,i){ return '<i'+(i===tutoI?' class="on"':'')+'></i>'; }).join('');
       g('tutoPrev').classList.toggle('hide',tutoI===0);
       g('tutoNext').textContent=last?L_("C'est parti"):L_("Suivant");
@@ -6128,7 +6136,7 @@ window.__moteur = { S, measure, pickClub, elevations, uR, refresh, sizeMap, veil
   appliquer();
 })();
 </script>
-<script src="voix/eveil.js?v=9"></script>
-<script src="voix/voix.js?v=9"></script>
+<script src="voix/eveil.js?v=10"></script>
+<script src="voix/voix.js?v=10"></script>
 </body>
 </html>

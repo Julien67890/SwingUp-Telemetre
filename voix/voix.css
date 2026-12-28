@@ -50,3 +50,10 @@ body.vx-open #rose :is(svg,.vi),body:has(#tabbar button.on:not(#tabMap)) #rose :
 #tabVoix{position:relative}
 #tabVoix::before{content:"bêta";position:absolute;top:2px;left:calc(50% + 6px);z-index:1;font:800 .5rem/1 'Outfit',sans-serif;text-transform:uppercase;letter-spacing:.03em;background:var(--lime);color:#073D25;border-radius:5px;padding:2px 4px;pointer-events:none}
 #voixSheet .vx-log{max-height:9em;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+/* Mode vocal : même en-tête que les autres rubriques. */
+#voixSheet{top:var(--hdr-h,64px);z-index:890}
+#voixSheet .shTop{display:none}
+#voixSheet .vx-rappel{margin:2px 4px 8px;font-size:.84rem;line-height:1.45;color:#0b2d1b;font-weight:600}
+#voixSheet .vx-pose{color:#0b2d1b}
+header .brand p[data-rub]{font-size:0;letter-spacing:0}
+header .brand p[data-rub]::after{content:attr(data-rub);font-size:.72rem;font-weight:700;letter-spacing:.12em;color:#fff}

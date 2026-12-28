@@ -1,5 +1,5 @@
 /* =========================================================
-   SwingUp — mode vocal et vent (bêta 8, version 7, français).
+   SwingUp — mode vocal et vent (bêta 8, version 8, français).
    S'appuie sur le moteur de la page : S, measure, pickClub, elevations,
    uR… via window.__moteur, plus Store, LANG et toast. Rien ne quitte le téléphone côté micro.
    ========================================================= */
@@ -32,7 +32,9 @@ async function majVent(force){
   }catch(e){ console.warn("Vent indisponible :", e && e.message); }
   ventBusy = false; peindreVent(); try{ refresh(); }catch(e){}
 }
-const mph = () => unite() === "yd";
+/* Réglages > Vitesse du vent ; à défaut, on suit l'unité de distance. */
+const mph = () => { const u = localStorage.getItem("su.ventU"); return u ? u === "mph" : unite() === "yd"; };
+const ventCompte = () => localStorage.getItem("su.vent") !== "0";
 const vit = k => Math.round(mph() ? k / 1.609344 : k);
 const uVent = () => mph() ? "mph" : "km/h";
 /* Au-delà d'une heure, une valeur de vent ne vaut plus rien. */
@@ -42,7 +44,7 @@ const CARD = { fr:"NESO", en:"NESW", es:"NESO", de:"NOSW" };
 /* Effet du vent sur la distance à jouer, en mètres. Règle d'usage : +1 % par mph de face,
    −0,5 % par mph dans le dos. Rien en compétition, ni sous 30 m. */
 function effetVent(d, axe){
-  if (!ventOk() || axe == null || !(d >= 30) || g("compet").classList.contains("on")) return 0;
+  if (!ventCompte() || !ventOk() || axe == null || !(d >= 30) || g("compet").classList.contains("on")) return 0;
   const face = vent.v * Math.cos((vent.d - axe) * Math.PI / 180);
   const x = d * face * (face > 0 ? .0062 : .0031);
   return Math.abs(x) < 2 ? 0 : x;
@@ -78,11 +80,38 @@ function peindreVent(){
 setInterval(() => { majVent(false); peindreVent(); }, 3000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") majVent(false); });
 
+/* Réglages du vent. */
+(function reglagesVent(){
+  const seg = g("setVentU"), tg = g("setVent");
+  const peindre = () => {
+    if (seg) seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", (b.dataset.v === "mph") === mph()));
+    if (tg) tg.checked = ventCompte();
+  };
+  const appliquer = () => { peindre(); peindreVent(); try{ refresh(); }catch(e){} };
+  if (seg) seg.addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b){ localStorage.setItem("su.ventU", b.dataset.v); appliquer(); } });
+  if (tg) tg.addEventListener("change", () => { localStorage.setItem("su.vent", tg.checked ? "1" : "0"); appliquer(); });
+  if (g("btnSet")) g("btnSet").addEventListener("click", peindre);
+  peindre();
+})();
+
+/* Sous le titre : le nom de la rubrique ouverte (sur le télémètre, le golf). */
+(function titreRubrique(){
+  const p = g("courseName"), barre = g("tabbar"); if (!p || !barre) return;
+  const maj = () => {
+    const b = barre.querySelector("button.on:not(#tabMap)"), l = document.body.classList.contains("vx-open") ? "Mode vocal"
+      : b ? ((b.id && g(b.id + "T")) || b).textContent.trim() : "";
+    if (l) p.setAttribute("data-rub", l); else p.removeAttribute("data-rub");
+  };
+  new MutationObserver(maj).observe(barre, { subtree:true, childList:true, attributes:true, attributeFilter:["class"] });
+  new MutationObserver(maj).observe(document.body, { attributes:true, attributeFilter:["class"] });
+  maj();
+})();
+
 /* =================== MODE VOCAL (français) =================== */
 if (LANG !== "fr") return;
 
 const INFOS = [["dist", "Distance au centre", 1], ["bords", "Avant et arrière du green", 0], ["deniv", "Dénivelé", 1],
-               ["club", "Club conseillé", 1], ["area", "Areas quand le green est hors de portée", 1], ["vent", "Vent", 1], ["raf", "Bourrasques", 1]];
+               ["club", "Club conseillé", 1], ["area", "Areas quand le green est hors de portée", 1], ["vent", "Vent", 1], ["raf", "Rafales", 1]];
 const NB = 3, PHRASE = "Je prends un fer sept, la balle est dans le bunker, à gauche du green.";
 let choix = Object.assign(Object.fromEntries(INFOS.map(i => [i[0], !!i[2]])), lire("voix.infos", {}));
 let appris = lire("voix.v3", null), sens = lire("voix.sens", 0), journal = [];
@@ -187,7 +216,7 @@ function cadreScore(){
         const w = f.contentWindow, d = f.contentDocument;
         if (w && d && d.readyState === "complete" && w.location.pathname.includes("score/")){
           if (w.__voixScore && w.__voixScore.pret()) return fin(w.__voixScore);
-          if (!w.__voixScore && demande !== d){ demande = d; const s = d.createElement("script"); s.src = base + "score-voix.js?v=9"; d.head.appendChild(s); }
+          if (!w.__voixScore && demande !== d){ demande = d; const s = d.createElement("script"); s.src = base + "score-voix.js?v=10"; d.head.appendChild(s); }
         }
       }catch(e){ console.warn(e); }
       if (++n > 40) return fin(null);
@@ -226,7 +255,7 @@ function phraseVent(axe, rafales, vitesse){
   if (!ventOk()) return "vent indisponible";
   const p = [];
   if (vitesse){
-    let s = "vent " + vit(vent.v) + (mph() ? " miles" : " kilomètres") + " heure";
+    let s = "vent " + vit(vent.v) + (mph() ? " miles par heure" : " kilomètres heure");
     if (vit(vent.v) < 3) s = "vent presque nul";
     else if (axe != null){
       const r = ((vent.d - axe) % 360 + 540) % 360 - 180, a = Math.abs(r);
@@ -516,7 +545,8 @@ document.addEventListener("visibilitychange", async () => {
 const sh = document.createElement("section");
 sh.id = "voixSheet"; sh.className = "sheet"; sh.setAttribute("aria-hidden", "true");
 sh.innerHTML = '<div class="shTop"><button class="shBack" id="vxBack" type="button">Retour</button><h2>Mode vocal</h2></div><div class="shBody">'
-  + '<p class="flabel">1. Ta voix</p><div class="vx-card"><p id="vxTxt"></p><div class="vx-dots" id="vxDots"></div><div class="vx-niv" id="vxNiv" hidden><i></i></div><div class="vx-row"><button class="btn btn-primary" id="vxRec" type="button"></button><button class="btn btn-ghost" id="vxTest" type="button">Tester</button></div><div class="vx-row vx-sous"><button class="btn btn-ghost" id="vxPlay" type="button" hidden>Réécouter</button><button class="btn btn-ghost" id="vxRedo" type="button" hidden>Refaire</button></div><p class="vx-msg" id="vxMsg"></p></div>'
+  + '<p class="flabel">1. Ta voix</p><div class="vx-card"><p class="vx-pose"><b>Place le téléphone là où il sera pendant que tu joues</b> (poche droite par exemple), micro tourné vers ta bouche.</p><p id="vxTxt"></p><div class="vx-dots" id="vxDots"></div><div class="vx-niv" id="vxNiv" hidden><i></i></div><div class="vx-row"><button class="btn btn-primary" id="vxRec" type="button"></button><button class="btn btn-ghost" id="vxTest" type="button">Tester</button></div><div class="vx-row vx-sous"><button class="btn btn-ghost" id="vxPlay" type="button" hidden>Réécouter</button><button class="btn btn-ghost" id="vxRedo" type="button" hidden>Refaire</button></div><p class="vx-msg" id="vxMsg"></p></div>'
+  + '<p class="vx-rappel">Avant d’activer : lance la partie dans l’onglet <b>Carte de score</b>, si ce n’est pas déjà fait.</p>'
   + '<button class="btn btn-primary" id="vxGo" type="button">Activer le mode vocal</button><p class="vx-msg" id="vxMsg2"></p>'
   + '<p class="flabel">2. Infos données à la demande</p>' + INFOS.map(i => '<div class="swrow"><b>' + i[1] + '</b><span class="tg"><input type="checkbox" aria-label="' + i[1] + '" data-i="' + i[0] + '"><i></i></span></div>').join("")
   + '<p class="flabel">3. Sensibilité au mot « SwingUp »</p><div class="segrow" id="vxSens"><button type="button" data-s="-1">Stricte</button><button type="button" data-s="0">Normale</button><button type="button" data-s="1">Souple</button></div>'
@@ -530,8 +560,8 @@ function feuille(on){ if (!on && essai) finTest(""); if (!on && occupe && etape)
 function peindre(){
   const fait = !!appris, n = fait ? NB : prisesSon.length, enCours = !!etape;
   g("vxTxt").textContent = fait ? "Ton « SwingUp » est enregistré. Il reste sur ce téléphone."
-    : n === 0 ? NB + " prises, une par une. Pour chacune : touche le bouton, attends la vibration, dis « SwingUp ». Tu réentends ensuite ce qui a été gardé. Mets le son et reste au calme."
-    : n < NB ? "Prise " + n + " sur " + NB + " enregistrée." : "Lis maintenant une phrase normale, pour que l'app ne la confonde pas avec « SwingUp ».";
+    : n === 0 ? NB + " prises, une par une. Pour chacune : touche le bouton, range le téléphone, attends la vibration, dis « SwingUp ». Tu réentends ensuite ce qui a été gardé. Mets le son et reste au calme."
+    : n < NB ? "Prise " + n + " sur " + NB + " enregistrée." : "Pour que l'app ne la confonde pas avec « SwingUp », dis ensuite cette phrase après la vibration : « " + PHRASE + " »";
   g("vxDots").innerHTML = Array.from({ length:NB }, (_, i) => '<i class="' + (i < n ? "ok" : enCours && i === n ? "rec" : "") + '"></i>').join("");
   g("vxNiv").hidden = !enCours && !essai;
   g("vxRec").textContent = enCours ? "Arrêter" : fait ? "Recommencer" : n === 0 ? "Enregistrer la prise 1" : n < NB ? "Prise " + (n + 1) : "Lire la phrase";
@@ -562,9 +592,14 @@ async function ecouterPrise(o){
   await pause(o.son.length / 16 + 150);
 }
 /* Une prise à la fois : on appuie, on attend le signal, on dit le mot. */
+/* Le temps de ranger le téléphone à sa place de jeu avant d'enregistrer. */
+async function seplacer(){
+  for (let n = 4; n > 0 && !annuler; n--){ g("vxMsg").textContent = "Mets le téléphone à sa place de jeu… " + n; await pause(1000); }
+  return !annuler;
+}
 async function prise(){
   const msg = g("vxMsg"), d = new SwingEveil.Decoupeur(); let trouve = null, refus = "";
-  etape = "prepare"; peindre(); msg.textContent = "Chut… je mesure le bruit autour.";
+  etape = "prepare"; peindre(); if (!await seplacer()) return; msg.textContent = "Chut… je mesure le bruit autour.";
   surSon = x => { d.ajouter(x); niveau(d.force); };
   await pause(900); if (annuler) return;
   etape = "parle"; peindre(); msg.textContent = "Dis « SwingUp » maintenant";
@@ -588,7 +623,7 @@ async function prise(){
 }
 async function phrase(){
   const msg = g("vxMsg"), d = new SwingEveil.Decoupeur(), p = []; let parle = 0, silence = 0;
-  etape = "phrase"; peindre(); msg.textContent = "Lis à voix haute : « " + PHRASE + " »";
+  etape = "phrase"; peindre(); if (!await seplacer()) return; msg.textContent = "Dis maintenant : « " + PHRASE + " »"; try{ navigator.vibrate && navigator.vibrate(60); }catch(e){}
   surSon = x => { d.ajouter(x); niveau(d.force); p.push(x); if (d.force > .25){ parle++; silence = 0; } else silence++; };
   for (let i = 0; i < 100 && !annuler && !(parle > 15 && silence > 14); i++) await pause(100);
   surSon = null; if (annuler) return;
