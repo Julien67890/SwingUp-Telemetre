@@ -1,7 +1,7 @@
-#rose{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:0;margin:0;border:0;background:none;color:#fff;cursor:pointer;font-family:'Outfit',sans-serif;text-align:left}
+#rose{flex:0 0 auto;display:flex;align-items:center;gap:19px;padding:0;margin:0;border:0;background:none;color:#fff;cursor:pointer;font-family:'Outfit',sans-serif;text-align:left}
 #rose .vl{position:relative;display:block;width:42px;height:42px;margin:2px}
 #rose .vl .mark{width:42px;height:42px}
-#rose .vl svg{position:absolute;left:-12px;top:-12px;width:66px;height:66px;overflow:visible;pointer-events:none}
+#rose .vl svg{position:absolute;left:-18px;top:-18px;width:78px;height:78px;overflow:visible;pointer-events:none}
 #rose .rg{transform-origin:35px 35px;transform:rotate(calc(var(--cr,0deg) * -1))}
 #rose .rf{transform-origin:35px 35px;transition:transform .6s;fill:var(--lime)}
 #rose .vi{display:flex;flex-direction:column;gap:3px;white-space:nowrap;line-height:1}
@@ -43,3 +43,10 @@ body.voix-on #app{visibility:hidden}
 #voixSheet .vx-msg:empty{display:none}
 #voixSheet #vxMsg2{margin:0 4px 14px!important;font-size:.86rem}
 #voixSheet #vxTest{background:#eef3ee;color:#073D25;border:1.5px solid #c9d6cc}
+/* Flèche et vitesse du vent : sur l'onglet Télémètre seulement. */
+body.vx-open #rose,body:has(#tabbar button.on:not(#tabMap)) #rose{gap:0;pointer-events:none}
+body.vx-open #rose :is(svg,.vi),body:has(#tabbar button.on:not(#tabMap)) #rose :is(svg,.vi){display:none}
+/* Onglet Voix : en bêta. */
+#tabVoix{position:relative}
+#tabVoix::before{content:"bêta";position:absolute;top:2px;left:calc(50% + 6px);z-index:1;font:800 .5rem/1 'Outfit',sans-serif;text-transform:uppercase;letter-spacing:.03em;background:var(--lime);color:#073D25;border-radius:5px;padding:2px 4px;pointer-events:none}
+#voixSheet .vx-log{max-height:9em;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}

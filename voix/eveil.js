@@ -215,7 +215,7 @@ class Eveil {
     this.J = appris.jeux.map(j => ({ db:j.db, base:j.seuil, M:j.modeles.map(flot), plus:(j.plus || []).map(flot) })); this.regler(sensibilite || 0); this.niveau = appris.niveau == null ? null : appris.niveau;
     this.x = new Float32Array(0); this.t = []; this.k = 0; this.fond = null; this.hist = []; this.repos = 0; this.dernier = 1e9; this.meilleur = 1e9; this.mesure = false;
   }
-  regler(s){ for (const j of this.J) j.seuil = j.base * (1 + .08 * s); }
+  regler(s){ for (const j of this.J) j.seuil = j.base * (1 + (s > 0 ? .03 : .04) * s); }
   vider(){ this.x = new Float32Array(0); this.t = []; this.repos = 0; }
   /* Renvoie true dès que le mot vient d'être prononcé. */
   ecouter(bloc){

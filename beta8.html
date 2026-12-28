@@ -614,7 +614,8 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 .tool svg{width:19px;height:19px}
 .tool:active{background:var(--soft);transform:scale(.93)}
 .tool.armed{background:var(--lime);color:#073D25;box-shadow:0 0 0 3px rgba(128,201,54,.35),0 8px 18px -9px rgba(0,0,0,.6)}
-#mtools #bCarto{background:var(--lime);color:#073D25;box-shadow:0 0 0 3px rgba(128,201,54,.35),0 8px 18px -9px rgba(0,0,0,.6)}
+#mtools #bCarto{background:var(--lime);color:#073D25;box-shadow:0 8px 18px -9px rgba(0,0,0,.6)}
+#mtools:has(#carto.on) #bCarto{box-shadow:0 0 0 4px rgba(128,201,54,.45),0 8px 18px -9px rgba(0,0,0,.6)}
 .tool.t-nav{background:rgba(255,255,255,.95);color:var(--d1)}
 .tool.t-area{background:#a6dfe9;color:#0e3a46;border:1.5px solid transparent;box-shadow:0 0 0 3px rgba(166,223,233,.3)}
 .tool.t-area.armed{background:#a6dfe9;color:#0e3a46;border-color:transparent;box-shadow:0 0 0 4px rgba(120,196,214,.45)}
@@ -681,8 +682,8 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 /* DÉTECTER · TRACER · POINTER, toujours visibles */
 /* outils de green : pastilles rondes dans la colonne de droite, sous AREA */
 #carto{flex-direction:column;gap:6px;margin:0}
-#carto .tool{font-size:6.5px;letter-spacing:-.3px;background:var(--d2);color:#fff;border:1.5px solid rgba(128,201,54,.45)}
-#carto .tool.armed{background:var(--lime);color:var(--su-forest);border-color:transparent}
+#carto .tool{font-size:6.5px;letter-spacing:-.3px;background:var(--lime);color:#073D25;border:0}
+#carto .tool.armed{background:#073D25;color:var(--lime);border:2px solid var(--lime)}
 #freeBar{border-radius:16px;border:1.5px solid var(--lime);background:var(--paper)}
 #freeBar .fic{background:var(--soft);color:var(--d1);border-radius:10px}
 #freeBar .ftx b{color:var(--d1);font-weight:800}
@@ -1021,7 +1022,7 @@ body.areamode #bCancel{display:none!important}
 /* Carte de score ouverte : fond assorti (l'en-tête garde les couleurs du Télémètre) */
 body.sc-vis #scBack.on,body.sc-vis #scFrame{background:#faf6ec!important}
 </style>
-<link rel="stylesheet" href="voix/voix.css?v=6">
+<link rel="stylesheet" href="voix/voix.css?v=8">
 </head>
 <body class="nogreen">
 
@@ -4841,7 +4842,7 @@ function render(m){
     } else { $("dElev").innerHTML = "—"; $("cElev").className = "c"; }
     $("blind").classList.toggle("on", !!(za && za.blind));
     zRender((S.target === "front" ? Math.max(0, d - r) : S.target === "back" ? d + r : d) + zdz,
-      (S.target === "front" ? L_("au bord avant") : S.target === "back" ? L_("au bord arrière") : L_("au centre")) + " " + L_("de la zone {n}", { n:zp.tgt+1 }), zdz);
+      (S.target === "front" ? L_("au bord avant") : S.target === "back" ? L_("au bord arrière") : L_("au centre")) + " " + L_("de la zone {n}", { n:zp.tgt+1 }), zdz, (q => brg(q[0], q[1]))(loc(zt[0], zt[1], S.pos.lat, S.pos.lon)));
     return;
   }
   $("gName").textContent = S.sel.name;
@@ -4860,7 +4861,7 @@ function render(m){
 
   const raw = S.target === "front" ? m.front.d : S.target === "back" ? m.back.d : (m.front.d + m.back.d)/2;
   const where = S.target === "front" ? L_("au bord avant") : S.target === "back" ? L_("au bord arrière") : L_("au centre");
-  zRender(raw + dz, where, dz);
+  zRender(raw + dz, where, dz, m.axis);
 }
 /* Dénivelé et coup aveugle vers la zone visée : même méthode que pour le
    green (profil de 21 points), recalculé quand le joueur ou la zone bouge. */
@@ -4894,8 +4895,11 @@ function majGrandeDistance(target, where){
   bw.textContent = where ? where.charAt(0).toUpperCase() + where.slice(1) : "";
 }
 /* Bloc « club conseillé », commun au green et aux zones. */
-function zRender(target, where, dz){
-  majGrandeDistance(target, where);
+function zRender(target, where, dz, axis){
+  /* Le vent entre dans la distance à jouer (voix/voix.js). */
+  const dv = window.__ventEffet ? window.__ventEffet(target, axis) : 0, avecVent = Math.abs(dv) >= 1;
+  target += dv;
+  majGrandeDistance(target, where + (avecVent ? " · vent " + (dv > 0 ? "+" : "−") + uR(Math.abs(dv)) + " " + UNITE : ""));
   const p = pickClub(target);
   if (!p){
     $("clubIcon").innerHTML = ""; $("clubName").textContent = L_("Sac vide"); $("clubPct").textContent = "";
@@ -4910,7 +4914,7 @@ function zRender(target, where, dz){
   if (p.short){
     $("clubMeta").textContent = L_("Hors de portée : {d} m {w}, il manque {g} m",{d:uR(target),w:where,g:uR(p.gap)}) + " — " + L_("ajoutez une zone (+ LAYUP)");
   } else {
-    const head = uR(target) + " " + UNITE + " " + where + (dz ? " " + L_("(dénivelé compris)") : "") + " · " + L_("porte {d} m",{d:uR(p.club.d)}) + " · " + L_("{p} % de puissance",{p:pct});
+    const head = uR(target) + " " + UNITE + " " + where + (avecVent ? (dz ? " (dénivelé et vent compris)" : " (vent compris)") : dz ? " " + L_("(dénivelé compris)") : "") + " · " + L_("porte {d} m",{d:uR(p.club.d)}) + " · " + L_("{p} % de puissance",{p:pct});
     $("clubMeta").textContent = p.gap <= 4 && p.alt
       ? head + " — " + L_("limite, {c} si vous frappez long",{c:L_(p.alt.n).toLowerCase()})
       : head + " — " + (p.gap >= 1 ? L_("marge de {g} m",{g:uR(p.gap)}) : L_("pile la distance"));
@@ -5804,7 +5808,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
       g('tutoT').textContent=L_(st.t);
       g('tutoP').innerHTML=L_(st.p);
       var ad=(ADJ[lg]&&ADJ[lg][tutoI])||null, hl=ad?st.hl.map(function(r,k){ var d=ad[k]||[0,0,0,0]; return [r[0]+d[0],r[1]+d[1],r[2]+d[2],r[3]+d[3]]; }):st.hl;
-      g('tutoImg').innerHTML='<img alt="" src="assets/tuto/'+st.shot+'-'+lg+'.webp?v=6">'+overlay(hl,tutoI);
+      g('tutoImg').innerHTML='<img alt="" src="assets/tuto/'+st.shot+'-'+lg+'.webp?v=8">'+overlay(hl,tutoI);
       g('tutoDots').innerHTML=TUTO.map(function(_,i){ return '<i'+(i===tutoI?' class="on"':'')+'></i>'; }).join('');
       g('tutoPrev').classList.toggle('hide',tutoI===0);
       g('tutoNext').textContent=last?L_("C'est parti"):L_("Suivant");
@@ -6121,7 +6125,7 @@ window.__moteur = { S, measure, pickClub, elevations, uR, refresh, sizeMap, veil
   appliquer();
 })();
 </script>
-<script src="voix/eveil.js?v=6"></script>
-<script src="voix/voix.js?v=6"></script>
+<script src="voix/eveil.js?v=8"></script>
+<script src="voix/voix.js?v=8"></script>
 </body>
 </html>
