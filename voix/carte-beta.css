@@ -1,0 +1,9 @@
+/* Bêta : injecté dans la carte de score par beta8.html, sans toucher à score/index.html. */
+/* Colonne « Vs par » : fond beige, chiffres en gras (au lieu du gris foncé). */
+html body table.score tbody .totcol,html.su-embedded body table.score tbody .totcol,
+html body table.score tbody tr.prow.act td.totcol,html.su-embedded body table.score tbody tr.prow.act td.totcol{background:#F7F2E5!important;color:#0f3d22!important;font-weight:800!important}
+html body table.score tbody .totcol *,html.su-embedded body table.score tbody .totcol *{color:#0f3d22!important}
+html body #game #r9 .rt.rt:not(.rth){background:#F7F2E5!important;border-bottom:1px solid #e3dcc6!important}
+html body #game #r9 .rt.rt:not(.rth) b{background:transparent!important;color:#0f3d22!important;font-weight:800!important}
+/* Évolution trou par trou : en-têtes en vert clair. */
+html body #stEvo table.score thead th,html.su-embedded body #stEvo table.score thead th{background:#e9f4dc!important;color:#0f3d22!important}

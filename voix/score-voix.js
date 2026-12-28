@@ -9,7 +9,7 @@ window.__voixScore = (function(){
     return S && S.players && S.players.length ? S : null;
   }
   const bilan = i => ({ total:played(S.players[i]), ecart:vsPar(S.players[i]), joues:S.players[i].scores.filter(x => x !== null).length, nom:S.players[i].name });
-  /* c : { trou, coups, putts, joueur, efface, total, resume, quel, setPar, lire } */
+  /* c : { trou, coups, joueur, efface, total, resume, quel, setPar, lire } */
   const noms = () => partie() ? S.players.map(p => p.name) : [];
   function agir(c){
     if (!pret()) return { erreur:"attente" };
@@ -46,26 +46,25 @@ window.__voixScore = (function(){
     }
     const noteCoups = c.coups != null;
     if (h < 0){
-      /* Sans numéro : le prochain trou vide ; pour des putts seuls, le dernier trou saisi. */
+      /* Sans numéro : le prochain trou vide. */
       h = S.cur;
       if (noteCoups) for (let k = 0; k < S.holes; k++){ const t = (S.cur + k) % S.holes; if (S.players[j].scores[t] === null){ h = t; break; } }
       if (c.efface) h = S.cur;
     }
-    const par = S.pars[h], ancien = S.players[j].scores[h], cle = j + ":" + h;
+    const par = S.pars[h], ancien = S.players[j].scores[h];
     let coups = c.coups != null ? c.coups : null;
     S.cur = h; S.active = j;
     if (c.efface){
-      S.players[j].scores[h] = null;
-      if (S.x) delete S.x[cle];
+      /* Effacer un trou le vide pour tous les joueurs. */
+      S.players.forEach((p, i) => { p.scores[h] = null; if (S.x) delete S.x[i + ":" + h]; });
     }else{
-      if (c.putts != null){ S.x = S.x || {}; (S.x[cle] = S.x[cle] || {}).putts = c.putts; }
       if (coups != null){
         coups = Math.min(20, Math.max(1, coups));
         setScore(j, coups);
       }
     }
     rafraichir();
-    return Object.assign({ fait:c.efface ? "efface" : "note", trou:h + 1, par, coups, putts:c.putts, ancien, joueur:j, plusieurs:S.players.length > 1 }, bilan(j));
+    return Object.assign({ fait:c.efface ? "efface" : "note", trou:h + 1, par, coups, ancien, joueur:j, plusieurs:S.players.length > 1 }, bilan(j));
   }
   function rafraichir(){
     save();

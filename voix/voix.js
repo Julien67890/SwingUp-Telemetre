@@ -1,5 +1,5 @@
 /* =========================================================
-   SwingUp — mode vocal et vent (bêta 8, version 10, français).
+   SwingUp — mode vocal et vent (bêta 8, version 11, français).
    S'appuie sur le moteur de la page : S, measure, pickClub, elevations,
    uR… via window.__moteur, plus Store, LANG et toast. Rien ne quitte le téléphone côté micro.
    ========================================================= */
@@ -121,8 +121,7 @@ const noter = t => { journal.unshift(new Date().toLocaleTimeString("fr-FR", { ho
 const NOMBRES = "un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf vingt".split(" ");
 const MOTS = ["trou", "numéro", "distance", "combien", "mètres", "club", "vent", "rafales", "bourrasques", "dénivelé", "pente",
   "avant", "arrière", "centre", "green", "quel", "quelle", "est", "suis-je", "je", "suis", "jouer", "dois", "à", "de", "du", "le", "la", "les", "et", "au", "zone", "zones", "rio", "ariane", "l'", "combien",
-  /* Carte de score. « putt » est inconnu du moteur : voici ce qu'il entend à la place. */
-  "coup", "coups", "score", "par", "quel", "pote", "potes", "peu", "peux", "note", "noter", "marque", "fait", "j'ai", "mon", "efface", "annule", "joueur", "total"];
+  "coup", "coups", "score", "par", "quel", "peu", "peux", "note", "noter", "marque", "fait", "j'ai", "mon", "efface", "annule", "joueur", "total"];
 /* Carte de score : coups ajoutés ou retirés, par du trou, joueurs désignés par leur rang ou leur prénom. */
 MOTS.push("zéro", "trente", "quarante", "résumé", "carte", "premier", "deuxième", "second", "troisième", "quatrième");
 function nomsJoueurs(){ try{ return g("scFrame").contentWindow.__voixScore.noms(); }catch(e){ return []; } }
@@ -147,7 +146,7 @@ function comprendre(texte, seul){
   return { trou, demande };
 }
 
-const INDICES = { dist:/distan|combien|mètre/, bords:/avant|arrière|derrière/, deniv:/niv|pente/, club:/clu|quel/, vent:/van|ven/, raf:/raf|bour/, area:/./, trou:/tr[oe]|tou|gros|num|n°/ };
+const INDICES = { dist:/distan|combien|mètre/, bords:/avant|arrière|derrière/, deniv:/niv|pente/, club:/clu|quel/, vent:/v[ae]n|sen[st]|vin/, raf:/raf|bour/, area:/./, trou:/tr[oe]|tou|gros|num|n°/ };
 function confirmer(c, texteLibre, seul){
   if (!c) return null;
   const d = c.demande.filter(k => INDICES[k].test(texteLibre)), ok = d.length || (c.trou && (seul || INDICES.trou.test(texteLibre)));
@@ -163,7 +162,7 @@ function quiParle(w, joueurs, c, score){
   const num = m => NOMBRES.indexOf(m) + 1;
   const it = w.findIndex((m, i) => (m === "trou" || m === "numéro") && num(w[i + 1] || ""));
   const debut = it < 0 ? 0 : it + 2;
-  let fin = w.findIndex((m, i) => i >= debut && ((num(m) && /^(coups?|potes?|peux?)$/.test(w[i + 1] || "")) || score.test(m)));
+  let fin = w.findIndex((m, i) => i >= debut && ((num(m) && /^coups?$/.test(w[i + 1] || "")) || score.test(m)));
   if (fin < 0) fin = w.length;
   const place = w.slice(debut, fin);
   if (place[place.length - 1] === "un" && !num(w[fin] || "")) place.pop();   /* « un bogey » */
@@ -196,8 +195,7 @@ function comprendreScore(texte, joueurs = nomsJoueurs()){
   w.forEach((m, i) => {
     if (!num(m) || pris.has(i)) return;
     const s = w[i + 1] || "";
-    if (/^(pote|potes|peu|peux)$/.test(s)){ c.putts = num(m); pris.add(i); }
-    else if (/^coups?$/.test(s)){ c.coups = num(m); pris.add(i); }
+    if (/^coups?$/.test(s)){ c.coups = num(m); pris.add(i); }
   });
   if (c.coups == null) w.forEach((m, i) => {
     if (!/^(score|note|noter|marque|fait)$/.test(m)) return;
@@ -206,12 +204,12 @@ function comprendreScore(texte, joueurs = nomsJoueurs()){
   const verbe = a("score", "note", "noter", "marque", "fait");
   /* « on va boire un coup » ne doit rien écrire. */
   if (c.coups === 1 && !c.trou && !verbe) delete c.coups;
-  const ecrit = c.coups != null || c.putts != null;
+  const ecrit = c.coups != null;
   if (a("efface", "annule") && (c.trou || a("score"))) return Object.assign(c, { efface:true });
   if (ecrit){
     /* Un numéro de trou dit mais pas compris ne doit pas écrire sur le trou suivant. */
     const sans = w.indexOf("trou");
-    if (!c.trou && sans >= 0 && !/^(coups?|potes?)$/.test(w[sans + 2] || "")) return { manque:"trou" };
+    if (!c.trou && sans >= 0 && !/^coups?$/.test(w[sans + 2] || "")) return { manque:"trou" };
     if (joueurs.length > 1){
       const q = quiParle(w, joueurs, c, /^(par|score|note|noter|marque)$/);
       if (!q) return { manque:"qui" };
@@ -234,7 +232,7 @@ function cadreScore(){
         const w = f.contentWindow, d = f.contentDocument;
         if (w && d && d.readyState === "complete" && w.location.pathname.includes("score/")){
           if (w.__voixScore && w.__voixScore.pret()) return fin(w.__voixScore);
-          if (!w.__voixScore && demande !== d){ demande = d; const s = d.createElement("script"); s.src = base + "score-voix.js?v=12"; d.head.appendChild(s); }
+          if (!w.__voixScore && demande !== d){ demande = d; const s = d.createElement("script"); s.src = base + "score-voix.js?v=13"; d.head.appendChild(s); }
         }
       }catch(e){ console.warn(e); }
       if (++n > 40) return fin(null);
@@ -267,10 +265,9 @@ async function scorer(c){
   const cp = n => !n ? "aucun coup" : dire(n);
   if (r.fait === "par") return { dit:"Trou " + r.trou + ", par " + r.par + "." };
   if (r.fait === "lire") return { dit:qui + "Trou " + r.trou + ", par " + r.par + ", " + cp(r.coups) + "." };
-  if (r.fait === "efface") return { dit:qui + "Trou " + r.trou + " effacé." };
+  if (r.fait === "efface") return { dit:"Trou " + r.trou + " effacé" + (r.plusieurs ? " pour tous les joueurs." : ".") };
   const p = [qui + "Noté. Trou " + r.trou];
   if (r.coups != null) p.push(dire(r.coups));
-  if (r.putts != null) p.push(r.putts + (r.putts > 1 ? " putts" : " putt"));
   if (r.coups != null && r.ancien != null && r.ancien !== r.coups) p.push("à la place de " + r.ancien);
   if (r.coups != null) p.push("total " + auPar(r.ecart));
   return { dit:p.join(". ") + "." };
@@ -323,7 +320,7 @@ async function repondre(cmd){
   /* « Le vent » : sa force seulement, sans trou ni direction. */
   if (ventSeul){
     await Promise.race([majVent(false), pause(2500)]);
-    const t = phraseVent(null, d.includes("raf") || choix.raf, true);
+    const t = [...new Set(phraseVent(null, true, true).split(", "))].join(", ");
     return { dit:t.charAt(0).toUpperCase() + t.slice(1) + "." };
   }
   let cible = null;
@@ -333,7 +330,7 @@ async function repondre(cmd){
     cible = l[0].x; S.sel = cible; S.zTgt = null; refresh();
   } else cible = S.sel;
   if (!cible){
-    return { dit:"Quel numéro de trou ?", suite:d };
+    return { dit:"Sur quel trou veux-tu la donnée ?", suite:d };
   }
   /* « Distance » ou « trou 4 » : les infos cochées dans le menu.
      Une question précise (« quel club ») : seulement ce qui est demandé. */
@@ -356,17 +353,17 @@ async function repondre(cmd){
   if (veut("vent") || veut("raf")){
     let t = phraseVent(m.axis, false, veut("vent"));
     if (veut("vent") && Math.abs(dv) >= 1) t += ", soit " + uR(Math.abs(dv)) + " " + uDit() + (dv > 0 ? " de plus" : " de moins");
-    detail.push([t, veut("raf") ? phraseVent(m.axis, true, false) : ""].filter(Boolean).join(", "));
+    detail.push([...new Set([t, phraseVent(m.axis, true, false)].filter(Boolean))].join(", "));
   }
   if (detail.length) p.push(detail.join(", "));
   if (veut("bords")) p.push("avant " + uR(m.front.d) + ", arrière " + uR(m.back.d));
   const coup = pickClub(calc), loinDuGreen = !!coup && coup.short;
   /* Green hors de portée : on propose la zone (area) la plus avancée qu'on peut atteindre. */
-  const area = (loinDuGreen && (veut("area") || veut("club"))) || d.includes("area") ? await conseilArea(cible, compet) : null;
+  const area = (loinDuGreen && (dist || veut("area") || veut("club"))) || d.includes("area") ? await conseilArea(cible, compet) : null;
   if (veut("club") || (area && loinDuGreen)){
     if (!coup) p.push("sac vide");
     else if (!loinDuGreen){ if (veut("club")) p.push(dist ? coup.club.n : coup.club.n + " pour " + uR(calc) + " " + uDit()); }
-    else if (area && (choix.area || d.includes("area")) && (zActive(cible).length || d.includes("area"))) p.push("green hors de portée. " + area);
+    else if (area && (zActive(cible).length || d.includes("area"))) p.push("green hors de portée. " + area);
     else p.push("hors de portée, " + coup.club.n + " au maximum");
   }else if (area && d.includes("area")) p.push(area);
   if (S.acc > 20) p.push("attention, GPS imprécis");
@@ -486,6 +483,11 @@ async function finir(t){
   /* Rien compris : une note grave le signale. */
   if (!c || (e.seul && !c.trou)){
     noter("« " + (t || "rien") + " » / « " + e.libre.trim() + " » : pas de commande (écart " + eveil.dernier.toFixed(2) + ")");
+    if (e.seul && e.suite && !e.relance){
+      etat = "reponse"; await parler("Je n'ai pas compris. Dis le numéro du trou."); await pause(250);
+      if (!actif) return;
+      bipReveil(); await pause(280); if (!actif) return; commencerEcoute(true, e.suite); ecoute.relance = true; return;
+    }
     bip(330, 180); return reprendre();
   }
   if (e.suite) c.demande = c.demande.concat(e.suite);
@@ -534,7 +536,7 @@ panneau.addEventListener("click", fermerPanneau);
 /* L'écran noir n'affiche que les mots à dire, jamais les scores. */
 const AIDE = "<h2>Dis « SwingUp », attends le bip</h2>"
   + "<h3>Carte de score</h3>"
-  + "<p><b>« Trou 2, Ethan, cinq coups »</b><br>Sans prénom : toi<br>Sans trou : le prochain trou vide<br><b>« Deux putts »</b></p>"
+  + "<p><b>« Trou 2, Ethan, cinq coups »</b><br>Sans prénom : toi<br>Sans trou : le prochain trou vide</p>"
   + "<p><b>« Mon score »</b><br><b>« Résumé »</b><br><b>« Quel est le trou »</b><br><b>« Quel est le par »</b><br><b>« Trou 4, par 5 »</b><br><b>« Efface le trou 4 »</b></p>"
   + "<h3>Distance</h3><p><b>« Distance »</b> ou <b>« Distance trou 4 »</b><br><b>« À combien est l’area »</b></p>"
   + "<h3>Club</h3><p><b>« Quel club »</b></p>"

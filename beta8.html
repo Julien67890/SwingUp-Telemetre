@@ -1022,7 +1022,7 @@ body.areamode #bCancel{display:none!important}
 /* Carte de score ouverte : fond assorti (l'en-tête garde les couleurs du Télémètre) */
 body.sc-vis #scBack.on,body.sc-vis #scFrame{background:#faf6ec!important}
 </style>
-<link rel="stylesheet" href="voix/voix.css?v=12">
+<link rel="stylesheet" href="voix/voix.css?v=13">
 </head>
 <body class="nogreen">
 
@@ -5819,7 +5819,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
       g('tutoT').textContent=L_(st.t);
       g('tutoP').innerHTML=L_(st.p);
       var ad=(ADJ[lg]&&ADJ[lg][tutoI])||null, hl=ad?st.hl.map(function(r,k){ var d=ad[k]||[0,0,0,0]; return [r[0]+d[0],r[1]+d[1],r[2]+d[2],r[3]+d[3]]; }):st.hl;
-      g('tutoImg').innerHTML='<img alt="" src="assets/tuto/'+st.shot+'-'+lg+'.webp?v=12">'+overlay(hl,tutoI);
+      g('tutoImg').innerHTML='<img alt="" src="assets/tuto/'+st.shot+'-'+lg+'.webp?v=13">'+overlay(hl,tutoI);
       g('tutoDots').innerHTML=TUTO.map(function(_,i){ return '<i'+(i===tutoI?' class="on"':'')+'></i>'; }).join('');
       g('tutoPrev').classList.toggle('hide',tutoI===0);
       g('tutoNext').textContent=last?L_("C'est parti"):L_("Suivant");
@@ -5990,6 +5990,18 @@ window.__moteur = { S, measure, pickClub, elevations, uR, refresh, sizeMap, veil
     backEl.style.opacity=String(Math.max(0,Math.min(1,1-px/sheetH())));
   }
   window.__scCharger=function(){ charger(); };
+  /* Bêta : retouches de la carte de score (beige, « Trou » dans l'évolution). */
+  frame.addEventListener('load',function(){
+    try{
+      var d=frame.contentDocument; if(!d||!d.head||frame.contentWindow.location.pathname.indexOf('score/')<0) return;
+      var l=d.createElement('link'); l.rel='stylesheet'; l.href=new URL('voix/carte-beta.css?v=1',location.href).href; d.head.appendChild(l);
+      var t=d.getElementById('stTable'); if(!t) return;
+      var renommer=function(){ var th=t.querySelector('thead th.hcol'); if(!th) return;
+        var m={fr:'Trou',en:'Hole',es:'Hoyo',de:'Loch'}[(d.documentElement.lang||'fr').slice(0,2)]||'Trou';
+        if(th.textContent!==m) th.textContent=m; };
+      new MutationObserver(renommer).observe(t,{childList:true}); renommer();
+    }catch(e){ console.warn(e); }
+  });
   function charger(){
     if(loaded)return; loaded=true;
     frame.src='score/index.html?embedded=1&bag=1'+(window.SC_VIEW?('&view='+window.SC_VIEW):'');
@@ -6136,7 +6148,7 @@ window.__moteur = { S, measure, pickClub, elevations, uR, refresh, sizeMap, veil
   appliquer();
 })();
 </script>
-<script src="voix/eveil.js?v=12"></script>
-<script src="voix/voix.js?v=12"></script>
+<script src="voix/eveil.js?v=13"></script>
+<script src="voix/voix.js?v=13"></script>
 </body>
 </html>
