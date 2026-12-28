@@ -1022,7 +1022,7 @@ body.areamode #bCancel{display:none!important}
 /* Carte de score ouverte : fond assorti (l'en-tête garde les couleurs du Télémètre) */
 body.sc-vis #scBack.on,body.sc-vis #scFrame{background:#faf6ec!important}
 </style>
-<link rel="stylesheet" href="voix/voix.css?v=8">
+<link rel="stylesheet" href="voix/voix.css?v=9">
 </head>
 <body class="nogreen">
 
@@ -3513,7 +3513,7 @@ function startGeo(){
     },
     { enableHighAccuracy:true, maximumAge:1500 });
 }
-let compassPending = false, compassBound = false;
+let compassPending = false, compassBound = false, capParDefaut = true;
 function tryCompass(){
   if (typeof DeviceOrientationEvent === "undefined") return;
   if (DeviceOrientationEvent.requestPermission){
@@ -3563,6 +3563,8 @@ function bindCompass(){
     if (typeof e.webkitCompassHeading === "number") h = e.webkitCompassHeading;
     else if (e.absolute && typeof e.alpha === "number") h = (360 - e.alpha) % 360;
     if (h === null) return;
+    /* La carte suit l'orientation du téléphone dès le premier cap reçu. */
+    if (capParDefaut){ capParDefaut = false; if (rotMode === "north" && !S.ailleurs) setRotMode("compass", true); }
     S.heading = S.heading === null ? h : (S.heading + 0.25*wrap(h - S.heading) + 360) % 360;
     const el = meMarker && meMarker.getElement && meMarker.getElement();
     const beam = el && el.querySelector(".beam");
@@ -5226,6 +5228,7 @@ $("bCarto").addEventListener("click", () => {
 });
 $("bRot").addEventListener("click", async () => {
   if (compassPending){ await askCompass(); return; }
+  capParDefaut = false;
   setRotMode(rotMode === "north" ? "free" : rotMode === "free" ? "compass" : "north");
 });
 $("bLoad").addEventListener("click", loadCourse);
@@ -5808,7 +5811,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
       g('tutoT').textContent=L_(st.t);
       g('tutoP').innerHTML=L_(st.p);
       var ad=(ADJ[lg]&&ADJ[lg][tutoI])||null, hl=ad?st.hl.map(function(r,k){ var d=ad[k]||[0,0,0,0]; return [r[0]+d[0],r[1]+d[1],r[2]+d[2],r[3]+d[3]]; }):st.hl;
-      g('tutoImg').innerHTML='<img alt="" src="assets/tuto/'+st.shot+'-'+lg+'.webp?v=8">'+overlay(hl,tutoI);
+      g('tutoImg').innerHTML='<img alt="" src="assets/tuto/'+st.shot+'-'+lg+'.webp?v=9">'+overlay(hl,tutoI);
       g('tutoDots').innerHTML=TUTO.map(function(_,i){ return '<i'+(i===tutoI?' class="on"':'')+'></i>'; }).join('');
       g('tutoPrev').classList.toggle('hide',tutoI===0);
       g('tutoNext').textContent=last?L_("C'est parti"):L_("Suivant");
@@ -6125,7 +6128,7 @@ window.__moteur = { S, measure, pickClub, elevations, uR, refresh, sizeMap, veil
   appliquer();
 })();
 </script>
-<script src="voix/eveil.js?v=8"></script>
-<script src="voix/voix.js?v=8"></script>
+<script src="voix/eveil.js?v=9"></script>
+<script src="voix/voix.js?v=9"></script>
 </body>
 </html>

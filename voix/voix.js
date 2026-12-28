@@ -1,5 +1,5 @@
 /* =========================================================
-   SwingUp — mode vocal et vent (bêta 8, version 6, français).
+   SwingUp — mode vocal et vent (bêta 8, version 7, français).
    S'appuie sur le moteur de la page : S, measure, pickClub, elevations,
    uR… via window.__moteur, plus Store, LANG et toast. Rien ne quitte le téléphone côté micro.
    ========================================================= */
@@ -91,10 +91,15 @@ const noter = t => { journal.unshift(new Date().toLocaleTimeString("fr-FR", { ho
 /* ---------- nombres et commandes ---------- */
 const NOMBRES = "un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit".split(" ");
 const MOTS = ["trou", "numéro", "distance", "combien", "mètres", "club", "vent", "rafales", "bourrasques", "dénivelé", "pente",
-  "avant", "arrière", "centre", "green", "quel", "quelle", "est", "suis-je", "je", "suis", "jouer", "dois", "à", "de", "du", "le", "la", "les", "et", "au", "donne-moi", "zone", "zones", "rio", "ariane", "l'", "combien",
+  "avant", "arrière", "centre", "green", "quel", "quelle", "est", "suis-je", "je", "suis", "jouer", "dois", "à", "de", "du", "le", "la", "les", "et", "au", "zone", "zones", "rio", "ariane", "l'", "combien",
   /* Carte de score. « birdie », « bogey » et « putt » sont inconnus du moteur : voici ce qu'il entend à la place. */
   "coup", "coups", "score", "par", "double", "triple", "albatros", "eagle", "beurre", "dit", "beau", "gai", "quel", "pote", "potes", "peu", "peux", "note", "noter", "marque", "fait", "j'ai", "mon", "efface", "annule", "joueur", "total"];
-const GRAMMAIRE = JSON.stringify(MOTS.concat(NOMBRES, ["[unk]"]));
+/* Carte de score : coups ajoutés ou retirés, par du trou, joueurs désignés par leur rang ou leur prénom. */
+MOTS.push("ajoute", "encore", "plus", "moins", "enlève", "retire", "premier", "deuxième", "second", "troisième", "quatrième");
+function nomsJoueurs(){ try{ return g("scFrame").contentWindow.__voixScore.noms(); }catch(e){ return []; } }
+/* Le mot à reconnaître pour un joueur : son prénom. « Moi » et « Invité 2 » n'en sont pas. */
+const jeton = nom => { const m = String(nom || "").toLowerCase().trim().split(/\s+/)[0] || ""; return m.length < 2 || /^(moi|invité)$/.test(m) || MOTS.includes(m) ? "" : m; };
+const grammaire = prenoms => JSON.stringify(MOTS.concat(NOMBRES, prenoms, ["[unk]"]));
 /* seul : l'app vient de demander un numéro, un nombre nu suffit. */
 function comprendre(texte, seul){
   const w = texte.replace(/dix sept/g, "dix-sept").replace(/dix huit/g, "dix-huit").split(/\s+/).filter(Boolean);
@@ -122,14 +127,28 @@ function confirmer(c, texteLibre, seul){
 }
 
 /* ---------- carte de score ---------- */
-function comprendreScore(texte){
+function comprendreScore(texte, joueurs = nomsJoueurs()){
   const w = texte.replace(/dix sept/g, "dix-sept").replace(/dix huit/g, "dix-huit").split(/\s+/).filter(Boolean);
   const num = m => NOMBRES.indexOf(m) + 1, a = (...m) => m.some(x => w.includes(x)), t = " " + w.join(" ") + " ";
   const c = {}; const pris = new Set();
   w.forEach((m, i) => {
     if ((m === "trou" || m === "numéro") && num(w[i + 1] || "")){ c.trou = num(w[i + 1]); pris.add(i + 1); }
-    if (m === "joueur" && num(w[i + 1] || "")){ c.joueur = num(w[i + 1]); pris.add(i + 1); }
+    /* « deuxième joueur cinq coups » : « cinq » est le score, pas le numéro. */
+    if (m === "joueur" && num(w[i + 1] || "") && !/^(premier|deuxième|second|troisième|quatrième)$/.test(w[i - 1] || "")){ c.joueur = num(w[i + 1]); pris.add(i + 1); }
   });
+  const rang = { premier:1, "deuxième":2, second:2, "troisième":3, "quatrième":4 };
+  w.forEach(m => { if (rang[m] && a("joueur")) c.joueur = rang[m]; });
+  joueurs.forEach((nom, i) => { const k = jeton(nom); if (k && w.includes(k)) c.joueur = i + 1; });
+  /* « Ajoute un coup », « un coup de moins » : on compte au fil du trou. */
+  const plus = / (ajoute|encore|plus) (\S+ )?coups? | coups? (de|en) plus /.test(t), moins = / (enlève|retire|annule|moins) (\S+ )?coups? | coups? (de|en) moins /.test(t);
+  if (plus || moins){
+    const i = w.findIndex(m => /^coups?$/.test(m));
+    return Object.assign(c, { delta:(moins ? -1 : 1) * (num(w[i - 1] || "") || 1) });
+  }
+  /* « Par cinq » règle le par ; « quel est le par », « combien de coups » le lisent. */
+  const ip = w.indexOf("par"), np = ip >= 0 ? num(w[ip + 1] || "") : 0;
+  if (np >= 3 && np <= 7 && !a("fait") && !a("coups")) return Object.assign(c, { setPar:np });
+  if ((ip >= 0 && a("quel", "combien", "est")) || / combien (de )?coups /.test(t)) return Object.assign(c, { lire:true });
   w.forEach((m, i) => {
     if (!num(m) || pris.has(i)) return;
     const s = w[i + 1] || "";
@@ -157,7 +176,7 @@ function comprendreScore(texte){
   return null;
 }
 /* Écrire sur la carte demande que le second avis ait lui aussi entendu quelque chose du même genre. */
-const INDICE_SCORE = /cou[pt]|août|score|note|marqu|fai|efface|fasse|joueur|total|portatif|par\b|pot|pet|peu|bo[gu]|beau|dit|alba|tr[oe]|trente|prou/;
+const INDICE_SCORE = /ajou|encore|plus|moins|enl|retir|combien|cou[rpt]|coût|août|score|note|marqu|fai|efface|fasse|joueur|total|portatif|par\b|pot|pet|peu|bo[gu]|beau|dit|alba|tr[oe]|trente|prou/;
 function cadreScore(){
   const f = g("scFrame"); if (!f) return Promise.resolve(null);
   window.__scCharger && window.__scCharger();
@@ -168,7 +187,7 @@ function cadreScore(){
         const w = f.contentWindow, d = f.contentDocument;
         if (w && d && d.readyState === "complete" && w.location.pathname.includes("score/")){
           if (w.__voixScore && w.__voixScore.pret()) return fin(w.__voixScore);
-          if (!w.__voixScore && demande !== d){ demande = d; const s = d.createElement("script"); s.src = base + "score-voix.js?v=8"; d.head.appendChild(s); }
+          if (!w.__voixScore && demande !== d){ demande = d; const s = d.createElement("script"); s.src = base + "score-voix.js?v=9"; d.head.appendChild(s); }
         }
       }catch(e){ console.warn(e); }
       if (++n > 40) return fin(null);
@@ -182,11 +201,15 @@ const NOM_SCORE = { "-3":"albatros", "-2":"eagle", "-1":"birdie", "0":"par", "1"
 async function scorer(c){
   const api = await cadreScore();
   if (!api) return { dit:"La carte de score n'est pas prête. Ouvre-la une fois, puis réessaie." };
-  const r = api.agir(c);
+  /* Le « trou en cours » est celui affiché sur le télémètre. */
+  const r = api.agir(Object.assign({ courant:S.sel ? numTrou(S.sel.name) : 0 }, c));
   if (r.erreur) return { dit:{ attente:"La carte de score n'est pas prête.", aucune:"Aucune partie en cours. Démarre-la dans la carte de score.",
     joueur:"Il n'y a que " + r.nb + " joueur" + (r.nb > 1 ? "s" : "") + " sur la carte.", trou:"La carte n'a que " + r.nb + " trous." }[r.erreur] };
   const qui = r.plusieurs && r.joueur ? r.nom + ", " : "";
   if (r.fait === "total") return { dit:!r.joues ? "Aucun score saisi pour l'instant." : (r.joueur ? r.nom + " : " : "") + dire(r.total) + " en " + r.joues + " trou" + (r.joues > 1 ? "s" : "") + ", " + auPar(r.ecart) + "." };
+  const cp = n => !n ? "aucun coup" : dire(n);
+  if (r.fait === "par") return { dit:"Trou " + r.trou + ", par " + r.par + "." };
+  if (r.fait === "lire" || r.fait === "delta") return { dit:qui + "Trou " + r.trou + ", par " + r.par + ", " + cp(r.coups) + "." };
   if (r.fait === "efface") return { dit:qui + "Trou " + r.trou + " effacé." };
   const p = [qui + "Noté. Trou " + r.trou];
   if (r.coups != null) p.push(dire(r.coups) + (NOM_SCORE[r.coups - r.par] ? ", " + NOM_SCORE[r.coups - r.par] : ""));
@@ -337,7 +360,15 @@ function fermerMicro(){
 const errMicro = e => e && (e.name === "NotAllowedError" || e.name === "SecurityError") ? "Micro refusé : autorise-le dans les réglages du navigateur." : "Micro indisponible.";
 
 /* ---------- moteur de reconnaissance ---------- */
-let modele = null, chargement = null, reco = null, libre = null;
+let modele = null, chargement = null, reco = null, libre = null, recoNoms = null;
+function preparerReco(){
+  const prenoms = [...new Set(nomsJoueurs().map(jeton).filter(Boolean))], cle = prenoms.join(" ");
+  if (reco && cle === recoNoms) return;
+  if (reco && reco.remove) reco.remove();
+  recoNoms = cle; reco = new modele.KaldiRecognizer(16000, grammaire(prenoms));
+  reco.on("result", m => { if (surTexte) surTexte((m.result && m.result.text) || "", true); });
+  reco.on("partialresult", m => { if (surTexte) surTexte((m.result && m.result.partial) || "", false); });
+}
 function script(u){ return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = u; s.onload = ok; s.onerror = () => ko(new Error("script")); document.head.appendChild(s); }); }
 function chargerMoteur(){
   if (chargement) return chargement;
@@ -345,15 +376,13 @@ function chargerMoteur(){
     if (!window.Vosk) await script(base + "vosk.js");
     modele = new window.Vosk.Model(base + "modele-fr.tar.gz", -1);
     await new Promise((ok, ko) => { modele.on("load", m => m.result ? ok() : ko(new Error("modele"))); modele.on("error", e => ko(new Error(e.error || "modele"))); });
-    reco = new modele.KaldiRecognizer(16000, GRAMMAIRE);
+    reco = null; preparerReco();
     /* Second avis, vocabulaire libre : la grammaire réduite force n'importe quelle
        phrase à ressembler à une commande ; celui-ci sert à écarter les conversations. */
     libre = new modele.KaldiRecognizer(16000);
     const noterLibre = (t, fin) => { if (!ecoute || !t) return; ecoute.libre = ecoute.fixe + " " + t; if (fin) ecoute.fixe = ecoute.libre; };
     libre.on("result", m => noterLibre((m.result && m.result.text) || "", true));
     libre.on("partialresult", m => noterLibre((m.result && m.result.partial) || "", false));
-    reco.on("result", m => { if (surTexte) surTexte((m.result && m.result.text) || "", true); });
-    reco.on("partialresult", m => { if (surTexte) surTexte((m.result && m.result.partial) || "", false); });
   })();
   chargement.catch(() => { chargement = null; });
   return chargement;
@@ -367,6 +396,7 @@ let actif = false, etat = "", eveil = null, tampon = [], ecoute = null;
 function bipReveil(){ bip(660, 90); setTimeout(() => bip(990, 130), 100); try{ navigator.vibrate && navigator.vibrate(60); }catch(e){} }
 const comprise = (t, seul) => (!seul && comprendreScore(t)) || comprendre(t, seul);
 function commencerEcoute(seul, suite){
+  preparerReco();
   etat = "commande";
   ecoute = { t:Date.now(), seul:!!seul, suite:suite || null, texte:"", change:Date.now(), libre:"", fixe:"" };
   surTexte = (t, final) => {
@@ -492,7 +522,7 @@ sh.innerHTML = '<div class="shTop"><button class="shBack" id="vxBack" type="butt
   + '<p class="flabel">3. Sensibilité au mot « SwingUp »</p><div class="segrow" id="vxSens"><button type="button" data-s="-1">Stricte</button><button type="button" data-s="0">Normale</button><button type="button" data-s="1">Souple</button></div>'
   + '<p class="flabel">Tout ce que tu peux dire</p><div class="vx-card"><p style="margin:0">Dis « SwingUp », attends le bip, puis :<br><br><b>Distances</b><br>« Distance trou 4 » ou « Trou 4 »<br>« Distance » (green affiché)<br>« Avant et arrière du trou 4 »<br>« Dénivelé trou 4 »<br><br><b>Club et areas</b><br>« Quel club ? »<br>« Quel club pour le trou 4 ? »<br>« À combien est l’area ? »<br>« La zone du trou 4 »<br><br><b>Vent</b><br>« Le vent »<br>« Les rafales »<br><br><b>Sortir</b> : balaie l’écran vers le haut.</p></div>'
   + '<p class="flabel">La carte de score à la voix</p><div class="vx-card"><p><b>1.</b> Avant de jouer, démarre une partie dans l’onglet Carte de score.<br><b>2.</b> Active le mode vocal, dis « SwingUp », attends le bip, puis donne ton score.<br><b>3.</b> Écoute la confirmation : elle répète le trou, les coups et ton total.</p>'
-  + '<p>« Trou 4, cinq coups » : note le trou 4<br>« Cinq coups » : note le prochain trou vide<br>« J’ai fait le par » (ou birdie, bogey, double, triple)<br>« Deux putts » : sur le dernier trou noté<br>« Joueur 2, six coups » (sans précision, c’est le joueur 1)<br>« Mon score » : total et écart au par<br>« Efface le trou 4 »</p><p style="margin:0">Une erreur ? Redis le trou avec le bon score, il est remplacé.</p></div>'
+  + '<p>« Trou 4, cinq coups » : note le trou 4<br>« Cinq coups » : note le prochain trou vide<br>« J’ai fait le par » (ou birdie, bogey, double, triple)<br>« Deux putts » : sur le dernier trou noté<br>« Joueur 2, six coups » (ou son prénom ; sans précision, c’est toi)<br>« Mon score » : total et écart au par<br>« Paul, six coups » ou « deuxième joueur, six coups »<br>« Ajoute un coup » / « Un coup de moins » : trou en cours<br>« Trou 4, par 5 » : change le par<br>« Quel est le par ? » / « Combien de coups ? »<br>« Efface le trou 4 »</p><p style="margin:0">Une erreur ? Redis le trou avec le bon score, il est remplacé.</p></div>'
   + '<p class="flabel">Derniers échanges</p><div class="vx-card"><p class="vx-log" id="vxLog">Rien pour l\'instant.</p></div></div>';
 (g("setSheet").parentNode || document.body).insertBefore(sh, g("setSheet"));
 let occupe = false, essai = false;

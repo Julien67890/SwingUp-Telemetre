@@ -10,6 +10,7 @@ window.__voixScore = (function(){
   }
   const bilan = i => ({ total:played(S.players[i]), ecart:vsPar(S.players[i]), joues:S.players[i].scores.filter(x => x !== null).length, nom:S.players[i].name });
   /* c : { trou, coups, terme (écart au par), putts, joueur, efface, total } */
+  const noms = () => partie() ? S.players.map(p => p.name) : [];
   function agir(c){
     if (!pret()) return { erreur:"attente" };
     if (!partie()) return { erreur:"aucune" };
@@ -18,6 +19,16 @@ window.__voixScore = (function(){
     if (c.total) return Object.assign({ fait:"total", joueur:j }, bilan(j));
     let h = c.trou ? c.trou - 1 : -1;
     if (h >= S.holes) return { erreur:"trou", nb:S.holes };
+    /* Par et coups au fil du trou : sur le trou affiché au télémètre, sinon celui de la carte. */
+    if (c.delta || c.setPar || c.lire){
+      if (h < 0) h = c.courant && c.courant <= S.holes ? c.courant - 1 : S.cur;
+      S.cur = h; S.active = j;
+      if (c.setPar){ S.pars[h] = c.setPar; S.parsEdited = true; }
+      /* Écrit directement : un coup en cours de trou ne doit pas proposer d'enregistrer la partie. */
+      if (c.delta){ const n = Math.min(20, (S.players[j].scores[h] || 0) + c.delta); S.players[j].scores[h] = n > 0 ? n : null; }
+      if (!c.lire) rafraichir();
+      return Object.assign({ fait:c.setPar ? "par" : c.delta ? "delta" : "lire", trou:h + 1, par:S.pars[h], coups:S.players[j].scores[h], joueur:j, plusieurs:S.players.length > 1 }, bilan(j));
+    }
     const noteCoups = c.coups != null || c.terme != null;
     if (h < 0){
       /* Sans numéro : le prochain trou vide ; pour des putts seuls, le dernier trou saisi. */
@@ -38,10 +49,13 @@ window.__voixScore = (function(){
         setScore(j, coups);
       }
     }
+    rafraichir();
+    return Object.assign({ fait:c.efface ? "efface" : "note", trou:h + 1, par, coups, putts:c.putts, ancien, joueur:j, plusieurs:S.players.length > 1 }, bilan(j));
+  }
+  function rafraichir(){
     save();
     try{ renderAll(); slide(false); }catch(e){}
     try{ if (typeof refreshResume === "function") refreshResume(); }catch(e){}
-    return Object.assign({ fait:c.efface ? "efface" : "note", trou:h + 1, par, coups, putts:c.putts, ancien, joueur:j, plusieurs:S.players.length > 1 }, bilan(j));
   }
-  return { pret, agir };
+  return { pret, agir, noms };
 })();
