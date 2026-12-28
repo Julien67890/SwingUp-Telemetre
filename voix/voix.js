@@ -1,5 +1,5 @@
 /* =========================================================
-   SwingUp — mode vocal et vent (bêta 8, version 12, français).
+   SwingUp — mode vocal et vent (bêta 8, version 13).
    S'appuie sur le moteur de la page : S, measure, pickClub, elevations,
    uR… via window.__moteur, plus Store, LANG et toast. Rien ne quitte le téléphone côté micro.
    ========================================================= */
@@ -11,6 +11,12 @@ const base = new URL("voix/", location.href).href;
 const lire = (k, d) => { try{ const v = JSON.parse(Store.get(k)); return v == null ? d : v; }catch(e){ return d; } };
 const ecrire = (k, v) => { try{ Store.set(k, JSON.stringify(v)); }catch(e){} };
 const pause = ms => new Promise(r => setTimeout(r, ms));
+/* Langue : le français est écrit ici ; anglais, espagnol et allemand sont dans langues.js. */
+/* La langue du compte (mémorisée à la connexion) prime sur celle du téléphone, comme dans l'app. */
+const LV = (() => { try{ const l = Store.get("lang"); if (LANGUES.includes(l)) return l; }catch(e){} return LANG; })();
+const P = LV === "fr" ? null : (window.SwingVoixLangues || {})[LV] || null;
+const tr = (fr, ...v) => v.reduce((t, x, i) => t.split("{" + i + "}").join(x), (P && P.t[fr]) || fr);
+const nomClub = n => window.__moteur.nom ? window.__moteur.nom(n) : n;
 
 /* =================== VENT =================== */
 let vent = null, ventBusy = false, ventEssai = 0;
@@ -69,7 +75,7 @@ function peindreVent(){
 (function creerVent(){
   const logo = document.querySelector("header .mark"); if (!logo) return;
   const b = document.createElement("button");
-  b.id = "rose"; b.type = "button"; b.className = "vide"; b.setAttribute("aria-label", "Vent");
+  b.id = "rose"; b.type = "button"; b.className = "vide"; b.setAttribute("aria-label", tr("Vent"));
   logo.parentNode.insertBefore(b, logo);
   const c = document.createElement("span"); c.className = "vl"; c.appendChild(logo);
   c.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 70 70" aria-hidden="true"><g class="rg"><path class="rf" d="M35 2 L40.8 13.8 L35 11 L29.2 13.8 Z"/></g></svg>');
@@ -98,7 +104,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 (function titreRubrique(){
   const p = g("courseName"), barre = g("tabbar"); if (!p || !barre) return;
   const maj = () => {
-    const b = barre.querySelector("button.on:not(#tabMap)"), l = document.body.classList.contains("vx-open") ? "Mode vocal"
+    const b = barre.querySelector("button.on:not(#tabMap)"), l = document.body.classList.contains("vx-open") ? tr("Mode vocal")
       : b ? ((b.id && g(b.id + "T")) || b).textContent.trim() : "";
     if (l) p.setAttribute("data-rub", l); else p.removeAttribute("data-rub");
   };
@@ -107,16 +113,16 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
   maj();
 })();
 
-/* =================== MODE VOCAL (français) =================== */
-if (LANG !== "fr") return;
+/* =================== MODE VOCAL =================== */
+if (LV !== "fr" && !P) return;
 
-const INFOS = [["dist", "Distance au centre", 1], ["bords", "Avant et arrière du green", 0], ["deniv", "Dénivelé", 1],
-               ["club", "Club conseillé", 1], ["area", "Areas quand le green est hors de portée", 1], ["vent", "Vent", 1]]; 
-const NB = 3, PHRASE = "Je prends un fer sept, la balle est dans le bunker, à gauche du green.";
+const INFOS = [["dist", tr("Distance au centre"), 1], ["bords", tr("Avant et arrière du green"), 0], ["deniv", tr("Dénivelé"), 1],
+               ["club", tr("Club conseillé"), 1], ["area", tr("Areas quand le green est hors de portée"), 1], ["vent", tr("Vent"), 1]]; 
+const NB = 3, PHRASE = tr("Je prends un fer sept, la balle est dans le bunker, à gauche du green.");
 let choix = Object.assign(Object.fromEntries(INFOS.map(i => [i[0], !!i[2]])), lire("voix.infos", {}));
 delete choix.raf;   /* les rafales sont données avec le vent */
 let appris = lire("voix.v3", null), sens = lire("voix.sens", 0), journal = [];
-const noter = t => { journal.unshift(new Date().toLocaleTimeString("fr-FR", { hour:"2-digit", minute:"2-digit" }) + "  " + t); journal.length = Math.min(journal.length, 40); if (g("vxLog")) g("vxLog").textContent = journal.join("\n"); };
+const noter = t => { journal.unshift(new Date().toLocaleTimeString(P ? P.tts : "fr-FR", { hour:"2-digit", minute:"2-digit" }) + "  " + t); journal.length = Math.min(journal.length, 40); if (g("vxLog")) g("vxLog").textContent = journal.join("\n"); };
 
 /* ---------- nombres et commandes ---------- */
 const NOMBRES = "un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf vingt".split(" ");
@@ -127,8 +133,22 @@ const MOTS = ["trou", "numéro", "distance", "combien", "mètres", "club", "vent
 MOTS.push("zéro", "trente", "quarante", "résumé", "carte", "premier", "deuxième", "second", "troisième", "quatrième");
 function nomsJoueurs(){ try{ return g("scFrame").contentWindow.__voixScore.noms(); }catch(e){ return []; } }
 /* Le mot à reconnaître pour un joueur : son prénom. « Moi » et « Invité 2 » n'en sont pas. */
-const jeton = nom => { const m = String(nom || "").toLowerCase().trim().split(/\s+/)[0] || ""; return m.length < 2 || /^(moi|invité)$/.test(m) || MOTS.includes(m) ? "" : m; };
-const grammaire = prenoms => JSON.stringify(MOTS.concat(NOMBRES, prenoms, ["[unk]"]));
+const jeton = nom => { const m = String(nom || "").toLowerCase().trim().split(/\s+/)[0] || ""; return m.length < 2 || /^(moi|invité|me|guest|yo|invitado|ich|gast)$/.test(m) || MOTS.includes(m) ? "" : m; };
+const grammaire = prenoms => JSON.stringify((P ? motsDe(P) : MOTS.concat(NOMBRES)).concat(prenoms, ["[unk]"]));
+const motsDe = p => [...new Set(Object.keys(p.mots).join(" ").split(" "))];
+/* Autres langues : les mots entendus sont ramenés aux mots français que l'analyse connaît
+   (suites les plus longues d'abord). Un mot inconnu reste « … » : il peut tenir la place d'un prénom. */
+function canon(texte){
+  if (!P) return texte;
+  const noms = nomsJoueurs().map(jeton).filter(Boolean), w = texte.split(/\s+/).filter(Boolean), out = [];
+  for (let i = 0; i < w.length; ){
+    let n = 6, f;
+    for (; n > 0; n--){ if (i + n > w.length) continue; const k = w.slice(i, i + n).join(" "); if (Object.prototype.hasOwnProperty.call(P.mots, k)){ f = P.mots[k]; break; } }
+    if (n){ if (f) out.push(f); i += n; }
+    else { out.push(noms.includes(w[i]) ? w[i] : "…"); i++; }
+  }
+  return out.join(" ");
+}
 /* seul : l'app vient de demander un numéro, un nombre nu suffit. */
 function comprendre(texte, seul){
   const w = texte.replace(/dix sept/g, "dix-sept").replace(/dix huit/g, "dix-huit").replace(/dix neuf/g, "dix-neuf").split(/\s+/).filter(Boolean);
@@ -148,11 +168,14 @@ function comprendre(texte, seul){
 }
 
 const INDICES = { dist:/distan|combien|mètre/, bords:/avant|arrière|derrière/, deniv:/niv|pente/, club:/clu|quel/, vent:/v[ae]n|sen[st]|vin/, raf:/raf|bour/, area:/./, trou:/tr[oe]|tou|gros|num|n°/ };
-function confirmer(c, texteLibre, seul){
+const aParle = brut => String(brut || "").split(/\s+/).some(m => m.length > 2 && !/^(the|huh|and|nun|einen|que|una)$|\[unk\]/.test(m));
+function confirmer(c, texteLibre, seul, brut){
   if (!c) return null;
   const d = c.demande.filter(k => INDICES[k].test(texteLibre)), ok = d.length || (c.trou && (seul || INDICES.trou.test(texteLibre)));
   /* Un numéro entendu n'est jamais abandonné : mieux vaut se taire que répondre pour un autre trou. */
-  return ok ? { trou:c.trou, demande:c.trou ? c.demande : d } : null;
+  if (ok) return { trou:c.trou, demande:c.trou ? c.demande : d };
+  /* Hors français, le second avis se trompe souvent de mot : il suffit qu'il ait entendu une parole. */
+  return P && aParle(brut) ? { trou:c.trou, demande:c.demande } : null;
 }
 
 /* ---------- carte de score ---------- */
@@ -233,7 +256,7 @@ function cadreScore(){
         const w = f.contentWindow, d = f.contentDocument;
         if (w && d && d.readyState === "complete" && w.location.pathname.includes("score/")){
           if (w.__voixScore && w.__voixScore.pret()) return fin(w.__voixScore);
-          if (!w.__voixScore && demande !== d){ demande = d; const s = d.createElement("script"); s.src = base + "score-voix.js?v=14"; d.head.appendChild(s); }
+          if (!w.__voixScore && demande !== d){ demande = d; const s = d.createElement("script"); s.src = base + "score-voix.js?v=15"; d.head.appendChild(s); }
         }
       }catch(e){ console.warn(e); }
       if (++n > 40) return fin(null);
@@ -241,55 +264,56 @@ function cadreScore(){
     })();
   });
 }
-const dire = n => n === 1 ? "un coup" : n + " coups";
-const auPar = n => n === 0 ? "dans le par" : (n > 0 ? "plus " : "moins ") + Math.abs(n);
+const dire = n => n === 1 ? tr("un coup") : tr("{0} coups", n);
+const auPar = n => n === 0 ? tr("dans le par") : tr(n > 0 ? "plus {0}" : "moins {0}", Math.abs(n));
 async function scorer(c){
-  if (c.manque === "trou") return { dit:"Ce numéro de trou n'existe pas, ou je l'ai mal compris. Rien de noté." };
-  if (c.manque) return { dit:"Rien de noté. Dis le numéro du trou, le prénom du joueur, puis le score." };
+  if (c.manque === "trou") return { dit:tr("Ce numéro de trou n'existe pas, ou je l'ai mal compris. Rien de noté.") };
+  if (c.manque) return { dit:tr("Rien de noté. Dis le numéro du trou, le prénom du joueur, puis le score.") };
   const api = await cadreScore();
-  if (!api) return { dit:"La carte de score n'est pas prête. Ouvre-la une fois, puis réessaie." };
+  if (!api) return { dit:tr("La carte de score n'est pas prête. Ouvre-la une fois, puis réessaie.") };
   /* Le « trou en cours » est celui affiché sur le télémètre. */
   const r = api.agir(Object.assign({ courant:S.sel ? numTrou(S.sel.name) : 0 }, c));
-  if (r.erreur) return { dit:{ attente:"La carte de score n'est pas prête.", aucune:"Aucune partie en cours. Démarre-la dans la carte de score.",
-    joueur:"Il n'y a que " + r.nb + " joueur" + (r.nb > 1 ? "s" : "") + " sur la carte.", trou:"Le trou " + c.trou + " n'existe pas : la carte a " + r.nb + " trous. Rien de noté." }[r.erreur] };
-  const qui = !r.plusieurs ? "" : r.joueur ? r.nom + ", " : "Pour toi. ";
+  if (r.erreur) return { dit:r.erreur === "attente" ? tr("La carte de score n'est pas prête.")
+    : r.erreur === "aucune" ? tr("Aucune partie en cours. Démarre-la dans la carte de score.")
+    : r.erreur === "joueur" ? tr(r.nb > 1 ? "Il n'y a que {0} joueurs sur la carte." : "Il n'y a que {0} joueur sur la carte.", r.nb)
+    : tr("Le trou {0} n'existe pas : la carte a {1} trous. Rien de noté.", c.trou, r.nb) };
+  const qui = !r.plusieurs ? "" : r.joueur ? r.nom + ", " : tr("Pour toi.") + " ";
   const nomme = r.joueur ? r.nom + " : " : "";
+  const sur = b => tr(b.joues > 1 ? "{0} en {1} trous, {2}" : "{0} en {1} trou, {2}", dire(b.total), b.joues, auPar(b.ecart));
   if (r.fait === "resume"){
-    const ligne = (b, i) => (r.plusieurs ? (i ? b.nom : "Toi") + " : " : "") + (b.joues ? dire(b.total) + " en " + b.joues + " trou" + (b.joues > 1 ? "s" : "") + ", " + auPar(b.ecart) : "aucun score") + ".";
-    return { dit:(r.plusieurs ? "Vous êtes" : "Tu es") + " au trou " + r.trou + ". " + r.bilans.map(ligne).join(" ") };
+    const ligne = (b, i) => (r.plusieurs ? (i ? b.nom : tr("Toi")) + " : " : "") + (b.joues ? sur(b) : tr("aucun score")) + ".";
+    return { dit:tr(r.plusieurs ? "Vous êtes au trou {0}." : "Tu es au trou {0}.", r.trou) + " " + r.bilans.map(ligne).join(" ") };
   }
-  if (r.fait === "quel") return { dit:"Trou " + r.trou + ", par " + r.par + "." };
+  if (r.fait === "quel" || r.fait === "par") return { dit:tr("Trou {0}, par {1}.", r.trou, r.par) };
   if (r.fait === "total"){
-    if (!r.joues) return { dit:nomme + "Aucun score saisi pour l'instant." };
-    return { dit:nomme + "Trou " + r.trou + ", " + dire(r.coups) + ", " + auPar(r.coups - r.par) + ". Au total, " + dire(r.total) + " en " + r.joues + " trou" + (r.joues > 1 ? "s" : "") + ", " + auPar(r.ecart) + "." };
+    if (!r.joues) return { dit:nomme + tr("Aucun score saisi pour l'instant.") };
+    return { dit:nomme + tr("Trou {0}, {1}, {2}.", r.trou, dire(r.coups), auPar(r.coups - r.par)) + " " + tr("Au total, {0}.", sur(r)) };
   }
-  const cp = n => !n ? "aucun coup" : dire(n);
-  if (r.fait === "par") return { dit:"Trou " + r.trou + ", par " + r.par + "." };
-  if (r.fait === "lire") return { dit:qui + "Trou " + r.trou + ", par " + r.par + ", " + cp(r.coups) + "." };
-  if (r.fait === "efface") return { dit:"Trou " + r.trou + " effacé" + (r.plusieurs ? " pour tous les joueurs." : ".") };
-  const p = [qui + "Noté. Trou " + r.trou];
+  if (r.fait === "lire") return { dit:qui + tr("Trou {0}, par {1}, {2}.", r.trou, r.par, r.coups ? dire(r.coups) : tr("aucun coup")) };
+  if (r.fait === "efface") return { dit:tr(r.plusieurs ? "Trou {0} effacé pour tous les joueurs." : "Trou {0} effacé.", r.trou) };
+  const p = [qui + tr("Noté. Trou {0}", r.trou)];
   if (r.coups != null) p.push(dire(r.coups));
-  if (r.coups != null && r.ancien != null && r.ancien !== r.coups) p.push("à la place de " + r.ancien);
-  if (r.coups != null) p.push("total " + auPar(r.ecart));
+  if (r.coups != null && r.ancien != null && r.ancien !== r.coups) p.push(tr("à la place de {0}", r.ancien));
+  if (r.coups != null) p.push(tr("total {0}", auPar(r.ecart)));
   return { dit:p.join(". ") + "." };
 }
 
 /* ---------- réponse ---------- */
 const numTrou = n => { const m = /(?:trou|hole|hoyo|loch|green|n°)\s*(\d{1,2})\b/i.exec(n || "") || /^\s*(\d{1,2})\s*$/.exec(n || ""); return m ? +m[1] : 0; };
-const uDit = () => unite() === "yd" ? "yards" : "mètres";
+const uDit = () => unite() === "yd" ? tr("yards") : tr("mètres");
 function phraseVent(axe, rafales, vitesse){
-  if (!ventOk()) return "vent indisponible";
+  if (!ventOk()) return tr("vent indisponible");
   const p = [];
   if (vitesse){
-    let s = "vent " + vit(vent.v) + (mph() ? " miles par heure" : " kilomètres heure");
-    if (vit(vent.v) < 3) s = "vent presque nul";
+    let s = mph() ? tr("vent {0} miles par heure", vit(vent.v)) : tr("vent {0} kilomètres heure", vit(vent.v));
+    if (vit(vent.v) < 3) s = tr("vent presque nul");
     else if (axe != null){
       const r = ((vent.d - axe) % 360 + 540) % 360 - 180, a = Math.abs(r);
-      s += a < 30 ? ", de face" : a > 150 ? ", dans le dos" : (a < 60 ? ", trois quarts face" : a > 120 ? ", trois quarts dos" : ", de travers") + (r > 0 ? ", venant de droite" : ", venant de gauche");
+      s += ", " + (a < 30 ? tr("de face") : a > 150 ? tr("dans le dos") : (a < 60 ? tr("trois quarts face") : a > 120 ? tr("trois quarts dos") : tr("de travers")) + ", " + (r > 0 ? tr("venant de droite") : tr("venant de gauche")));
     }
     p.push(s);
   }
-  if (rafales && Number.isFinite(vent.r)) p.push("rafales " + vit(vent.r));
+  if (rafales && Number.isFinite(vent.r)) p.push(tr("rafales {0}", vit(vent.r)));
   return p.join(", ");
 }
 async function denivele(m){
@@ -299,12 +323,12 @@ async function denivele(m){
 }
 async function conseilArea(cible, compet){
   const zones = zActive(cible);
-  if (!zones.length) return "Pas d'area devant toi";
+  if (!zones.length) return tr("Pas d'area devant toi");
   const moi = [S.pos.lat, S.pos.lon];
   const l = zones.map(z => ({ z, d:zDist(moi, z) })).map(o => Object.assign(o, { c:pickClub(o.d + effetVent(o.d, capVers(moi, o.z))) })).filter(o => o.c);
   /* Plusieurs areas : toutes les distances sont annoncées, de la plus proche à la plus lointaine. */
   const ds = zones.map(z => uR(zDist(moi, z))).sort((a, b) => a - b);
-  const toutes = ds.length > 1 ? ds.length + " areas devant toi, à " + ds.slice(0, -1).join(", ") + " et " + ds[ds.length - 1] + " " + uDit() + ". " : "";
+  const toutes = ds.length > 1 ? tr("{0} areas devant toi, à {1} et {2} {3}.", ds.length, ds.slice(0, -1).join(", "), ds[ds.length - 1], uDit()) + " " : "";
   if (!l.length) return toutes;
   const ok = l.filter(o => !o.c.short).sort((a, b) => b.d - a.d);
   const o = ok[0] || l.sort((a, b) => a.d - b.d)[0];
@@ -312,12 +336,12 @@ async function conseilArea(cible, compet){
   if (!compet){ const h = await Promise.race([elevations([moi, [o.z[0], o.z[1]]]).catch(() => null), pause(2500)]); if (h && h[0] != null && h[1] != null) dz = h[1] - h[0]; }
   const h = o.d + (dz || 0), c = pickClub(h + effetVent(h, capVers(moi, o.z))), gc = cible.coords.reduce((s, q) => [s[0] + q[0] / cible.coords.length, s[1] + q[1] / cible.coords.length], [0, 0]);
   const reste = uR(zDist([o.z[0], o.z[1]], gc)) + " " + uDit();
-  if (c.short) return toutes + "L'area à " + uR(o.d) + " " + uDit() + " est hors de portée" + (toutes ? "" : " aussi") + " : " + c.club.n;
-  return toutes + (toutes ? "Vise celle à " : "Tu as une area à ") + uR(o.d) + " " + uDit() + ", joue " + c.club.n + ". Il te restera " + reste;
+  if (c.short) return toutes + tr(toutes ? "L'area à {0} {1} est hors de portée : {2}" : "L'area à {0} {1} est hors de portée aussi : {2}", uR(o.d), uDit(), nomClub(c.club.n));
+  return toutes + tr(toutes ? "Vise celle à {0} {1}, joue {2}. Il te restera {3}" : "Tu as une area à {0} {1}, joue {2}. Il te restera {3}", uR(o.d), uDit(), nomClub(c.club.n), reste);
 }
 async function repondre(cmd){
   const d = cmd.demande, ventSeul = d.length && d.every(k => k === "vent" || k === "raf");
-  if (!S.pos) return { dit:"Je n'ai pas encore de position GPS." };
+  if (!S.pos) return { dit:tr("Je n'ai pas encore de position GPS.") };
   /* « Le vent » : sa force seulement, sans trou ni direction. */
   if (ventSeul){
     await Promise.race([majVent(false), pause(2500)]);
@@ -327,59 +351,59 @@ async function repondre(cmd){
   let cible = null;
   if (cmd.trou){
     const l = S.greens.filter(x => numTrou(x.name) === cmd.trou).map(x => ({ x, m:measure(x, S.pos) })).filter(o => o.m && o.m.centre.d < 3000).sort((a, b) => a.m.centre.d - b.m.centre.d);
-    if (!l.length) return { dit:"Le trou " + cmd.trou + " n'est pas enregistré sur ce parcours." };
+    if (!l.length) return { dit:tr("Le trou {0} n'est pas enregistré sur ce parcours.", cmd.trou) };
     cible = l[0].x; S.sel = cible; S.zTgt = null; refresh();
   } else cible = S.sel;
   if (!cible){
-    return { dit:"Sur quel trou veux-tu la donnée ?", suite:d };
+    return { dit:tr("Sur quel trou veux-tu la donnée ?"), suite:d };
   }
   /* « Distance » ou « trou 4 » : les infos cochées dans le menu.
      Une question précise (« quel club ») : seulement ce qui est demandé. */
   const menu = !d.length || d.includes("dist"), veut = k => menu ? choix[k] || d.includes(k) : d.includes(k);
   const m = measure(cible, S.pos), compet = g("compet").classList.contains("on");
-  if (!m) return { dit:"Ce green est mal tracé." };
+  if (!m) return { dit:tr("Ce green est mal tracé.") };
   const milieu = (m.front.d + m.back.d) / 2, but = S.target === "front" ? m.front.d : S.target === "back" ? m.back.d : milieu;
-  const n = numTrou(cible.name), p = [n ? "trou " + n : cible.name];
+  const n = numTrou(cible.name), p = [n ? tr("trou {0}", n) : cible.name];
   const dist = veut("dist") || (menu && d.length);
   let dz = null;
   if (!compet && (dist || veut("deniv") || veut("club"))) dz = await denivele(m);
   if (dist || veut("club") || veut("vent")) await Promise.race([majVent(false), pause(2500)]);
   /* Distance calculée (dénivelé et vent compris) : la même que sur l'écran, dite en premier. */
   const brut = but + (dz || 0), dv = effetVent(brut, m.axis), calc = brut + dv;
-  if (dist && !compet) p.push("joue " + uR(calc) + " " + uDit());
+  if (dist && !compet) p.push(tr("joue {0} {1}", uR(calc), uDit()));
   const detail = [];
-  if (dist) detail.push((compet ? "" : "tu as ") + uR(but) + " " + uDit() + (S.target === "front" ? " à l'avant" : S.target === "back" ? " à l'arrière" : " au centre"));
-  if (veut("deniv")) detail.push(compet ? "dénivelé coupé en mode compétition" : dz == null ? "dénivelé indisponible"
-    : Math.abs(dz) < 1 ? "terrain plat" : uR(Math.abs(dz)) + " " + uDit() + (dz > 0 ? " en montée" : " en descente"));
+  if (dist) detail.push(tr(compet ? "{0} {1}" : "tu as {0} {1}", uR(but), uDit()) + " " + (S.target === "front" ? tr("à l'avant") : S.target === "back" ? tr("à l'arrière") : tr("au centre")));
+  if (veut("deniv")) detail.push(compet ? tr("dénivelé coupé en mode compétition") : dz == null ? tr("dénivelé indisponible")
+    : Math.abs(dz) < 1 ? tr("terrain plat") : tr(dz > 0 ? "{0} {1} en montée" : "{0} {1} en descente", uR(Math.abs(dz)), uDit()));
   if (veut("vent") || veut("raf")){
     let t = phraseVent(m.axis, false, veut("vent"));
-    if (veut("vent") && Math.abs(dv) >= 1) t += ", soit " + uR(Math.abs(dv)) + " " + uDit() + (dv > 0 ? " de plus" : " de moins");
+    if (veut("vent") && Math.abs(dv) >= 1) t += ", " + tr(dv > 0 ? "soit {0} {1} de plus" : "soit {0} {1} de moins", uR(Math.abs(dv)), uDit());
     detail.push([...new Set([t, phraseVent(m.axis, true, false)].filter(Boolean))].join(", "));
   }
   if (detail.length) p.push(detail.join(", "));
-  if (veut("bords")) p.push("avant " + uR(m.front.d) + ", arrière " + uR(m.back.d));
+  if (veut("bords")) p.push(tr("avant {0}, arrière {1}", uR(m.front.d), uR(m.back.d)));
   const coup = pickClub(calc), loinDuGreen = !!coup && coup.short;
   /* Green hors de portée : on propose la zone (area) la plus avancée qu'on peut atteindre. */
   const area = (loinDuGreen && (dist || veut("area") || veut("club"))) || d.includes("area") ? await conseilArea(cible, compet) : null;
   if (veut("club") || (area && loinDuGreen)){
-    if (!coup) p.push("sac vide");
-    else if (!loinDuGreen){ if (veut("club")) p.push(dist ? coup.club.n : coup.club.n + " pour " + uR(calc) + " " + uDit()); }
-    else if (area && (zActive(cible).length || d.includes("area"))) p.push("green hors de portée. " + area);
-    else p.push("hors de portée, " + coup.club.n + " au maximum");
+    if (!coup) p.push(tr("sac vide"));
+    else if (!loinDuGreen){ if (veut("club")) p.push(dist ? nomClub(coup.club.n) : tr("{0} pour {1} {2}", nomClub(coup.club.n), uR(calc), uDit())); }
+    else if (area && (zActive(cible).length || d.includes("area"))) p.push(tr("green hors de portée. {0}", area));
+    else p.push(tr("hors de portée, {0} au maximum", nomClub(coup.club.n)));
   }else if (area && d.includes("area")) p.push(area);
-  if (S.acc > 20) p.push("attention, GPS imprécis");
+  if (S.acc > 20) p.push(tr("attention, GPS imprécis"));
   const dit = p.filter(Boolean).join(". ") + ".";
   return { dit:dit.charAt(0).toUpperCase() + dit.slice(1) };
 }
 
 /* ---------- parole et signaux ---------- */
 let voixFr = null;
-const choisirVoix = () => { try{ const v = speechSynthesis.getVoices().filter(x => /^fr/i.test(x.lang)); voixFr = v.find(x => x.localService && /fr.FR/i.test(x.lang)) || v.find(x => x.localService) || v[0] || null; }catch(e){} };
+const choisirVoix = () => { try{ const v = speechSynthesis.getVoices().filter(x => x.lang.toLowerCase().startsWith(LV)); voixFr = v.find(x => x.localService && x.lang.replace("_", "-") === (P ? P.tts : "fr-FR")) || v.find(x => x.localService) || v[0] || null; }catch(e){} };
 if ("speechSynthesis" in window){ choisirVoix(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", choisirVoix); }
 function parler(t){
   return new Promise(fin => {
     if (!("speechSynthesis" in window)) return fin();
-    const u = new SpeechSynthesisUtterance(t); u.lang = "fr-FR"; if (voixFr) u.voice = voixFr;
+    const u = new SpeechSynthesisUtterance(t); u.lang = P ? P.tts : "fr-FR"; if (voixFr) u.voice = voixFr;
     /* Certains téléphones n'envoient jamais « end ». */
     const to = setTimeout(fini, 2500 + t.length * 110); let vu = false;
     function fini(){ if (vu) return; vu = true; clearTimeout(to); fin(); }
@@ -416,7 +440,7 @@ function fermerMicro(){
   if (ctx) ctx.close().catch(() => {});
   flux = ctx = noeud = null;
 }
-const errMicro = e => e && (e.name === "NotAllowedError" || e.name === "SecurityError") ? "Micro refusé : autorise-le dans les réglages du navigateur." : "Micro indisponible.";
+const errMicro = e => e && (e.name === "NotAllowedError" || e.name === "SecurityError") ? tr("Micro refusé : autorise-le dans les réglages du navigateur.") : tr("Micro indisponible.");
 
 /* ---------- moteur de reconnaissance ---------- */
 let modele = null, chargement = null, reco = null, libre = null, recoNoms = null;
@@ -433,7 +457,7 @@ function chargerMoteur(){
   if (chargement) return chargement;
   chargement = (async () => {
     if (!window.Vosk) await script(base + "vosk.js");
-    modele = new window.Vosk.Model(base + "modele-fr.tar.gz", -1);
+    modele = new window.Vosk.Model(base + (P ? P.modele : "modele-fr.tar.gz"), -1);
     await new Promise((ok, ko) => { modele.on("load", m => m.result ? ok() : ko(new Error("modele"))); modele.on("error", e => ko(new Error(e.error || "modele"))); });
     reco = null; preparerReco();
     /* Second avis, vocabulaire libre : la grammaire réduite force n'importe quelle
@@ -453,7 +477,7 @@ const nettoie = t => { const n = t.replace(/\[unk\]/g, "…").replace(/\s+/g, " 
 let actif = false, etat = "", eveil = null, tampon = [], ecoute = null;
 /* Réveil : deux notes montantes, puis on écoute la demande. */
 function bipReveil(){ bip(660, 90); setTimeout(() => bip(990, 130), 100); try{ navigator.vibrate && navigator.vibrate(60); }catch(e){} }
-const comprise = (t, seul) => (!seul && comprendreScore(t)) || comprendre(t, seul);
+const comprise = (brut, seul) => { const t = canon(brut); return (!seul && comprendreScore(t)) || comprendre(t, seul); };
 function commencerEcoute(seul, suite){
   preparerReco();
   etat = "commande";
@@ -479,13 +503,14 @@ async function finir(t){
   const e = ecoute; reco.retrieveFinalResult(); libre.retrieveFinalResult();
   await pause(120);   /* laisse arriver la fin du second avis */
   if (!actif) return;
-  const sc = t && !e.seul ? comprendreScore(t) : null, ecrit = !!sc && INDICE_SCORE.test(e.libre);
-  const c = ecrit ? sc : t && !sc && confirmer(comprendre(t, e.seul), e.libre, e.seul);
+  const tc = canon(t || ""), lc = canon(e.libre);
+  const sc = tc && !e.seul ? comprendreScore(tc) : null, ecrit = !!sc && (INDICE_SCORE.test(lc) || (!!P && aParle(e.libre)));
+  const c = ecrit ? sc : tc && !sc && confirmer(comprendre(tc, e.seul), lc, e.seul, e.libre);
   /* Rien compris : une note grave le signale. */
   if (!c || (e.seul && !c.trou)){
-    noter("« " + (t || "rien") + " » / « " + e.libre.trim() + " » : pas de commande (écart " + eveil.dernier.toFixed(2) + ")");
+    noter("« " + (t || tr("rien")) + " » / « " + e.libre.trim() + " » : " + tr("pas de commande (écart {0})", eveil.dernier.toFixed(2)));
     if (e.seul && e.suite && !e.relance){
-      etat = "reponse"; await parler("Je n'ai pas compris. Dis le numéro du trou."); await pause(250);
+      etat = "reponse"; await parler(tr("Je n'ai pas compris. Dis le numéro du trou.")); await pause(250);
       if (!actif) return;
       bipReveil(); await pause(280); if (!actif) return; commencerEcoute(true, e.suite); ecoute.relance = true; return;
     }
@@ -493,7 +518,7 @@ async function finir(t){
   }
   if (e.suite) c.demande = c.demande.concat(e.suite);
   let r;
-  try{ r = await (ecrit ? scorer(c) : repondre(c)); }catch(err){ console.error(err); r = { dit:"Désolé, une erreur est survenue." }; }
+  try{ r = await (ecrit ? scorer(c) : repondre(c)); }catch(err){ console.error(err); r = { dit:tr("Désolé, une erreur est survenue.") }; }
   if (!actif) return;
   const p = eveil.retenir();
   if (p){ appris.jeux.forEach((j, i) => { if (eveil.J[i].plus.length) j.plus = eveil.J[i].plus.map(SwingEveil.ranger); }); ecrire("voix.v3", appris); }
@@ -524,18 +549,18 @@ document.body.appendChild(noir);
 const bloc = noir.firstChild, l1 = bloc.firstChild, l2 = bloc.lastChild;
 let vifT = 0, texteT = 0;
 const info = document.createElement("button"), panneau = document.createElement("section");
-info.type = "button"; info.className = "vx-info"; info.textContent = "i"; info.setAttribute("aria-label", "Les mots à dire");
+info.type = "button"; info.className = "vx-info"; info.textContent = "i"; info.setAttribute("aria-label", tr("Les mots à dire"));
 panneau.className = "vx-panneau"; panneau.hidden = true;
 noir.append(info, panneau);
 let panneauT = 0;
 const fermerPanneau = () => { clearTimeout(panneauT); panneau.hidden = true; };
-function ouvrirPanneau(html, ms){ panneau.innerHTML = html + "<small>Touche pour fermer</small>"; panneau.hidden = false; clearTimeout(panneauT); panneauT = setTimeout(fermerPanneau, ms); }
+function ouvrirPanneau(html, ms){ panneau.innerHTML = html + "<small>" + tr("Touche pour fermer") + "</small>"; panneau.hidden = false; clearTimeout(panneauT); panneauT = setTimeout(fermerPanneau, ms); }
 /* Ces touches ne comptent pas comme le geste de sortie. */
 [info, panneau].forEach(el => ["pointerdown", "pointerup", "pointercancel"].forEach(n => el.addEventListener(n, e => e.stopPropagation())));
 info.addEventListener("click", () => ouvrirPanneau(AIDE, 40000));
 panneau.addEventListener("click", fermerPanneau);
 /* L'écran noir n'affiche que les mots à dire, jamais les scores. */
-const AIDE = "<h2>Dis « SwingUp », attends le bip</h2>"
+const AIDE = (P && P.aide) || "<h2>Dis « SwingUp », attends le bip</h2>"
   + "<h3>Carte de score</h3>"
   + "<p><b>« Trou 2, Ethan, cinq coups »</b><br>Sans prénom : toi<br>Sans trou : le prochain trou vide</p>"
   + "<p><b>« Mon score »</b><br><b>« Résumé »</b><br><b>« Quel est le trou »</b><br><b>« Quel est le par »</b><br><b>« Trou 4, par 5 »</b><br><b>« Efface le trou 4 »</b></p>"
@@ -545,7 +570,7 @@ const AIDE = "<h2>Dis « SwingUp », attends le bip</h2>"
 const vif = ms => { noir.classList.add("vif"); clearTimeout(vifT); vifT = setTimeout(() => noir.classList.remove("vif"), ms); };
 /* Le texte change de place pour ne pas marquer l'écran. */
 const bouger = () => { bloc.style.top = (7 + Math.random() * 20) + "%"; };
-function repos(){ l1.textContent = "Mode vocal"; l2.textContent = "Pose le doigt sur l’empreinte et glisse vers le haut"; }
+function repos(){ l1.textContent = tr("Mode vocal"); l2.textContent = tr("Pose le doigt sur l’empreinte et glisse vers le haut"); }
 function montrer(t){ l1.textContent = t; l2.textContent = ""; vif(6000); clearTimeout(texteT); texteT = setTimeout(repos, 6000); }
 let doigt = null;
 noir.addEventListener("pointerdown", e => { e.preventDefault(); if (doigt && Date.now() - doigt.t < 1500){ doigt.multi = true; return; } doigt = { id:e.pointerId, x:e.clientX, y:e.clientY, t:Date.now() }; try{ noir.setPointerCapture(e.pointerId); }catch(_){} vif(1800); });
@@ -568,12 +593,12 @@ async function entrer(){
   const m = g("vxMsg2"), go = g("vxGo"); go.disabled = true;
   try{
     parler(" ");   /* débloque la voix pendant l'appui */
-    m.textContent = "Autorisation du micro…"; await ouvrirMicro();
-    m.textContent = "Chargement du moteur vocal… (46 Mo la première fois, reste sur cette page)"; await chargerMoteur();
+    m.textContent = tr("Autorisation du micro…"); await ouvrirMicro();
+    m.textContent = tr("Chargement du moteur vocal… ({0} Mo la première fois, reste sur cette page)", P ? P.mo : 46); await chargerMoteur();
     m.textContent = "";
   }catch(e){
     console.error("Mode vocal :", e); fermerMicro(); occupe = false; go.disabled = false;
-    m.textContent = e && /NotAllowed|Security|NotFound|NotReadable/.test(e.name) ? errMicro(e) : "Moteur vocal non chargé : vérifie la connexion et réessaie.";
+    m.textContent = e && /NotAllowed|Security|NotFound|NotReadable/.test(e.name) ? errMicro(e) : tr("Moteur vocal non chargé : vérifie la connexion et réessaie.");
     return;
   }
   go.disabled = false;
@@ -584,7 +609,7 @@ async function entrer(){
   if (!pleinAvant && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI:"hide" }).catch(() => {});
   horloge = setInterval(battement, 150); deplace = setInterval(bouger, 30000);
   veilleOn(); majVent(false);
-  etat = "reponse"; await parler("Mode vocal activé."); if (actif) reprendre();
+  etat = "reponse"; await parler(tr("Mode vocal activé.")); if (actif) reprendre();
 }
 function quitter(){
   if (!actif) return;
@@ -605,29 +630,29 @@ document.addEventListener("visibilitychange", async () => {
 /* ---------- réglages ---------- */
 const sh = document.createElement("section");
 sh.id = "voixSheet"; sh.className = "sheet"; sh.setAttribute("aria-hidden", "true");
-sh.innerHTML = '<div class="shTop"><button class="shBack" id="vxBack" type="button">Retour</button><h2>Mode vocal</h2></div><div class="shBody">'
-  + '<p class="flabel">1. Ta voix</p><div class="vx-card"><p class="vx-pose"><b>Place le téléphone là où il sera pendant que tu joues</b> (poche droite par exemple), micro tourné vers ta bouche.</p><p id="vxTxt"></p><div class="vx-dots" id="vxDots"></div><div class="vx-niv" id="vxNiv" hidden><i></i></div><div class="vx-row"><button class="btn btn-primary" id="vxRec" type="button"></button><button class="btn btn-ghost" id="vxTest" type="button">Tester</button></div><div class="vx-row vx-sous"><button class="btn btn-ghost" id="vxPlay" type="button" hidden>Réécouter</button><button class="btn btn-ghost" id="vxRedo" type="button" hidden>Refaire</button></div><p class="vx-msg" id="vxMsg"></p></div>'
-  + '<p class="vx-rappel">Avant d’activer : lance la partie dans l’onglet <b>Carte de score</b>, si ce n’est pas déjà fait.</p>'
-  + '<button class="btn btn-primary" id="vxGo" type="button">Activer le mode vocal</button><p class="vx-msg" id="vxMsg2"></p>'
-  + '<p class="flabel">2. Infos données à la demande</p>' + INFOS.map(i => '<div class="swrow"><b>' + i[1] + '</b><span class="tg"><input type="checkbox" aria-label="' + i[1] + '" data-i="' + i[0] + '"><i></i></span></div>').join("")
-  + '<p class="flabel">3. Sensibilité au mot « SwingUp »</p><div class="segrow" id="vxSens"><button type="button" data-s="-1">Stricte</button><button type="button" data-s="0">Normale</button><button type="button" data-s="1">Souple</button></div>'
-  + '<p class="flabel">Tout ce que tu peux dire</p><div class="vx-card"><p style="margin:0">Dis « SwingUp », attends le bip, puis :<br><br><b>Distances</b><br>« Distance trou 4 » ou « Trou 4 »<br>« Distance » (green affiché)<br>« Avant et arrière du trou 4 »<br>« Dénivelé trou 4 »<br><br><b>Club et areas</b><br>« Quel club ? »<br>« Quel club pour le trou 4 ? »<br>« À combien est l’area ? »<br>« La zone du trou 4 »<br><br><b>Vent</b><br>« Le vent »<br><br><b>Sortir</b> : balaie l’écran vers le haut.</p></div>'
+sh.innerHTML = '<div class="shTop"><button class="shBack" id="vxBack" type="button">' + tr("Retour") + '</button><h2>' + tr("Mode vocal") + '</h2></div><div class="shBody">'
+  + '<p class="flabel">' + tr("1. Ta voix") + '</p><div class="vx-card"><p class="vx-pose">' + tr("<b>Place le téléphone là où il sera pendant que tu joues</b> (poche droite par exemple), micro tourné vers ta bouche.") + '</p><p id="vxTxt"></p><div class="vx-dots" id="vxDots"></div><div class="vx-niv" id="vxNiv" hidden><i></i></div><div class="vx-row"><button class="btn btn-primary" id="vxRec" type="button"></button><button class="btn btn-ghost" id="vxTest" type="button">' + tr("Tester") + '</button></div><div class="vx-row vx-sous"><button class="btn btn-ghost" id="vxPlay" type="button" hidden>' + tr("Réécouter") + '</button><button class="btn btn-ghost" id="vxRedo" type="button" hidden>' + tr("Refaire") + '</button></div><p class="vx-msg" id="vxMsg"></p></div>'
+  + '<p class="vx-rappel">' + tr("Avant d’activer : lance la partie dans l’onglet <b>Carte de score</b>, si ce n’est pas déjà fait.") + '</p>'
+  + '<button class="btn btn-primary" id="vxGo" type="button">' + tr("Activer le mode vocal") + '</button><p class="vx-msg" id="vxMsg2"></p>'
+  + '<p class="flabel">' + tr("2. Infos données à la demande") + '</p>' + INFOS.map(i => '<div class="swrow"><b>' + i[1] + '</b><span class="tg"><input type="checkbox" aria-label="' + i[1] + '" data-i="' + i[0] + '"><i></i></span></div>').join("")
+  + '<p class="flabel">' + tr("3. Sensibilité au mot « SwingUp »") + '</p><div class="segrow" id="vxSens"><button type="button" data-s="-1">' + tr("Stricte") + '</button><button type="button" data-s="0">' + tr("Normale") + '</button><button type="button" data-s="1">' + tr("Souple") + '</button></div>'
+  + ((P && P.guide) || ('<p class="flabel">Tout ce que tu peux dire</p><div class="vx-card"><p style="margin:0">Dis « SwingUp », attends le bip, puis :<br><br><b>Distances</b><br>« Distance trou 4 » ou « Trou 4 »<br>« Distance » (green affiché)<br>« Avant et arrière du trou 4 »<br>« Dénivelé trou 4 »<br><br><b>Club et areas</b><br>« Quel club ? »<br>« Quel club pour le trou 4 ? »<br>« À combien est l’area ? »<br>« La zone du trou 4 »<br><br><b>Vent</b><br>« Le vent »<br><br><b>Sortir</b> : balaie l’écran vers le haut.</p></div>'
   + '<p class="flabel">La carte de score à la voix</p><div class="vx-card"><p><b>1.</b> Avant de jouer, démarre une partie dans l’onglet Carte de score.<br><b>2.</b> Active le mode vocal, dis « SwingUp », attends le bip, puis donne ton score.<br><b>3.</b> Écoute la confirmation : elle répète le trou, les coups et ton total.</p>'
-  + '<p><b>Trou, joueur, score, d’une traite :</b><br>« Trou 2, Ethan, cinq coups »<br>Sans prénom : c’est toi<br>Sans numéro de trou : le prochain trou vide<br>« Mon score » : trou, coups et total<br>« Résumé » : la carte trou par trou<br>« Quel est le trou » / « Quel est le par »<br>« Efface le trou 4 »<br>« Trou 4, par 5 » : change le par</p><p style="margin:0">Une erreur ? Redis le trou avec le bon score, il est remplacé.</p></div>'
-  + '<p class="flabel">Derniers échanges</p><div class="vx-card"><p class="vx-log" id="vxLog">Rien pour l\'instant.</p></div><button class="btn btn-ghost" id="vxVider" type="button">Effacer les derniers échanges</button></div>';
+  + '<p><b>Trou, joueur, score, d’une traite :</b><br>« Trou 2, Ethan, cinq coups »<br>Sans prénom : c’est toi<br>Sans numéro de trou : le prochain trou vide<br>« Mon score » : trou, coups et total<br>« Résumé » : la carte trou par trou<br>« Quel est le trou » / « Quel est le par »<br>« Efface le trou 4 »<br>« Trou 4, par 5 » : change le par</p><p style="margin:0">Une erreur ? Redis le trou avec le bon score, il est remplacé.</p></div>'))
+  + '<p class="flabel">' + tr("Derniers échanges") + '</p><div class="vx-card"><p class="vx-log" id="vxLog">' + tr("Rien pour l'instant.") + '</p></div><button class="btn btn-ghost" id="vxVider" type="button">' + tr("Effacer les derniers échanges") + '</button></div>';
 (g("setSheet").parentNode || document.body).insertBefore(sh, g("setSheet"));
 let occupe = false, essai = false;
 function feuille(on){ if (!on && essai) finTest(""); if (!on && occupe && etape) annuler = true; document.body.classList.toggle("vx-open", on); if (g("tabVoix")) g("tabVoix").classList.toggle("on", on); sh.classList.toggle("on", on); sh.setAttribute("aria-hidden", String(!on)); if (on) peindre(); else if (!actif && !occupe) fermerMicro(); }
 function peindre(){
   const fait = !!appris, n = fait ? NB : prisesSon.length, enCours = !!etape;
-  g("vxTxt").textContent = fait ? "Ton « SwingUp » est enregistré. Il reste sur ce téléphone."
-    : n === 0 ? NB + " prises, une par une. Pour chacune : touche le bouton, range le téléphone, attends la vibration, dis « SwingUp ». Tu réentends ensuite ce qui a été gardé. Mets le son et reste au calme."
-    : n < NB ? "Prise " + n + " sur " + NB + " enregistrée." : "Pour que l'app ne la confonde pas avec « SwingUp », dis ensuite cette phrase après la vibration : « " + PHRASE + " »";
+  g("vxTxt").textContent = fait ? tr("Ton « SwingUp » est enregistré. Il reste sur ce téléphone.")
+    : n === 0 ? tr("{0} prises, une par une. Pour chacune : touche le bouton, range le téléphone, attends la vibration, dis « SwingUp ». Tu réentends ensuite ce qui a été gardé. Mets le son et reste au calme.", NB)
+    : n < NB ? tr("Prise {0} sur {1} enregistrée.", n, NB) : tr("Pour que l'app ne la confonde pas avec « SwingUp », dis ensuite cette phrase après la vibration : « {0} »", PHRASE);
   g("vxDots").innerHTML = Array.from({ length:NB }, (_, i) => '<i class="' + (i < n ? "ok" : enCours && i === n ? "rec" : "") + '"></i>').join("");
   g("vxNiv").hidden = !enCours && !essai;
-  g("vxRec").textContent = enCours ? "Arrêter" : fait ? "Recommencer" : n === 0 ? "Enregistrer la prise 1" : n < NB ? "Prise " + (n + 1) : "Lire la phrase";
+  g("vxRec").textContent = enCours ? tr("Arrêter") : fait ? tr("Recommencer") : n === 0 ? tr("Enregistrer la prise 1") : n < NB ? tr("Prise {0}", n + 1) : tr("Lire la phrase");
   g("vxRedo").hidden = fait || enCours || !n; g("vxPlay").hidden = g("vxRedo").hidden;
-  g("vxTest").style.display = fait ? "" : "none"; g("vxTest").textContent = essai ? "Arrêter" : "Tester";
+  g("vxTest").style.display = fait ? "" : "none"; g("vxTest").textContent = essai ? tr("Arrêter") : tr("Tester");
   g("vxGo").disabled = !fait;
   sh.querySelectorAll("[data-i]").forEach(c => { c.checked = !!choix[c.dataset.i]; });
   sh.querySelectorAll("[data-s]").forEach(b => b.classList.toggle("on", +b.dataset.s === sens));
@@ -635,12 +660,12 @@ function peindre(){
 const niveau = f => { const i = g("vxNiv").firstChild; i.style.width = Math.round(f * 100) + "%"; i.classList.toggle("ok", f > .3); };
 let annuler = false, prisesSon = [], etape = "";
 const REFUS = {
-  bruit:"Ce n'était pas une voix, seulement un bruit.",
-  faible:"Trop faible par rapport au bruit autour. Rapproche le téléphone.",
-  court:"Trop court. Dis bien les deux syllabes : « Swing-Up ».",
-  long:"Trop long. Dis seulement « SwingUp ».",
-  different:"Ça ne ressemble pas à tes autres prises.",
-  rien:"Je n'ai rien entendu. Touche le bouton, attends le signal, puis parle."
+  bruit:tr("Ce n'était pas une voix, seulement un bruit."),
+  faible:tr("Trop faible par rapport au bruit autour. Rapproche le téléphone."),
+  court:tr("Trop court. Dis bien les deux syllabes : « Swing-Up »."),
+  long:tr("Trop long. Dis seulement « SwingUp »."),
+  different:tr("Ça ne ressemble pas à tes autres prises."),
+  rien:tr("Je n'ai rien entendu. Touche le bouton, attends le signal, puis parle.")
 };
 /* Le joueur réentend exactement ce que l'app a gardé. */
 async function ecouterPrise(o){
@@ -655,15 +680,15 @@ async function ecouterPrise(o){
 /* Une prise à la fois : on appuie, on attend le signal, on dit le mot. */
 /* Le temps de ranger le téléphone à sa place de jeu avant d'enregistrer. */
 async function seplacer(){
-  for (let n = 4; n > 0 && !annuler; n--){ g("vxMsg").textContent = "Mets le téléphone à sa place de jeu… " + n; await pause(1000); }
+  for (let n = 4; n > 0 && !annuler; n--){ g("vxMsg").textContent = tr("Mets le téléphone à sa place de jeu… {0}", n); await pause(1000); }
   return !annuler;
 }
 async function prise(){
   const msg = g("vxMsg"), d = new SwingEveil.Decoupeur(); let trouve = null, refus = "";
-  etape = "prepare"; peindre(); if (!await seplacer()) return; msg.textContent = "Chut… je mesure le bruit autour.";
+  etape = "prepare"; peindre(); if (!await seplacer()) return; msg.textContent = tr("Chut… je mesure le bruit autour.");
   surSon = x => { d.ajouter(x); niveau(d.force); };
   await pause(900); if (annuler) return;
-  etape = "parle"; peindre(); msg.textContent = "Dis « SwingUp » maintenant";
+  etape = "parle"; peindre(); msg.textContent = tr("Dis « SwingUp » maintenant");
   try{ navigator.vibrate && navigator.vibrate(60); }catch(e){}
   surSon = x => {
     const q = d.ajouter(x); niveau(d.force);
@@ -676,22 +701,22 @@ async function prise(){
   surSon = null; if (annuler) return;
   if (!trouve){ msg.textContent = REFUS[refus || "rien"]; return; }
   prisesSon.push(trouve); etape = "ecoute"; peindre();
-  msg.textContent = "Voici ce que j'ai retenu…";
+  msg.textContent = tr("Voici ce que j'ai retenu…");
   await ecouterPrise(trouve);
   msg.textContent = prisesSon.length < NB
-    ? "Si tu as bien entendu « SwingUp », passe à la suivante. Sinon, refais-la."
-    : "Les " + NB + " prises sont là. Dernière étape : une phrase à lire.";
+    ? tr("Si tu as bien entendu « SwingUp », passe à la suivante. Sinon, refais-la.")
+    : tr("Les {0} prises sont là. Dernière étape : une phrase à lire.", NB);
 }
 async function phrase(){
   const msg = g("vxMsg"), d = new SwingEveil.Decoupeur(), p = []; let parle = 0, silence = 0;
-  etape = "phrase"; peindre(); if (!await seplacer()) return; msg.textContent = "Dis maintenant : « " + PHRASE + " »"; try{ navigator.vibrate && navigator.vibrate(60); }catch(e){}
+  etape = "phrase"; peindre(); if (!await seplacer()) return; msg.textContent = tr("Dis maintenant : « {0} »", PHRASE); try{ navigator.vibrate && navigator.vibrate(60); }catch(e){}
   surSon = x => { d.ajouter(x); niveau(d.force); p.push(x); if (d.force > .25){ parle++; silence = 0; } else silence++; };
   for (let i = 0; i < 100 && !annuler && !(parle > 15 && silence > 14); i++) await pause(100);
   surSon = null; if (annuler) return;
-  msg.textContent = "Réglage en cours…"; await pause(60);
+  msg.textContent = tr("Réglage en cours…"); await pause(60);
   const x = new Float32Array(p.length * 1600); p.forEach((b, i) => x.set(b, i * 1600));
   appris = SwingEveil.apprendre(prisesSon, parle > 10 ? x : null); ecrire("voix.v3", appris); prisesSon = [];
-  msg.textContent = "Terminé. Touche « Tester ».";
+  msg.textContent = tr("Terminé. Touche « Tester ».");
 }
 /* Bouton principal : prise suivante, puis la phrase. */
 async function enregistrer(){
@@ -702,7 +727,7 @@ async function enregistrer(){
 async function tache(f){
   occupe = true; annuler = false;
   try{ await ouvrirMicro(); await f(); }catch(e){ console.error(e); g("vxMsg").textContent = errMicro(e); }
-  if (annuler) g("vxMsg").textContent = "Arrêté.";
+  if (annuler) g("vxMsg").textContent = tr("Arrêté.");
   surSon = null; occupe = false; etape = ""; peindre(); if (!essai && !actif) fermerMicro();
 }
 function finTest(t){ essai = false; surSon = null; g("vxMsg").textContent = t; peindre(); }
@@ -710,17 +735,17 @@ async function tester(){
   if (occupe) return; if (essai) return finTest("");
   try{ await ouvrirMicro(); }catch(e){ g("vxMsg").textContent = errMicro(e); return; }
   essai = true; peindre(); let n = 0, pire = 1e9, quand = 0; const ev = new SwingEveil.Eveil(appris, sens), d = new SwingEveil.Decoupeur(), msg = g("vxMsg");
-  msg.textContent = "Dis « SwingUp », puis parle normalement : il ne doit réagir qu'au mot.";
+  msg.textContent = tr("Dis « SwingUp », puis parle normalement : il ne doit réagir qu'au mot.");
   surSon = b => {
     d.ajouter(b); niveau(d.force); ev.motif = 0;
-    if (ev.ecouter(b)){ bipReveil(); n++; msg.textContent = "« SwingUp » reconnu (" + n + ")"; pire = 1e9; quand = Date.now(); return; }
-    if (ev.motif && Date.now() - quand > 1500){ msg.textContent = "Son ignoré : " + ev.motif + "."; return; }
+    if (ev.ecouter(b)){ bipReveil(); n++; msg.textContent = tr("« SwingUp » reconnu ({0})", n); pire = 1e9; quand = Date.now(); return; }
+    if (ev.motif && Date.now() - quand > 1500){ msg.textContent = tr("Son ignoré : {0}.", tr(ev.motif)); return; }
     /* De justesse : on le dit, pour savoir s'il faut assouplir. */
     if (ev.dernier < 1.25 && Date.now() - quand > 1500){ pire = Math.min(pire, ev.dernier); }
-    else if (pire < 1e8){ msg.textContent = "Presque (il manque " + Math.max(1, Math.round((pire - 1) * 100)) + " %). " + (sens < 1 ? "Essaie « Souple » si ça se répète." : "Recommence l'enregistrement si ça se répète."); pire = 1e9; }
+    else if (pire < 1e8){ msg.textContent = tr("Presque (il manque {0} %).", Math.max(1, Math.round((pire - 1) * 100))) + " " + (sens < 1 ? tr("Essaie « Souple » si ça se répète.") : tr("Recommence l'enregistrement si ça se répète.")); pire = 1e9; }
   };
 }
-g("vxVider").addEventListener("click", () => { journal.length = 0; g("vxLog").textContent = "Rien pour l'instant."; });
+g("vxVider").addEventListener("click", () => { journal.length = 0; g("vxLog").textContent = tr("Rien pour l'instant."); });
 g("vxBack").addEventListener("click", () => feuille(false));
 g("vxRec").addEventListener("click", enregistrer);
 g("vxPlay").addEventListener("click", () => { if (!occupe) tache(() => ecouterPrise(prisesSon[prisesSon.length - 1])); });
@@ -733,7 +758,7 @@ g("tabbar").addEventListener("click", e => { if (!e.target.closest("#tabVoix")) 
 
 const bt = document.createElement("button");
 bt.id = "tabVoix"; bt.type = "button";
-bt.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/></svg><span>Voix</span>';
+bt.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/></svg><span>' + tr("Voix") + '</span>';
 /* On revient d'abord à la carte : sac, score ou réglages se ferment. */
 bt.addEventListener("click", () => { g("tabMap").click(); setTimeout(() => feuille(true), 90); });
 g("tabbar").insertBefore(bt, g("tabSac"));
