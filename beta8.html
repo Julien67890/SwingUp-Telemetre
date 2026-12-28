@@ -2058,7 +2058,10 @@ const Store=(()=>{let mem={},ok=true;
 
 /* La langue suit celle du téléphone, comme dans SwingUpPro :
    aucun sélecteur, aucun réglage à mémoriser. */
+/* Bêta : ?lang=fr|en|es|de dans l'adresse impose la langue, pour les essais. */
+const LANG_URL=new URLSearchParams(location.search).get('lang');
 function langueParDefaut(){
+  if(LANGUES.indexOf(LANG_URL)>=0)return LANG_URL;
   const n=((navigator.languages&&navigator.languages[0])||navigator.language||LANGUE_DEFAUT).slice(0,2).toLowerCase();
   return LANGUES.indexOf(n)>=0?n:LANGUE_DEFAUT;
 }
@@ -2539,7 +2542,7 @@ async function pullProfil(){
       accountCreated=typeof d.created==='number'?d.created:(Date.parse(currentUser.metadata&&currentUser.metadata.creationTime)||Date.now());
       Store.set('created_'+currentUser.uid,String(accountCreated));
       if(d.bag&&Array.isArray(d.bag)&&d.bag.length&&typeof window.applyCloudBag==='function')window.applyCloudBag(d.bag);
-      if(d.lang&&LANGUES.indexOf(d.lang)>=0){LANG=d.lang;Store.set('lang',LANG);}
+      if(d.lang&&LANGUES.indexOf(d.lang)>=0&&LANGUES.indexOf(LANG_URL)<0){LANG=d.lang;Store.set('lang',LANG);}
     }else{
       accountCreated=Date.now();
       Store.set('created_'+currentUser.uid,String(accountCreated));
@@ -6150,6 +6153,6 @@ window.__moteur = { S, measure, pickClub, elevations, uR, refresh, sizeMap, veil
 </script>
 <script src="voix/eveil.js?v=15"></script>
 <script src="voix/langues.js?v=15"></script>
-<script src="voix/voix.js?v=15"></script>
+<script src="voix/voix.js?v=16"></script>
 </body>
 </html>

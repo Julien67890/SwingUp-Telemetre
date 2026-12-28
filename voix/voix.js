@@ -13,7 +13,7 @@ const ecrire = (k, v) => { try{ Store.set(k, JSON.stringify(v)); }catch(e){} };
 const pause = ms => new Promise(r => setTimeout(r, ms));
 /* Langue : le français est écrit ici ; anglais, espagnol et allemand sont dans langues.js. */
 /* La langue du compte (mémorisée à la connexion) prime sur celle du téléphone, comme dans l'app. */
-const LV = (() => { try{ const l = Store.get("lang"); if (LANGUES.includes(l)) return l; }catch(e){} return LANG; })();
+const LV = (() => { try{ if (LANGUES.includes(LANG_URL)) return LANG_URL; const l = Store.get("lang"); if (LANGUES.includes(l)) return l; }catch(e){} return LANG; })();
 const P = LV === "fr" ? null : (window.SwingVoixLangues || {})[LV] || null;
 const tr = (fr, ...v) => v.reduce((t, x, i) => t.split("{" + i + "}").join(x), (P && P.t[fr]) || fr);
 const nomClub = n => window.__moteur.nom ? window.__moteur.nom(n) : n;
