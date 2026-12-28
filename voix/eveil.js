@@ -47,7 +47,24 @@ function trame(x, o){
   }
   const cep = new Float32Array(NCEP);
   for (let c = 0; c < NCEP; c++){ let t = 0; for (let m = 0; m < NMEL; m++) t += DCT[c][m] * lm[m]; cep[c] = t; }
-  return { e:10 * Math.log10(voix / FEN + 1e-9), c:cep };
+  return { e:10 * Math.log10(voix / FEN + 1e-9), c:cep, h:vibre(x, o, moy) };
+}
+/* La trame vient-elle d'une voix ? Les cordes vocales répètent le même motif
+   (70 à 400 fois par seconde) ; un choc, un frottement ou le vent, non. */
+const blanc = new Float32Array(FEN);
+function vibre(x, o, moy){
+  let p = x[o] - moy;
+  for (let i = 0; i < FEN; i++){ const v = x[o + i] - moy; blanc[i] = v - .9 * p; p = v; }
+  let avant = 1, mieux = 0;
+  for (let d = 36; d <= 220; d += 1){
+    let s = 0, a = 0, b = 0;
+    for (let i = 0; i + d < FEN; i++){ const u = blanc[i], w = blanc[i + d]; s += u * w; a += u * u; b += w * w; }
+    const r = s / Math.sqrt(a * b + 1e-20);
+    /* Un vrai motif forme une bosse, pas le simple début d'une pente. */
+    if (r > mieux && r > avant) mieux = r;
+    avant = r;
+  }
+  return mieux;
 }
 function trames(x){ const t = []; for (let o = 0; o + FEN <= x.length; o += PAS) t.push(trame(x, o)); return t; }
 
@@ -171,15 +188,31 @@ function apprendre(mots, phrase){
       for (let i = 0; i < y.length; i += 1600) e.ecouter(y.subarray(i, i + 1600));
       if (e.meilleur < 1e8){ autre = e.meilleur; seuil = Math.min(Math.max(intra * 1.1, intra + (autre - intra) * Eveil.P), intra * 1.5); }
     }
+    /* Des prises presque identiques donneraient un seuil impossible à atteindre en jeu. */
+    seuil = Math.max(seuil, Eveil.MIN);
     jeux.push({ db, seuil, intra, autre, modeles:l.map(o => ({ n:o.g.n, v:Array.from(o.g.v, z => Math.round(z * 100) / 100) })) });
   }
-  return { jeux };
+  return { jeux, niveau:voix };
 }
 
+/* Contrôle d'une prise avant de l'accepter : un bruit ne doit jamais être appris.
+   Rend "" si la prise est bonne, sinon la raison du refus. */
+function juger(o, autres){
+  const t = trames(o.son), h = fort(t), utiles = t.filter(f => f.e > h - 14);
+  if (utiles.filter(f => f.h > Eveil.VIBRE).length < Math.max(8, utiles.length * .3)) return "bruit";
+  if (h - o.fond < 9) return "faible";
+  if (o.n < 30) return "court";
+  if (o.n > 130) return "long";
+  if (autres.length >= 2){
+    const g = flot(gabarit(o.son)), d = autres.map(a => ecart(g, flot(gabarit(a.son))));
+    if (Math.min(...d) > Eveil.PAREIL) return "different";
+  }
+  return "";
+}
 const ranger = m => ({ n:m.n, v:Array.from(m.v, z => Math.round(z * 100) / 100) });
 class Eveil {
   constructor(appris, sensibilite){
-    this.J = appris.jeux.map(j => ({ db:j.db, base:j.seuil, M:j.modeles.map(flot), plus:(j.plus || []).map(flot) })); this.regler(sensibilite || 0);
+    this.J = appris.jeux.map(j => ({ db:j.db, base:j.seuil, M:j.modeles.map(flot), plus:(j.plus || []).map(flot) })); this.regler(sensibilite || 0); this.niveau = appris.niveau == null ? null : appris.niveau;
     this.x = new Float32Array(0); this.t = []; this.k = 0; this.fond = null; this.hist = []; this.repos = 0; this.dernier = 1e9; this.meilleur = 1e9; this.mesure = false;
   }
   regler(s){ for (const j of this.J) j.seuil = j.base * (1 + .08 * s); }
@@ -207,7 +240,7 @@ class Eveil {
     /* Jeu enregistré dans l'ambiance la plus proche de celle du moment. */
     const ecartBruit = rang(this.t.slice(-60).map(f => f.e), .7) - this.fond;
     let J = this.J[0]; for (const j of this.J) if (Math.abs(j.db - ecartBruit) < Math.abs(J.db - ecartBruit)) J = j;
-    let nb = 0, best = 1e9, LB = 0;
+    let nb = 0, best = 1e9, LB = 0, motif = 0;
     for (const m of J.M.concat(J.plus || [])){
       let b = 1e9;
       for (const r of [.75, .88, 1, 1.15, 1.32]){
@@ -218,11 +251,25 @@ class Eveil {
       }
       if (b < J.seuil * 1.12) nb++;
     }
+    /* Ressembler ne suffit pas : il faut aussi que ce soit une voix, nette,
+       qui sort du bruit et qui vient après un court silence. */
+    if (LB && best < J.seuil * 1.3) motif = this.refus(N - LB, N);
+    if (motif){ this.motif = motif; return false; }
     this.jeu = J; this.dernier = best / (this.mesure ? 1 : J.seuil); this.meilleur = Math.min(this.meilleur, this.dernier);
     const oui = !this.mesure && best < J.seuil && nb >= 2;
     if (oui) this.dernierOk = this.dernier;
     if (oui) this.vu = { jeu:J, trait:traits(this.t, N - LB, N) };
     return oui;
+  }
+  refus(a, b){
+    const w = this.t.slice(a, b), fort = rang(w.map(f => f.e), .7);
+    const utiles = w.filter(f => f.e > fort - 14);
+    if (utiles.filter(f => f.h > Eveil.VIBRE).length < Math.max(8, utiles.length * Eveil.PART)) return "pas une voix";
+    if (fort < this.fond + 8) return "trop faible";
+    if (this.niveau != null && fort < this.niveau - 28) return "trop loin";
+    const av = this.t.slice(Math.max(0, a - 35), Math.max(0, a - 4));
+    if (av.length > 10 && rang(av.map(f => f.e), .3) > fort - 5) return "pas de silence avant";
+    return 0;
   }
   /* Une commande a bien suivi : on retient cette façon de dire le mot, en conditions réelles. */
   retenir(){
@@ -231,7 +278,7 @@ class Eveil {
     return p;
   }
 }
-Eveil.K = 1.3; Eveil.P = .6;
-const api = { Eveil, Decoupeur, apprendre, ranger, FE };
+Eveil.K = 1.3; Eveil.P = .6; Eveil.VIBRE = .35; Eveil.PART = .2; Eveil.PAREIL = 4.4; Eveil.MIN = 3.2;
+const api = { Eveil, Decoupeur, apprendre, juger, ranger, FE };
 if (typeof module === "object" && module.exports) module.exports = api; else racine.SwingEveil = api;
 })(typeof window === "undefined" ? globalThis : window);

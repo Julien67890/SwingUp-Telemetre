@@ -14,7 +14,11 @@
 #voixSheet .vx-niv[hidden]{display:none}
 #voixSheet .vx-niv i{display:block;height:100%;width:0;border-radius:5px;background:#b9c7bd;transition:width .1s linear}
 #voixSheet .vx-niv i.ok{background:var(--lime)}
-#bVoix svg{display:block;margin:0 auto}
+#voixSheet .vx-sous{margin-top:8px}
+#voixSheet .vx-sous .btn[hidden]{display:none}
+#voixSheet .vx-sous .btn,#voixSheet #vxTest{background:#eef3ee;color:#073D25;border:1.5px solid #c9d6cc}
+body.vx-open #tabbar button.on:not(#tabVoix){color:#5c7366}
+body.vx-open #tabbar button.on:not(#tabVoix)::after{display:none}
 #voixSheet .shBody{overflow-y:auto}
 #voixSheet .shBody>*{flex:0 0 auto}
 #voixSheet .vx-card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;color:#0b2d1b}

@@ -1,5 +1,5 @@
 /* =========================================================
-   SwingUp — mode vocal et vent (bêta 8, version 2, français).
+   SwingUp — mode vocal et vent (bêta 8, version 3, français).
    S'appuie sur le moteur de la page : S, measure, pickClub, elevations,
    uR… via window.__moteur, plus Store, LANG et toast. Rien ne quitte le téléphone côté micro.
    ========================================================= */
@@ -74,7 +74,7 @@ const INFOS = [["dist", "Distance au centre", 1], ["bords", "Avant et arrière d
                ["club", "Club conseillé", 1], ["vent", "Vent", 1], ["raf", "Bourrasques", 1]];
 const NB = 5, PHRASE = "Je prends un fer sept, la balle est dans le bunker, à gauche du green.";
 let choix = Object.assign(Object.fromEntries(INFOS.map(i => [i[0], !!i[2]])), lire("voix.infos", {}));
-let appris = lire("voix.v2", null), sens = lire("voix.sens", 0), journal = [];
+let appris = lire("voix.v3", null), sens = lire("voix.sens", 0), journal = [];
 const noter = t => { journal.unshift(new Date().toLocaleTimeString("fr-FR", { hour:"2-digit", minute:"2-digit" }) + "  " + t); journal.length = Math.min(journal.length, 12); if (g("vxLog")) g("vxLog").textContent = journal.join("\n"); };
 
 /* ---------- nombres et commandes ---------- */
@@ -275,7 +275,7 @@ async function finir(t){
   try{ r = await repondre(c); }catch(err){ console.error(err); r = { dit:"Désolé, une erreur est survenue." }; }
   if (!actif) return;
   const p = eveil.retenir();
-  if (p){ appris.jeux.forEach((j, i) => { if (eveil.J[i].plus.length) j.plus = eveil.J[i].plus.map(SwingEveil.ranger); }); ecrire("voix.v2", appris); }
+  if (p){ appris.jeux.forEach((j, i) => { if (eveil.J[i].plus.length) j.plus = eveil.J[i].plus.map(SwingEveil.ranger); }); ecrire("voix.v3", appris); }
   noter("« " + t + " » : " + r.dit);
   montrer(r.dit);
   await parler(r.dit); await pause(250);
@@ -360,7 +360,7 @@ document.addEventListener("visibilitychange", async () => {
 const sh = document.createElement("section");
 sh.id = "voixSheet"; sh.className = "sheet"; sh.setAttribute("aria-hidden", "true");
 sh.innerHTML = '<div class="shTop"><button class="shBack" id="vxBack" type="button">Retour</button><h2>Mode vocal</h2></div><div class="shBody">'
-  + '<p class="flabel">1. Ta voix</p><div class="vx-card"><p id="vxTxt"></p><div class="vx-dots" id="vxDots"></div><div class="vx-niv" id="vxNiv" hidden><i></i></div><div class="vx-row"><button class="btn btn-primary" id="vxRec" type="button"></button><button class="btn btn-ghost" id="vxTest" type="button">Tester</button></div><p class="vx-msg" id="vxMsg"></p></div>'
+  + '<p class="flabel">1. Ta voix</p><div class="vx-card"><p id="vxTxt"></p><div class="vx-dots" id="vxDots"></div><div class="vx-niv" id="vxNiv" hidden><i></i></div><div class="vx-row"><button class="btn btn-primary" id="vxRec" type="button"></button><button class="btn btn-ghost" id="vxTest" type="button">Tester</button></div><div class="vx-row vx-sous"><button class="btn btn-ghost" id="vxPlay" type="button" hidden>Réécouter</button><button class="btn btn-ghost" id="vxRedo" type="button" hidden>Refaire</button></div><p class="vx-msg" id="vxMsg"></p></div>'
   + '<button class="btn btn-primary" id="vxGo" type="button">Activer le mode vocal</button><p class="vx-msg" id="vxMsg2"></p>'
   + '<p class="flabel">2. Infos données à la demande</p>' + INFOS.map(i => '<div class="swrow"><b>' + i[1] + '</b><span class="tg"><input type="checkbox" aria-label="' + i[1] + '" data-i="' + i[0] + '"><i></i></span></div>').join("")
   + '<p class="flabel">3. Sensibilité au mot « SwingUp »</p><div class="segrow" id="vxSens"><button type="button" data-s="-1">Stricte</button><button type="button" data-s="0">Normale</button><button type="button" data-s="1">Souple</button></div>'
@@ -368,63 +368,88 @@ sh.innerHTML = '<div class="shTop"><button class="shBack" id="vxBack" type="butt
   + '<p class="flabel">Derniers échanges</p><div class="vx-card"><p class="vx-log" id="vxLog">Rien pour l\'instant.</p></div></div>';
 (g("setSheet").parentNode || document.body).insertBefore(sh, g("setSheet"));
 let occupe = false, essai = false;
-function feuille(on){ if (!on && essai) finTest(""); sh.classList.toggle("on", on); sh.setAttribute("aria-hidden", String(!on)); if (on) peindre(); else if (!actif && !occupe) fermerMicro(); }
-let prises = 0;
-function peindre(rec){
-  const fait = !!appris && !rec, n = rec ? prises : fait ? NB : 0;
-  g("vxTxt").textContent = rec ? "" : fait ? "Ton « SwingUp » est enregistré. Il reste sur ce téléphone." : "Appuie une fois, puis dis « SwingUp » " + NB + " fois, à ton rythme, avec une pause entre chaque. Tiens le téléphone comme pour lire l'écran.";
-  g("vxTxt").style.display = rec ? "none" : "";
-  g("vxDots").innerHTML = Array.from({ length:NB }, (_, i) => '<i class="' + (i < n ? "ok" : rec && i === n ? "rec" : "") + '"></i>').join("");
-  g("vxNiv").hidden = !rec && !essai;
-  g("vxRec").textContent = rec ? "Annuler" : fait ? "Recommencer" : "Enregistrer ma voix";
+function feuille(on){ if (!on && essai) finTest(""); if (!on && occupe && etape) annuler = true; document.body.classList.toggle("vx-open", on); if (g("tabVoix")) g("tabVoix").classList.toggle("on", on); sh.classList.toggle("on", on); sh.setAttribute("aria-hidden", String(!on)); if (on) peindre(); else if (!actif && !occupe) fermerMicro(); }
+function peindre(){
+  const fait = !!appris, n = fait ? NB : prisesSon.length, enCours = !!etape;
+  g("vxTxt").textContent = fait ? "Ton « SwingUp » est enregistré. Il reste sur ce téléphone."
+    : n === 0 ? NB + " prises, une par une. Pour chacune : touche le bouton, attends la vibration, dis « SwingUp ». Tu réentends ensuite ce qui a été gardé. Mets le son et reste au calme."
+    : n < NB ? "Prise " + n + " sur " + NB + " enregistrée." : "Lis maintenant une phrase normale, pour que l'app ne la confonde pas avec « SwingUp ».";
+  g("vxDots").innerHTML = Array.from({ length:NB }, (_, i) => '<i class="' + (i < n ? "ok" : enCours && i === n ? "rec" : "") + '"></i>').join("");
+  g("vxNiv").hidden = !enCours && !essai;
+  g("vxRec").textContent = enCours ? "Arrêter" : fait ? "Recommencer" : n === 0 ? "Enregistrer la prise 1" : n < NB ? "Prise " + (n + 1) : "Lire la phrase";
+  g("vxRedo").hidden = fait || enCours || !n; g("vxPlay").hidden = g("vxRedo").hidden;
   g("vxTest").style.display = fait ? "" : "none"; g("vxTest").textContent = essai ? "Arrêter" : "Tester";
   g("vxGo").disabled = !fait;
   sh.querySelectorAll("[data-i]").forEach(c => { c.checked = !!choix[c.dataset.i]; });
   sh.querySelectorAll("[data-s]").forEach(b => b.classList.toggle("on", +b.dataset.s === sens));
 }
 const niveau = f => { const i = g("vxNiv").firstChild; i.style.width = Math.round(f * 100) + "%"; i.classList.toggle("ok", f > .3); };
-let annuler = false;
-/* Un seul appui : l'app repère chaque « SwingUp » toute seule. */
+let annuler = false, prisesSon = [], etape = "";
+const REFUS = {
+  bruit:"Ce n'était pas une voix, seulement un bruit.",
+  faible:"Trop faible par rapport au bruit autour. Rapproche le téléphone.",
+  court:"Trop court. Dis bien les deux syllabes : « Swing-Up ».",
+  long:"Trop long. Dis seulement « SwingUp ».",
+  different:"Ça ne ressemble pas à tes autres prises.",
+  rien:"Je n'ai rien entendu. Touche le bouton, attends le signal, puis parle."
+};
+/* Le joueur réentend exactement ce que l'app a gardé. */
+async function ecouterPrise(o){
+  if (!o) return;
+  await ouvrirMicro();
+  let max = .01; for (const v of o.son) max = Math.max(max, Math.abs(v));
+  const b = ctx.createBuffer(1, o.son.length, 16000), c = b.getChannelData(0);
+  for (let i = 0; i < c.length; i++) c[i] = o.son[i] * Math.min(12, .9 / max);
+  const src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.start();
+  await pause(o.son.length / 16 + 150);
+}
+/* Une prise à la fois : on appuie, on attend le signal, on dit le mot. */
+async function prise(){
+  const msg = g("vxMsg"), d = new SwingEveil.Decoupeur(); let trouve = null, refus = "";
+  etape = "prepare"; peindre(); msg.textContent = "Chut… je mesure le bruit autour.";
+  surSon = x => { d.ajouter(x); niveau(d.force); };
+  await pause(900); if (annuler) return;
+  etape = "parle"; peindre(); msg.textContent = "Dis « SwingUp » maintenant";
+  try{ navigator.vibrate && navigator.vibrate(60); }catch(e){}
+  surSon = x => {
+    const q = d.ajouter(x); niveau(d.force);
+    if (!q || trouve) return;
+    const r = q.son ? SwingEveil.juger(q, prisesSon) : q.court ? "court" : "long";
+    /* Un bruit avant le mot ne fait pas échouer la prise : on continue d'attendre. */
+    if (r) refus = r; else trouve = q;
+  };
+  for (let i = 0; i < 50 && !trouve && !annuler; i++) await pause(100);
+  surSon = null; if (annuler) return;
+  if (!trouve){ msg.textContent = REFUS[refus || "rien"]; return; }
+  prisesSon.push(trouve); etape = "ecoute"; peindre();
+  msg.textContent = "Voici ce que j'ai retenu…";
+  await ecouterPrise(trouve);
+  msg.textContent = prisesSon.length < NB
+    ? "Si tu as bien entendu « SwingUp », passe à la suivante. Sinon, refais-la."
+    : "Les " + NB + " prises sont là. Dernière étape : une phrase à lire.";
+}
+async function phrase(){
+  const msg = g("vxMsg"), d = new SwingEveil.Decoupeur(), p = []; let parle = 0, silence = 0;
+  etape = "phrase"; peindre(); msg.textContent = "Lis à voix haute : « " + PHRASE + " »";
+  surSon = x => { d.ajouter(x); niveau(d.force); p.push(x); if (d.force > .25){ parle++; silence = 0; } else silence++; };
+  for (let i = 0; i < 100 && !annuler && !(parle > 15 && silence > 14); i++) await pause(100);
+  surSon = null; if (annuler) return;
+  msg.textContent = "Réglage en cours…"; await pause(60);
+  const x = new Float32Array(p.length * 1600); p.forEach((b, i) => x.set(b, i * 1600));
+  appris = SwingEveil.apprendre(prisesSon, parle > 10 ? x : null); ecrire("voix.v3", appris); prisesSon = [];
+  msg.textContent = "Terminé. Touche « Tester ».";
+}
+/* Bouton principal : prise suivante, puis la phrase. */
 async function enregistrer(){
   if (occupe){ annuler = true; return; } if (essai) finTest("");
-  occupe = true; annuler = false; prises = 0; const msg = g("vxMsg"), l = []; let max = 0;
-  msg.textContent = "Ouverture du micro…"; peindre(true);
-  try{
-    await ouvrirMicro();
-    const d = new SwingEveil.Decoupeur(); let info = "";
-    surSon = b => {
-      const q = d.ajouter(b); niveau(d.force); max = Math.max(max, d.force);
-      if (!q || l.length >= NB) return;
-      if (q.son){ l.push(q); prises = l.length; info = ""; peindre(true); try{ navigator.vibrate && navigator.vibrate(40); }catch(e){} }
-      else info = q.court ? "Trop court. Dis-le un peu plus nettement." : "Trop long. Dis seulement « SwingUp », puis fais une pause.";
-    };
-    msg.textContent = "Silence une seconde…"; await pause(1100);
-    const t0 = Date.now(); let bouge = t0, vus = 0;
-    while (l.length < NB && !annuler && Date.now() - t0 < 60000){
-      if (l.length !== vus){ vus = l.length; bouge = Date.now(); }
-      msg.textContent = info || (Date.now() - bouge > 8000 ? "Je n'entends pas bien. Rapproche le téléphone ou parle plus fort." : l.length ? "C'est bon. Encore " + (NB - l.length) + "." : "Dis « SwingUp »");
-      await pause(150);
-    }
-    if (annuler){ msg.textContent = "Enregistrement annulé."; }
-    else if (l.length < 4) msg.textContent = max < .25 ? "Le micro ne capte presque rien. Vérifie qu'il n'est pas couvert et que l'autorisation est donnée." : "Pas assez de prises exploitables. Réessaie dans un endroit plus calme : l'app s'adapte ensuite au vent.";
-    else {
-      /* Parole ordinaire : sert à ne pas confondre une conversation avec le mot. */
-      msg.textContent = "Parfait. Maintenant, lis à voix haute : « " + PHRASE + " »";
-      const p = []; let parle = 0, silence = 0; await pause(300);
-      surSon = b => { d.ajouter(b); niveau(d.force); p.push(b); if (d.force > .25){ parle++; silence = 0; } else silence++; };
-      for (let i = 0; i < 100 && !annuler && !(parle > 15 && silence > 14); i++) await pause(100);
-      surSon = null;
-      if (annuler) msg.textContent = "Enregistrement annulé.";
-      else {
-        msg.textContent = "Réglage en cours…"; await pause(60);
-        const x = new Float32Array(p.length * 1600); p.forEach((b, i) => x.set(b, i * 1600));
-        appris = SwingEveil.apprendre(l, parle > 10 ? x : null); ecrire("voix.v2", appris);
-        const j = appris.jeux[0];
-        msg.textContent = j.autre && j.autre < j.intra * 1.08 ? "Enregistré, mais tes prises varient beaucoup. Teste, et recommence si besoin." : "Terminé. Tu peux tester, puis activer le mode vocal.";
-      }
-    }
-  }catch(e){ console.error(e); msg.textContent = errMicro(e); }
-  surSon = null; occupe = false; peindre(); fermerMicro();
+  if (appris){ appris = null; prisesSon = []; ecrire("voix.v3", null); g("vxMsg").textContent = ""; peindre(); return; }
+  await tache(() => prisesSon.length < NB ? prise() : phrase());
+}
+async function tache(f){
+  occupe = true; annuler = false;
+  try{ await ouvrirMicro(); await f(); }catch(e){ console.error(e); g("vxMsg").textContent = errMicro(e); }
+  if (annuler) g("vxMsg").textContent = "Arrêté.";
+  surSon = null; occupe = false; etape = ""; peindre(); if (!essai && !actif) fermerMicro();
 }
 function finTest(t){ essai = false; surSon = null; g("vxMsg").textContent = t; peindre(); }
 async function tester(){
@@ -433,8 +458,9 @@ async function tester(){
   essai = true; peindre(); let n = 0, pire = 1e9, quand = 0; const ev = new SwingEveil.Eveil(appris, sens), d = new SwingEveil.Decoupeur(), msg = g("vxMsg");
   msg.textContent = "Dis « SwingUp », puis parle normalement : il ne doit réagir qu'au mot.";
   surSon = b => {
-    d.ajouter(b); niveau(d.force);
+    d.ajouter(b); niveau(d.force); ev.motif = 0;
     if (ev.ecouter(b)){ n++; msg.textContent = "« SwingUp » reconnu (" + n + ")"; pire = 1e9; quand = Date.now(); return; }
+    if (ev.motif && Date.now() - quand > 1500){ msg.textContent = "Son ignoré : " + ev.motif + "."; return; }
     /* De justesse : on le dit, pour savoir s'il faut assouplir. */
     if (ev.dernier < 1.25 && Date.now() - quand > 1500){ pire = Math.min(pire, ev.dernier); }
     else if (pire < 1e8){ msg.textContent = "Presque (il manque " + Math.max(1, Math.round((pire - 1) * 100)) + " %). " + (sens < 1 ? "Essaie « Souple » si ça se répète." : "Recommence l'enregistrement si ça se répète."); pire = 1e9; }
@@ -442,17 +468,20 @@ async function tester(){
 }
 g("vxBack").addEventListener("click", () => feuille(false));
 g("vxRec").addEventListener("click", enregistrer);
+g("vxPlay").addEventListener("click", () => { if (!occupe) tache(() => ecouterPrise(prisesSon[prisesSon.length - 1])); });
+g("vxRedo").addEventListener("click", () => { if (occupe) return; prisesSon.pop(); tache(prise); });
 g("vxTest").addEventListener("click", tester);
 g("vxGo").addEventListener("click", () => { if (essai) finTest(""); entrer(); });
 sh.addEventListener("change", e => { const k = e.target.dataset.i; if (k){ choix[k] = e.target.checked; ecrire("voix.infos", choix); } });
 g("vxSens").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; sens = +b.dataset.s; ecrire("voix.sens", sens); if (essai) finTest(""); peindre(); });
-g("tabbar").addEventListener("click", () => feuille(false));
+g("tabbar").addEventListener("click", e => { if (!e.target.closest("#tabVoix")) feuille(false); });
 
 const bt = document.createElement("button");
-bt.className = "tool t-nav"; bt.id = "bVoix"; bt.type = "button"; bt.title = "Mode vocal";
-bt.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><span>VOIX</span>';
-bt.addEventListener("click", () => feuille(true));
-g("bRot").parentNode.insertBefore(bt, g("bRot"));
+bt.id = "tabVoix"; bt.type = "button";
+bt.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/></svg><span>Voix</span>';
+/* On revient d'abord à la carte : sac, score ou réglages se ferment. */
+bt.addEventListener("click", () => { g("tabMap").click(); setTimeout(() => feuille(true), 90); });
+g("tabbar").insertBefore(bt, g("tabSac"));
 peindre();
 window.__voix = { comprendre, repondre, entrer, quitter, get etat(){ return etat; }, get journal(){ return journal; }, get eveil(){ return eveil; } };
 })();
