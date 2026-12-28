@@ -240,7 +240,7 @@ class Eveil {
     /* Jeu enregistré dans l'ambiance la plus proche de celle du moment. */
     const ecartBruit = rang(this.t.slice(-60).map(f => f.e), .7) - this.fond;
     let J = this.J[0]; for (const j of this.J) if (Math.abs(j.db - ecartBruit) < Math.abs(J.db - ecartBruit)) J = j;
-    let nb = 0, best = 1e9, LB = 0, motif = 0;
+    let nb = 0, best = 1e9, LB = 0, motif = 0, somme = 0;
     for (const m of J.M.concat(J.plus || [])){
       let b = 1e9;
       for (const r of [.75, .88, 1, 1.15, 1.32]){
@@ -250,13 +250,18 @@ class Eveil {
         if (d < best){ best = d; LB = L; }
       }
       if (b < J.seuil * 1.12) nb++;
+      if (somme !== null) somme += b;
+      if (m === J.M[J.M.length - 1]){ var moyen = somme / J.M.length; somme = null; }
     }
     /* Ressembler ne suffit pas : il faut aussi que ce soit une voix, nette,
        qui sort du bruit et qui vient après un court silence. */
     if (LB && best < J.seuil * 1.3) motif = this.refus(N - LB, N);
     if (motif){ this.motif = motif; return false; }
     this.jeu = J; this.dernier = best / (this.mesure ? 1 : J.seuil); this.meilleur = Math.min(this.meilleur, this.dernier);
-    const oui = !this.mesure && best < J.seuil && nb >= 2;
+    /* En moyenne, le son doit aussi ressembler aux prises du joueur, pas seulement à la plus proche :
+       c'est ce qui écarte la plupart des bruits et des mots voisins. */
+    if (!this.mesure) this.dernier = Math.max(this.dernier, moyen / J.seuil);
+    const oui = !this.mesure && best < J.seuil && moyen < J.seuil && nb >= 2;
     if (oui) this.dernierOk = this.dernier;
     if (oui) this.vu = { jeu:J, trait:traits(this.t, N - LB, N) };
     return oui;
