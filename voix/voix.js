@@ -1,0 +1,424 @@
+/* =========================================================
+   SwingUp — mode vocal et vent (bêta 8, français).
+   S'appuie sur le moteur de la page : S, measure, pickClub, elevations,
+   uR… via window.__moteur, plus Store, LANG et toast. Rien ne quitte le téléphone côté micro.
+   ========================================================= */
+(function(){
+"use strict";
+const { S, measure, pickClub, elevations, uR, refresh, sizeMap, veilleOn, unite } = window.__moteur;
+const g = id => document.getElementById(id);
+const base = new URL("voix/", location.href).href;
+const lire = (k, d) => { try{ const v = JSON.parse(Store.get(k)); return v == null ? d : v; }catch(e){ return d; } };
+const ecrire = (k, v) => { try{ Store.set(k, JSON.stringify(v)); }catch(e){} };
+const pause = ms => new Promise(r => setTimeout(r, ms));
+
+/* =================== VENT =================== */
+let vent = null, ventBusy = false, ventEssai = 0;
+const VENT_MS = 10 * 60 * 1000;
+const loin = (a, b, c, d) => Math.hypot((a - c) * 111320, (b - d) * 111320 * Math.cos(a * Math.PI / 180));
+async function majVent(force){
+  if (!S.pos || ventBusy) return;
+  const perime = !vent || Date.now() - vent.t > VENT_MS || loin(S.pos.lat, S.pos.lon, vent.lat, vent.lon) > 3000;
+  if (!force && (!perime || Date.now() - ventEssai < 60000)) return;
+  ventBusy = true; ventEssai = Date.now();
+  try{
+    const lat = S.pos.lat, lon = S.pos.lon, ac = new AbortController(), to = setTimeout(() => ac.abort(), 10000);
+    const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(2) + "&longitude=" + lon.toFixed(2)
+      + "&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kmh", { signal:ac.signal });
+    clearTimeout(to);
+    const c = (await r.json()).current;
+    if (c && Number.isFinite(c.wind_speed_10m) && Number.isFinite(c.wind_direction_10m))
+      vent = { v:c.wind_speed_10m, d:c.wind_direction_10m, r:c.wind_gusts_10m, lat, lon, t:Date.now() };
+  }catch(e){ console.warn("Vent indisponible :", e && e.message); }
+  ventBusy = false; peindreVent();
+}
+const mph = () => unite() === "yd";
+const vit = k => Math.round(mph() ? k / 1.609344 : k);
+const uVent = () => mph() ? "mph" : "km/h";
+/* Au-delà d'une heure, une valeur de vent ne vaut plus rien. */
+const ventOk = () => vent && Date.now() - vent.t < 3600000;
+const RAF = { fr:"Raf.", en:"Gusts", es:"Ráf.", de:"Böen" };
+const CARD = { fr:"NESO", en:"NESW", es:"NESO", de:"NOSW" };
+function peindreVent(){
+  const b = g("rose"); if (!b) return;
+  const ok = ventOk();
+  b.classList.toggle("vide", !ok);
+  b.classList.toggle("vieux", !!(ok && Date.now() - vent.t > 2 * VENT_MS));
+  b.querySelector(".rv").textContent = ok ? vit(vent.v) : "–";
+  b.querySelector(".ru").textContent = uVent();
+  if (!ok) return;
+  /* La direction météo dit d'où vient le vent ; la flèche montre où il va. */
+  b.querySelector(".rf").style.transform = "rotate(" + (vent.d + 180) + "deg)";
+  b.querySelector(".rl").textContent = Number.isFinite(vent.r) ? (RAF[LANG] || RAF.fr) + " " + vit(vent.r) : "";
+}
+(function creerRose(){
+  const b = document.createElement("button");
+  b.id = "rose"; b.type = "button"; b.className = "vide"; b.setAttribute("aria-label", "Vent");
+  const L = CARD[LANG] || CARD.fr;
+  const tics = Array.from({ length:16 }, (_, i) => '<path d="M50 5v' + (i % 4 ? 4 : 0) + '" transform="rotate(' + i * 22.5 + ' 50 50)"/>').join("");
+  const txt = [[50, 13], [88, 50.5], [50, 88], [12, 50.5]].map((p, i) =>
+    '<text x="' + p[0] + '" y="' + p[1] + '" font-size="11" font-weight="800" fill="' + (i ? "#cfe0d3" : "#c4e538") + '" text-anchor="middle" dominant-baseline="central">' + L[i] + '</text>').join("");
+  b.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="rgba(4,25,14,.88)"/>'
+    + '<g class="rg"><g stroke="#8fb39b" stroke-width="1.6" stroke-linecap="round">' + tics + '</g>' + txt
+    + '<g class="rf"><path d="M50 19 L58 34 L50 30 L42 34 Z" fill="#c4e538"/><path d="M50 70v11" stroke="#c4e538" stroke-width="3.4" stroke-linecap="round"/></g></g>'
+    + '<circle cx="50" cy="50" r="19" fill="#041a0e"/>'
+    + '<text class="rv" x="50" y="47" font-size="19" font-weight="800" fill="#fff" text-anchor="middle" dominant-baseline="central">–</text>'
+    + '<text class="ru" x="50" y="61" font-size="7.5" font-weight="600" fill="#cfe0d3" text-anchor="middle" dominant-baseline="central">km/h</text></svg><span class="rl"></span>';
+  b.addEventListener("click", () => majVent(true));
+  g("map").appendChild(b);
+})();
+setInterval(() => { majVent(false); peindreVent(); }, 3000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") majVent(false); });
+
+/* =================== MODE VOCAL (français) =================== */
+if (LANG !== "fr") return;
+
+const INFOS = [["dist", "Distance au centre", 1], ["bords", "Avant et arrière du green", 0], ["deniv", "Dénivelé", 1],
+               ["club", "Club conseillé", 1], ["vent", "Vent", 1], ["raf", "Bourrasques", 1]];
+const NB = 4;
+let choix = Object.assign(Object.fromEntries(INFOS.map(i => [i[0], !!i[2]])), lire("voix.infos", {}));
+let mots = lire("voix.mots", []), sens = lire("voix.sens", 0), journal = [];
+const noter = t => { journal.unshift(new Date().toLocaleTimeString("fr-FR", { hour:"2-digit", minute:"2-digit" }) + "  " + t); journal.length = Math.min(journal.length, 12); if (g("vxLog")) g("vxLog").textContent = journal.join("\n"); };
+
+/* ---------- nombres et commandes ---------- */
+const NOMBRES = "un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit".split(" ");
+const MOTS = ["trou", "numéro", "distance", "combien", "mètres", "club", "vent", "rafales", "bourrasques", "dénivelé", "pente",
+  "avant", "arrière", "centre", "green", "quel", "quelle", "est", "suis-je", "je", "suis", "jouer", "dois", "à", "de", "du", "le", "la", "les", "et", "au", "donne-moi"];
+const GRAMMAIRE = JSON.stringify(MOTS.concat(NOMBRES, ["[unk]"]));
+/* seul : l'app vient de demander un numéro, un nombre nu suffit. */
+function comprendre(texte, seul){
+  const w = texte.replace(/dix sept/g, "dix-sept").replace(/dix huit/g, "dix-huit").split(/\s+/).filter(Boolean);
+  const num = m => NOMBRES.indexOf(m) + 1;
+  let trou = 0;
+  for (let i = 0; i < w.length && !trou; i++) if (w[i] === "trou" || w[i] === "numéro")
+    for (let j = i + 1; j <= i + 2 && j < w.length && !trou; j++) trou = num(w[j]);
+  const a = (...m) => m.some(x => w.includes(x));
+  const q = { dist:a("distance", "combien", "mètres"), bords:a("avant", "arrière"), deniv:a("dénivelé", "pente"), club:a("club"), vent:a("vent"), raf:a("rafales", "bourrasques") };
+  const demande = Object.keys(q).filter(k => q[k]);
+  if (!trou && (seul || demande.length) && w.length) trou = num(w[w.length - 1]);
+  if (!trou && !demande.length) return null;
+  return { trou, demande };
+}
+
+const INDICES = { dist:/distan|combien|mètre/, bords:/avant|arrière|derrière/, deniv:/niv|pente/, club:/clu|quel/, vent:/van|ven/, raf:/raf|bour/, trou:/tr[oe]|tou|gros|num|n°/ };
+function confirmer(c, texteLibre, seul){
+  if (!c) return null;
+  const d = c.demande.filter(k => INDICES[k].test(texteLibre)), ok = d.length || (c.trou && (seul || INDICES.trou.test(texteLibre)));
+  /* Un numéro entendu n'est jamais abandonné : mieux vaut se taire que répondre pour un autre trou. */
+  return ok ? { trou:c.trou, demande:c.trou ? c.demande : d } : null;
+}
+
+/* ---------- réponse ---------- */
+const numTrou = n => { const m = /(?:trou|hole|hoyo|loch|green|n°)\s*(\d{1,2})\b/i.exec(n || "") || /^\s*(\d{1,2})\s*$/.exec(n || ""); return m ? +m[1] : 0; };
+const uDit = () => unite() === "yd" ? "yards" : "mètres";
+function phraseVent(axe, rafales, vitesse){
+  if (!ventOk()) return "vent indisponible";
+  const p = [];
+  if (vitesse){
+    let s = "vent " + vit(vent.v) + (mph() ? " miles" : " kilomètres") + " heure";
+    if (vit(vent.v) < 3) s = "vent presque nul";
+    else if (axe != null){
+      const r = ((vent.d - axe) % 360 + 540) % 360 - 180, a = Math.abs(r);
+      s += a < 30 ? ", de face" : a > 150 ? ", dans le dos" : (a < 60 ? ", trois quarts face" : a > 120 ? ", trois quarts dos" : ", de travers") + (r > 0 ? ", venant de droite" : ", venant de gauche");
+    }
+    p.push(s);
+  }
+  if (rafales && Number.isFinite(vent.r)) p.push("rafales " + vit(vent.r));
+  return p.join(", ");
+}
+async function denivele(m){
+  const c = m.ll(m.centre);
+  const z = await Promise.race([elevations([[S.pos.lat, S.pos.lon], c]).catch(() => null), pause(2500)]);
+  return z && z[0] != null && z[1] != null ? z[1] - z[0] : null;
+}
+async function repondre(cmd){
+  const d = cmd.demande, ventSeul = d.length && d.every(k => k === "vent" || k === "raf");
+  if (!S.pos) return { dit:"Je n'ai pas encore de position GPS." };
+  let cible = null;
+  if (cmd.trou){
+    const l = S.greens.filter(x => numTrou(x.name) === cmd.trou).map(x => ({ x, m:measure(x, S.pos) })).filter(o => o.m && o.m.centre.d < 3000).sort((a, b) => a.m.centre.d - b.m.centre.d);
+    if (!l.length) return { dit:"Le trou " + cmd.trou + " n'est pas enregistré sur ce parcours." };
+    cible = l[0].x; S.sel = cible; S.zTgt = null; refresh();
+  } else cible = S.sel;
+  if (!cible){
+    if (ventSeul){ await majVent(false); return { dit:phraseVent(null, d.includes("raf") || choix.raf, true) }; }
+    return { dit:"Quel numéro de trou ?", suite:d };
+  }
+  /* « Distance » ou « trou 4 » : les infos cochées dans le menu.
+     Une question précise (« quel club ») : seulement ce qui est demandé. */
+  const menu = !d.length || d.includes("dist"), veut = k => menu ? choix[k] || d.includes(k) : d.includes(k);
+  const m = measure(cible, S.pos), compet = g("compet").classList.contains("on");
+  if (!m) return { dit:"Ce green est mal tracé." };
+  const milieu = (m.front.d + m.back.d) / 2, but = S.target === "front" ? m.front.d : S.target === "back" ? m.back.d : milieu;
+  const n = numTrou(cible.name), p = [n ? "trou " + n : cible.name];
+  const dist = veut("dist") || (menu && d.length);
+  let dz = null;
+  if (!compet && (dist || veut("deniv") || veut("club"))) dz = await denivele(m);
+  /* L'écran affiche la distance dénivelé compris : on dit les deux. */
+  if (dist) p.push(uR(milieu) + " " + uDit() + (dz != null && uR(milieu + dz) !== uR(milieu) ? ", joue " + uR(milieu + dz) : ""));
+  if (veut("bords")) p.push("avant " + uR(m.front.d) + ", arrière " + uR(m.back.d));
+  if (veut("deniv")) p.push(compet ? "dénivelé coupé en mode compétition" : dz == null ? "dénivelé indisponible"
+    : Math.abs(dz) < 1 ? "terrain plat" : uR(Math.abs(dz)) + " " + uDit() + (dz > 0 ? " en montée" : " en descente"));
+  if (veut("club")){
+    const c = pickClub(but + (dz || 0));
+    p.push(!c ? "sac vide" : c.short ? "hors de portée, " + c.club.n + " au maximum" : c.club.n);
+  }
+  if (veut("vent") || veut("raf")){ await Promise.race([majVent(false), pause(2500)]); p.push(phraseVent(m.axis, veut("raf"), veut("vent"))); }
+  if (S.acc > 20) p.push("attention, GPS imprécis");
+  const dit = p.filter(Boolean).join(". ") + ".";
+  return { dit:dit.charAt(0).toUpperCase() + dit.slice(1) };
+}
+
+/* ---------- parole et signaux ---------- */
+let voixFr = null;
+const choisirVoix = () => { try{ const v = speechSynthesis.getVoices().filter(x => /^fr/i.test(x.lang)); voixFr = v.find(x => x.localService && /fr.FR/i.test(x.lang)) || v.find(x => x.localService) || v[0] || null; }catch(e){} };
+if ("speechSynthesis" in window){ choisirVoix(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", choisirVoix); }
+function parler(t){
+  return new Promise(fin => {
+    if (!("speechSynthesis" in window)) return fin();
+    const u = new SpeechSynthesisUtterance(t); u.lang = "fr-FR"; if (voixFr) u.voice = voixFr;
+    /* Certains téléphones n'envoient jamais « end ». */
+    const to = setTimeout(fini, 2500 + t.length * 110); let vu = false;
+    function fini(){ if (vu) return; vu = true; clearTimeout(to); fin(); }
+    u.onend = fini; u.onerror = fini;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  });
+}
+function bip(f, ms){
+  if (!ctx) return; const o = ctx.createOscillator(), v = ctx.createGain(), t = ctx.currentTime;
+  o.frequency.value = f; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.35, t + .015); v.gain.linearRampToValueAtTime(0, t + ms / 1000);
+  o.connect(v).connect(ctx.destination); o.start(t); o.stop(t + ms / 1000 + .02);
+}
+
+/* ---------- micro ---------- */
+let ctx = null, flux = null, noeud = null, surSon = null;
+const WORKLET = 'class C extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1600);this.n=0}process(i){const x=i[0][0];if(x)for(let k=0;k<x.length;k++){this.b[this.n++]=x[k];if(this.n===1600){this.port.postMessage(this.b.slice());this.n=0}}return true}}registerProcessor("capte",C)';
+async function ouvrirMicro(){
+  if (flux && ctx && ctx.state !== "closed" && flux.getTracks().every(t => t.readyState === "live")){ await ctx.resume(); return; }
+  fermerMicro();
+  /* echoCancellation coupé : sur Android il bascule le téléphone en mode appel. */
+  const f = await navigator.mediaDevices.getUserMedia({ audio:{ channelCount:1, echoCancellation:false, noiseSuppression:true, autoGainControl:true } });
+  flux = f; ctx = new AudioContext({ sampleRate:16000 });
+  const u = URL.createObjectURL(new Blob([WORKLET], { type:"text/javascript" }));
+  await ctx.audioWorklet.addModule(u); URL.revokeObjectURL(u);
+  noeud = new AudioWorkletNode(ctx, "capte", { numberOfInputs:1, numberOfOutputs:0 });
+  noeud.port.onmessage = e => { if (surSon) surSon(e.data); };
+  ctx.createMediaStreamSource(f).connect(noeud);
+  await ctx.resume();
+}
+function fermerMicro(){
+  surSon = null;
+  if (flux) flux.getTracks().forEach(t => t.stop());
+  if (ctx) ctx.close().catch(() => {});
+  flux = ctx = noeud = null;
+}
+const errMicro = e => e && (e.name === "NotAllowedError" || e.name === "SecurityError") ? "Micro refusé : autorise-le dans les réglages du navigateur." : "Micro indisponible.";
+
+/* ---------- moteur de reconnaissance ---------- */
+let modele = null, chargement = null, reco = null, libre = null;
+function script(u){ return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = u; s.onload = ok; s.onerror = () => ko(new Error("script")); document.head.appendChild(s); }); }
+function chargerMoteur(){
+  if (chargement) return chargement;
+  chargement = (async () => {
+    if (!window.Vosk) await script(base + "vosk.js");
+    modele = new window.Vosk.Model(base + "modele-fr.tar.gz", -1);
+    await new Promise((ok, ko) => { modele.on("load", m => m.result ? ok() : ko(new Error("modele"))); modele.on("error", e => ko(new Error(e.error || "modele"))); });
+    reco = new modele.KaldiRecognizer(16000, GRAMMAIRE);
+    /* Second avis, vocabulaire libre : la grammaire réduite force n'importe quelle
+       phrase à ressembler à une commande ; celui-ci sert à écarter les conversations. */
+    libre = new modele.KaldiRecognizer(16000);
+    const noterLibre = (t, fin) => { if (!ecoute || !t) return; ecoute.libre = ecoute.fixe + " " + t; if (fin) ecoute.fixe = ecoute.libre; };
+    libre.on("result", m => noterLibre((m.result && m.result.text) || "", true));
+    libre.on("partialresult", m => noterLibre((m.result && m.result.partial) || "", false));
+    reco.on("result", m => { if (surTexte) surTexte((m.result && m.result.text) || "", true); });
+    reco.on("partialresult", m => { if (surTexte) surTexte((m.result && m.result.partial) || "", false); });
+  })();
+  chargement.catch(() => { chargement = null; });
+  return chargement;
+}
+let surTexte = null;
+
+/* ---------- mode vocal ---------- */
+const nettoie = t => t.replace(/\[unk\]/g, " ").replace(/\s+/g, " ").trim();
+let actif = false, etat = "", eveil = null, tampon = [], ecoute = null;
+function commencerEcoute(seul, suite){
+  etat = "commande";
+  ecoute = { t:Date.now(), seul:!!seul, suite:suite || null, texte:"", change:Date.now(), bip:!!seul, libre:"", fixe:"" };
+  surTexte = (t, final) => {
+    if (etat !== "commande") return;
+    t = nettoie(t);
+    if (t !== ecoute.texte && t){ ecoute.texte = t; ecoute.change = Date.now(); }
+    if (final && t){ if (comprendre(t, ecoute.seul)) finir(t); else if (Date.now() - ecoute.t > 3500) finir(""); }
+  };
+  if (!seul) tampon.slice(-3).forEach(envoyer);
+}
+const envoyer = b => { reco.acceptWaveformFloat(b, 16000); libre.acceptWaveformFloat(b, 16000); };
+function battement(){
+  if (etat !== "commande") return;
+  const n = Date.now(), e = ecoute;
+  /* « SwingUp » seul : un petit signal invite à poser la question. */
+  if (!e.bip && !e.texte && n - e.t > 900){ e.bip = true; bip(880, 110); }
+  if (e.texte && n - e.change > 1000 && comprendre(e.texte, e.seul)) return finir(e.texte);
+  if (n - e.t > (e.texte ? 7000 : 5500)) finir(e.texte);
+}
+async function finir(t){
+  if (etat !== "commande") return;
+  etat = "reponse"; surTexte = null;
+  const e = ecoute; reco.retrieveFinalResult(); libre.retrieveFinalResult();
+  await pause(120);   /* laisse arriver la fin du second avis */
+  if (!actif) return;
+  const c = t && confirmer(comprendre(t, e.seul), e.libre, e.seul);
+  if (!c || (e.seul && !c.trou)){
+    noter("« " + (t || "rien") + " » / « " + e.libre.trim() + " » : pas de commande (écart " + eveil.dernier.toFixed(2) + ")");
+    return reprendre();
+  }
+  if (e.suite) c.demande = c.demande.concat(e.suite);
+  let r;
+  try{ r = await repondre(c); }catch(err){ console.error(err); r = { dit:"Désolé, une erreur est survenue." }; }
+  if (!actif) return;
+  noter("« " + t + " » : " + r.dit);
+  montrer(r.dit);
+  await parler(r.dit); await pause(250);
+  if (!actif) return;
+  if (r.suite){ bip(880, 110); await pause(200); commencerEcoute(true, r.suite); } else reprendre();
+}
+function reprendre(){ etat = "veille"; ecoute = null; tampon = []; eveil.vider(); eveil.meilleur = 1e9; }
+function son(b){
+  if (etat === "veille"){
+    tampon.push(b); if (tampon.length > 5) tampon.shift();
+    if (eveil.ecouter(b)) commencerEcoute(false);
+  } else if (etat === "commande") envoyer(b);
+}
+
+/* ---------- écran noir ---------- */
+const noir = document.createElement("div");
+noir.id = "voixNoir"; noir.hidden = true; noir.innerHTML = "<div><b></b><span></span></div>";
+document.body.appendChild(noir);
+const bloc = noir.firstChild, l1 = bloc.firstChild, l2 = bloc.lastChild;
+let vifT = 0, texteT = 0;
+const vif = ms => { noir.classList.add("vif"); clearTimeout(vifT); vifT = setTimeout(() => noir.classList.remove("vif"), ms); };
+/* Le texte change de place pour ne pas marquer l'écran. */
+const bouger = () => { bloc.style.top = (18 + Math.random() * 55) + "%"; };
+function repos(){ l1.textContent = "Mode vocal"; l2.textContent = "Glisse longuement vers le haut pour quitter"; }
+function montrer(t){ l1.textContent = t; l2.textContent = ""; vif(6000); clearTimeout(texteT); texteT = setTimeout(repos, 6000); }
+let doigt = null;
+noir.addEventListener("pointerdown", e => { e.preventDefault(); if (doigt && Date.now() - doigt.t < 1500){ doigt.multi = true; return; } doigt = { id:e.pointerId, x:e.clientX, y:e.clientY, t:Date.now() }; try{ noir.setPointerCapture(e.pointerId); }catch(_){} vif(1800); });
+noir.addEventListener("pointerup", e => {
+  const d = doigt; if (!d || d.id !== e.pointerId) return; doigt = null;
+  const dy = d.y - e.clientY, dx = Math.abs(e.clientX - d.x);
+  /* Long, assez droit et rapide : un frottement dans la poche ne suffit pas. */
+  if (!d.multi && dy > innerHeight * .35 && dx < dy * .5 && Date.now() - d.t < 1200) quitter();
+});
+noir.addEventListener("pointercancel", () => { doigt = null; });
+["click", "contextmenu", "touchmove"].forEach(n => noir.addEventListener(n, e => e.preventDefault(), { passive:false }));
+document.addEventListener("keydown", e => { if (actif && e.key === "Escape") quitter(); });
+/* Le geste retour ne doit ni quitter le mode vocal, ni fermer l'app. */
+window.addEventListener("popstate", e => { if (!actif) return; e.stopImmediatePropagation(); try{ history.pushState({ voix:1 }, ""); }catch(_){} }, true);
+
+let horloge = 0, deplace = 0, pleinAvant = false;
+async function entrer(){
+  if (actif || occupe || mots.length < NB) return;
+  occupe = true;
+  const m = g("vxMsg2"), go = g("vxGo"); go.disabled = true;
+  try{
+    parler(" ");   /* débloque la voix pendant l'appui */
+    m.textContent = "Autorisation du micro…"; await ouvrirMicro();
+    m.textContent = "Chargement du moteur vocal… (46 Mo la première fois, reste sur cette page)"; await chargerMoteur();
+    m.textContent = "";
+  }catch(e){
+    console.error("Mode vocal :", e); fermerMicro(); occupe = false; go.disabled = false;
+    m.textContent = e && /NotAllowed|Security|NotFound|NotReadable/.test(e.name) ? errMicro(e) : "Moteur vocal non chargé : vérifie la connexion et réessaie.";
+    return;
+  }
+  go.disabled = false;
+  eveil = new SwingEveil.Eveil(mots, sens); actif = true; occupe = false; feuille(false); surSon = son; reprendre();
+  noir.hidden = false; document.body.classList.add("voix-on"); repos(); bouger(); vif(4000);
+  try{ history.pushState({ voix:1 }, ""); }catch(e){}
+  pleinAvant = !!document.fullscreenElement;
+  if (!pleinAvant && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI:"hide" }).catch(() => {});
+  horloge = setInterval(battement, 150); deplace = setInterval(bouger, 30000);
+  veilleOn(); majVent(false);
+  etat = "reponse"; await parler("Mode vocal activé."); if (actif) reprendre();
+}
+function quitter(){
+  if (!actif) return;
+  actif = false; etat = ""; surTexte = null; clearInterval(horloge); clearInterval(deplace); clearTimeout(texteT);
+  try{ speechSynthesis.cancel(); }catch(e){}
+  fermerMicro(); noir.hidden = true; document.body.classList.remove("voix-on");
+  if (!pleinAvant && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  try{ if (history.state && history.state.voix) history.back(); }catch(e){}
+  setTimeout(() => { sizeMap(); refresh(); }, 350);
+}
+/* Bouton d'alimentation ou appel : on reprend l'écoute au retour. */
+document.addEventListener("visibilitychange", async () => {
+  if (!actif || document.visibilityState !== "visible") return;
+  try{ const avant = flux; await ouvrirMicro(); surSon = son; if (avant !== flux || etat !== "veille") reprendre(); }
+  catch(e){ console.error(e); quitter(); toast(errMicro(e)); }
+});
+
+/* ---------- réglages ---------- */
+const sh = document.createElement("section");
+sh.id = "voixSheet"; sh.className = "sheet"; sh.setAttribute("aria-hidden", "true");
+sh.innerHTML = '<div class="shTop"><button class="shBack" id="vxBack" type="button">Retour</button><h2>Mode vocal</h2></div><div class="shBody">'
+  + '<p class="flabel">1. Ta voix</p><div class="vx-card"><p id="vxTxt"></p><div class="vx-dots" id="vxDots"></div><div class="vx-row"><button class="btn btn-primary" id="vxRec" type="button"></button><button class="btn btn-ghost" id="vxTest" type="button">Tester</button></div><p class="vx-msg" id="vxMsg"></p></div>'
+  + '<button class="btn btn-primary" id="vxGo" type="button">Activer le mode vocal</button><p class="vx-msg" id="vxMsg2"></p>'
+  + '<p class="flabel">2. Infos données à la demande</p>' + INFOS.map(i => '<div class="swrow"><b>' + i[1] + '</b><span class="tg"><input type="checkbox" aria-label="' + i[1] + '" data-i="' + i[0] + '"><i></i></span></div>').join("")
+  + '<p class="flabel">3. Sensibilité au mot « SwingUp »</p><div class="segrow" id="vxSens"><button type="button" data-s="-1">Stricte</button><button type="button" data-s="0">Normale</button><button type="button" data-s="1">Souple</button></div>'
+  + '<p class="flabel">Exemples</p><div class="vx-card"><p style="margin:0">« SwingUp, à quelle distance suis-je du trou 4 ? »<br>« SwingUp, quel club ? »<br>« SwingUp, le vent. »</p></div>'
+  + '<p class="flabel">Derniers échanges</p><div class="vx-card"><p class="vx-log" id="vxLog">Rien pour l\'instant.</p></div></div>';
+(g("setSheet").parentNode || document.body).insertBefore(sh, g("setSheet"));
+let occupe = false, essai = false;
+function feuille(on){ if (!on && essai) finTest(""); sh.classList.toggle("on", on); sh.setAttribute("aria-hidden", String(!on)); if (on) peindre(); else if (!actif && !occupe) fermerMicro(); }
+function peindre(rec){
+  const n = mots.length, fait = n >= NB;
+  g("vxTxt").textContent = fait ? "Ton « SwingUp » est enregistré. Il reste sur ce téléphone." : "Appuie, attends le signal, puis dis « SwingUp » comme sur le parcours. " + NB + " fois en tout, de préférence dehors.";
+  g("vxDots").innerHTML = Array.from({ length:NB }, (_, i) => '<i class="' + (i < n ? "ok" : rec && i === n ? "rec" : "") + '"></i>').join("");
+  g("vxRec").textContent = fait ? "Recommencer" : "Enregistrer " + (n + 1) + "/" + NB;
+  g("vxTest").style.display = fait ? "" : "none"; g("vxTest").textContent = essai ? "Arrêter" : "Tester";
+  g("vxRec").disabled = !!rec; g("vxGo").disabled = !fait;
+  sh.querySelectorAll("[data-i]").forEach(c => { c.checked = !!choix[c.dataset.i]; });
+  sh.querySelectorAll("[data-s]").forEach(b => b.classList.toggle("on", +b.dataset.s === sens));
+}
+async function enregistrer(){
+  if (occupe) return; if (essai) finTest("");
+  if (mots.length >= NB){ mots = []; ecrire("voix.mots", mots); }
+  occupe = true; const msg = g("vxMsg"); msg.textContent = "Prépare-toi…"; peindre(true);
+  try{
+    await ouvrirMicro(); await pause(350); bip(880, 110); await pause(230);
+    msg.textContent = "Dis « SwingUp » maintenant"; const l = []; surSon = b => l.push(b);
+    await pause(2300); surSon = null;
+    const x = new Float32Array(l.length * 1600); l.forEach((b, i) => x.set(b, i * 1600));
+    const f = SwingEveil.apprendre(x);
+    if (!f) msg.textContent = "Je n'ai pas bien entendu. Recommence, un peu plus fort.";
+    else {
+      const e = mots.map(m => SwingEveil.ecart({ n:m.n, v:Float32Array.from(m.v) }, { n:f.n, v:Float32Array.from(f.v) }));
+      if (e.length && Math.min(...e) > 4.6) msg.textContent = "Trop différent des précédents. Recommence de la même façon.";
+      else { mots.push(f); ecrire("voix.mots", mots); msg.textContent = mots.length < NB ? "C'est bon." : "Terminé. Tu peux tester, puis activer le mode vocal."; }
+    }
+  }catch(e){ console.error(e); msg.textContent = errMicro(e); }
+  occupe = false; peindre(); if (!sh.classList.contains("on")) fermerMicro();
+}
+function finTest(t){ essai = false; surSon = null; g("vxMsg").textContent = t; peindre(); }
+async function tester(){
+  if (occupe) return; if (essai) return finTest("");
+  try{ await ouvrirMicro(); }catch(e){ g("vxMsg").textContent = errMicro(e); return; }
+  essai = true; peindre(); let n = 0; const ev = new SwingEveil.Eveil(mots, sens);
+  g("vxMsg").textContent = "Dis « SwingUp », puis parle normalement : il ne doit réagir qu'au mot.";
+  surSon = b => { if (ev.ecouter(b)) g("vxMsg").textContent = "« SwingUp » reconnu (" + (++n) + ")"; };
+}
+g("vxBack").addEventListener("click", () => feuille(false));
+g("vxRec").addEventListener("click", enregistrer);
+g("vxTest").addEventListener("click", tester);
+g("vxGo").addEventListener("click", () => { if (essai) finTest(""); entrer(); });
+sh.addEventListener("change", e => { const k = e.target.dataset.i; if (k){ choix[k] = e.target.checked; ecrire("voix.infos", choix); } });
+g("vxSens").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; sens = +b.dataset.s; ecrire("voix.sens", sens); if (essai) finTest(""); peindre(); });
+g("tabbar").addEventListener("click", () => feuille(false));
+
+const bt = document.createElement("button");
+bt.className = "tool t-nav"; bt.id = "bVoix"; bt.type = "button"; bt.title = "Mode vocal";
+bt.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><span>VOIX</span>';
+bt.addEventListener("click", () => feuille(true));
+g("bRot").parentNode.insertBefore(bt, g("bRot"));
+peindre();
+window.__voix = { comprendre, repondre, entrer, quitter, get etat(){ return etat; }, get journal(){ return journal; }, get eveil(){ return eveil; } };
+})();

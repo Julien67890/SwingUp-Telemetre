@@ -1,0 +1,34 @@
+#rose{position:absolute;left:8px;top:8px;z-index:640;width:78px;padding:0;border:0;background:none;cursor:pointer;font-family:'Outfit',sans-serif;text-align:center}
+#rose svg{display:block;width:78px;height:78px;filter:drop-shadow(0 3px 8px rgba(0,0,0,.35))}
+#rose .rg{transform-origin:50px 50px;transform:rotate(calc(var(--cr,0deg) * -1))}
+#rose .rf{transform-origin:50px 50px;transition:transform .6s}
+#rose .rl{display:inline-block;margin-top:3px;padding:3px 8px;border-radius:999px;background:rgba(4,25,14,.88);color:#fff;font-size:.66rem;font-weight:700;white-space:nowrap}
+#rose.vide .rf{display:none}#rose.vide .rl{display:none}
+#rose.vieux{opacity:.55}
+#zTot{top:122px!important}
+body.tuto-on #rose{display:none}
+#bVoix svg{display:block;margin:0 auto}
+#voixSheet .shBody{overflow-y:auto}
+#voixSheet .shBody>*{flex:0 0 auto}
+#voixSheet .vx-card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;color:#0b2d1b}
+#voixSheet .vx-card p{margin:0 0 10px;font-size:.86rem;line-height:1.45;color:#3d5548}
+#voixSheet .vx-dots{display:flex;gap:7px;margin:0 0 12px}
+#voixSheet .vx-dots i{flex:1;height:8px;border-radius:4px;background:#dfe6e0}
+#voixSheet .vx-dots i.ok{background:#2e7d4f}
+#voixSheet .vx-dots i.rec{background:#c9362c;animation:vxp .7s infinite alternate}
+@keyframes vxp{to{opacity:.35}}
+#voixSheet .vx-row{display:flex;gap:8px}
+#voixSheet .vx-row .btn{flex:1;margin:0}
+#voixSheet .vx-msg{margin:10px 0 0!important;font-weight:600;color:#0b2d1b!important}
+#voixSheet #vxGo{width:100%;margin:4px 0 14px}
+#voixSheet #vxGo:disabled{opacity:.45}
+#voixSheet .vx-log{font-size:.78rem;line-height:1.5;color:#3d5548;white-space:pre-line;margin:0}
+#voixNoir{position:fixed;inset:0;z-index:2147483000;background:#000;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;font-family:'Outfit',sans-serif}
+#voixNoir[hidden]{display:none}
+#voixNoir div{position:absolute;left:8%;right:8%;text-align:center;color:#4a4a4a;font-size:.95rem;line-height:1.5;transition:color .3s}
+#voixNoir div b{display:block;font-weight:600;margin-bottom:4px}
+#voixNoir.vif div{color:#d5d5d5}
+body.voix-on #app{visibility:hidden}
+#voixSheet .vx-msg:empty{display:none}
+#voixSheet #vxMsg2{margin:0 4px 14px!important;font-size:.86rem}
+#voixSheet #vxTest{background:#eef3ee;color:#073D25;border:1.5px solid #c9d6cc}
