@@ -18,16 +18,17 @@ const SIN = Float32Array.from({ length:NFFT / 2 }, (_, i) => -Math.sin(2 * Math.
 const REV = Uint16Array.from({ length:NFFT }, (_, i) => { let r = 0; for (let b = 0; b < 9; b++) if (i >> b & 1) r |= 1 << (8 - b); return r; });
 const re = new Float32Array(NFFT), im = new Float32Array(NFFT);
 
-/* Une trame de 25 ms -> { e: niveau en dB, c: 12 cepstres }. */
+/* Une trame de 25 ms -> { e: niveau en dB dans la bande de la voix, c: 12 cepstres }.
+   Mesuré hors des graves, où se concentre le vent. */
 function trame(x, o){
-  let s = 0, moy = 0;
+  let moy = 0;
   for (let i = 0; i < FEN; i++) moy += x[o + i];
   moy /= FEN;
   re.fill(0); im.fill(0);
   let p = x[o] - moy;
   for (let i = 0; i < FEN; i++){
     const v = x[o + i] - moy, w = v - .97 * p; p = v;
-    s += w * w; re[REV[i]] = w * HAM[i];
+    re[REV[i]] = w * HAM[i];
   }
   for (let n = 2; n <= NFFT; n <<= 1){
     const h = n >> 1, k = NFFT / n;
@@ -37,15 +38,16 @@ function trame(x, o){
       re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
     }
   }
-  const lm = new Float32Array(NMEL);
+  const lm = new Float32Array(NMEL); let voix = 0;
   for (let m = 0; m < NMEL; m++){
     const a = BORNES[m], b = BORNES[m + 1], c = BORNES[m + 2]; let t = 0;
     for (let k = Math.ceil(a); k <= c; k++) t += (re[k] * re[k] + im[k] * im[k]) * (k < b ? (k - a) / (b - a) : (c - k) / (c - b));
     lm[m] = Math.log(t + 1e-5);
+    if (m >= 2 && m < 20) voix += t;
   }
   const cep = new Float32Array(NCEP);
   for (let c = 0; c < NCEP; c++){ let t = 0; for (let m = 0; m < NMEL; m++) t += DCT[c][m] * lm[m]; cep[c] = t; }
-  return { e:10 * Math.log10(s / FEN + 1e-10), c:cep };
+  return { e:10 * Math.log10(voix / FEN + 1e-9), c:cep };
 }
 function trames(x){ const t = []; for (let o = 0; o + FEN <= x.length; o += PAS) t.push(trame(x, o)); return t; }
 
@@ -89,44 +91,98 @@ function ecart(A, B, plafond){
   }
   return prev[m] / (n + m);
 }
-/* Garde la partie parlée d'un enregistrement ; null si rien d'exploitable. */
-function decoupe(t){
-  if (t.length < 20) return null;
-  const tri = t.map(f => f.e).sort((a, b) => a - b), bas = tri[Math.floor(t.length * .15)], haut = tri[Math.floor(t.length * .97)];
-  if (haut - bas < 12) return null;
-  const s = bas + Math.max(8, (haut - bas) * .35);
-  let a = -1, b = -1, ba = -1, bb = -1, trou = 0;
-  for (let i = 0; i < t.length; i++){
-    if (t[i].e > s){ if (a < 0) a = i; b = i + 1; trou = 0; }
-    else if (a >= 0 && ++trou > 25){ if (b - a > bb - ba){ ba = a; bb = b; } a = -1; }
+/* Repère les mots un par un dans un son continu. Le bruit de fond est suivi en
+   permanence : il suffit que la voix dépasse nettement ce fond, pas un niveau fixe. */
+class Decoupeur {
+  constructor(){ this.x = new Float32Array(0); this.t = []; this.audio = []; this.niv = -90; this.fond = null; this.hist = []; this.a = -1; this.b = -1; this.n = 0; }
+  /* Rend { son, trames } quand un mot vient de se terminer, { court } ou { long } s'il est inutilisable. */
+  ajouter(bloc){
+    const y = new Float32Array(this.x.length + bloc.length); y.set(this.x); y.set(bloc, this.x.length);
+    let o = 0, sortie = null;
+    for (; o + FEN <= y.length; o += PAS){
+      const f = trame(y, o); this.t.push(f); this.audio.push(y.slice(o, o + PAS)); this.n++;
+      this.niv = this.t.length < 2 ? f.e : this.niv + (f.e - this.niv) * .35;
+      this.hist.push(this.niv); if (this.hist.length > 300) this.hist.shift();
+      if (this.n % 10 === 0 || this.fond === null){ const h = this.hist.slice().sort((p, q) => p - q); this.fond = h[Math.floor(h.length * .25)]; }
+      const i = this.t.length - 1, haut = this.niv > this.fond + (this.a < 0 ? 6.5 : 4.5);
+      if (this.n < 30) continue;
+      if (haut){ if (this.a < 0) this.a = Math.max(0, i - 4); this.b = i; }
+      else if (this.a >= 0 && i - this.b > 28){
+        let pic = -1e9; for (let k = this.a; k <= this.b; k++) pic = Math.max(pic, this.t[k].e);
+        const min = Math.max(this.fond + 4, pic - 24);
+        while (this.a < this.b && this.t[this.a].e < min) this.a++;
+        while (this.b > this.a && this.t[this.b].e < min) this.b--;
+        this.a = Math.max(0, this.a - 1);
+        const L = this.b - this.a;
+        if (L < 17) sortie = L < 9 ? null : { court:true };
+        else if (L > 150) sortie = { long:true };
+        else {
+          const son = new Float32Array((L + 1) * PAS + FEN); for (let k = 0; k < L + 3 && this.a + k < this.audio.length; k++) if ((k + 1) * PAS <= son.length) son.set(this.audio[this.a + k], k * PAS);
+          sortie = { son, n:L, fond:this.fond };
+        }
+        this.a = -1;
+      }
+      if (this.a < 0 && this.t.length > 400){ this.t.splice(0, 200); this.audio.splice(0, 200); }
+    }
+    this.x = y.slice(o);
+    return sortie;
   }
-  if (a >= 0 && b - a > bb - ba){ ba = a; bb = b; }
-  if (bb - ba < 25 || bb - ba > 130) return null;
-  return [Math.max(0, ba - 2), Math.min(t.length, bb + 2)];
+  get force(){ return Math.max(0, Math.min(1, (this.niv - (this.fond == null ? this.niv : this.fond)) / 25)); }
 }
-function apprendre(x){
-  const t = trames(x), d = decoupe(t);
-  if (!d) return null;
-  const f = traits(t, d[0], d[1]);
+function gabarit(x){
+  const t = trames(x), f = traits(t, 0, t.length);
   return { n:f.n, v:Array.from(f.v, z => Math.round(z * 100) / 100) };
 }
-/* Écart entre les enregistrements du joueur : sert à régler le seuil. */
-function homogeneite(L){
-  let s = 0, k = 0, max = 0;
-  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++){ const e = ecart(L[i], L[j]); s += e; k++; max = Math.max(max, e); }
-  return { moy:k ? s / k : 0, max };
+const rang = (l, q) => { const h = l.slice().sort((a, b) => a - b); return h[Math.min(h.length - 1, Math.floor(h.length * q))]; };
+const fort = t => rang(t.map(f => f.e), .7);
+/* Souffle grave, comme du vent dans le micro. */
+function souffle(n){
+  let g = 1234567, l = 0; const b = new Float32Array(n), h = () => { g = (g * 16807) % 2147483647; return g / 2147483647 - .5; };
+  for (let i = 0; i < n; i++){ l = .93 * l + h() + h() + h(); b[i] = l; }
+  return b;
+}
+/* Ajoute du souffle jusqu'à ce que la voix ne le dépasse plus que de « db ». */
+function venteux(x, niveau, db){
+  const b = souffle(x.length), k = Math.pow(10, (niveau - db - rang(trames(b).map(f => f.e), .5)) / 20);
+  return x.map((v, i) => v + b[i] * k);
+}
+const flot = m => ({ n:m.n, v:m.v instanceof Float32Array ? m.v : Float32Array.from(m.v) });
+/* mots : [{ son, fond }] ; phrase : le joueur qui parle normalement.
+   On fabrique un jeu par ambiance (calme, brise, vent), chacun avec son seuil,
+   placé entre les « SwingUp » du joueur et sa parole ordinaire. */
+function apprendre(mots, phrase){
+  let L = mots.map(o => ({ x:o.son, f:o.fond, h:fort(trames(o.son)), g:flot(gabarit(o.son)) }));
+  const moyenne = (o, l) => { let s = 0; for (const p of l) if (p !== o) s += ecart(o.g, p.g); return s / (l.length - 1); };
+  /* Une prise ratée ne doit pas fausser le reste. */
+  while (L.length > 4){
+    const m = L.map(o => moyenne(o, L)), tri = m.slice().sort((a, b) => a - b), pire = m.indexOf(tri[tri.length - 1]);
+    if (tri[tri.length - 1] < tri[Math.floor(tri.length / 2)] * 1.2) break;
+    L.splice(pire, 1);
+  }
+  const naturel = rang(L.map(o => o.h - o.f), .5), voix = rang(L.map(o => o.h), .5), jeux = [];
+  for (const db of [naturel, 19, 13, 8]){
+    if (db !== naturel && db > naturel - 3) continue;
+    const l = db === naturel ? L : L.map(o => ({ g:flot(gabarit(venteux(o.x, o.h, db))) }));
+    const intra = l.map(o => moyenne(o, l)).reduce((a, b) => a + b, 0) / l.length;
+    let autre = null, seuil = intra * Eveil.K;
+    if (phrase){
+      const e = new Eveil({ jeux:[{ db, seuil:99, modeles:l.map(o => o.g) }] }); e.mesure = true;
+      const y = db === naturel ? phrase : venteux(phrase, voix, db);
+      for (let i = 0; i < y.length; i += 1600) e.ecouter(y.subarray(i, i + 1600));
+      if (e.meilleur < 1e8){ autre = e.meilleur; seuil = Math.min(Math.max(intra * 1.1, intra + (autre - intra) * Eveil.P), intra * 1.5); }
+    }
+    jeux.push({ db, seuil, intra, autre, modeles:l.map(o => ({ n:o.g.n, v:Array.from(o.g.v, z => Math.round(z * 100) / 100) })) });
+  }
+  return { jeux };
 }
 
+const ranger = m => ({ n:m.n, v:Array.from(m.v, z => Math.round(z * 100) / 100) });
 class Eveil {
-  constructor(modeles, sensibilite){
-    this.M = modeles.map(m => ({ n:m.n, v:Float32Array.from(m.v) }));
-    this.regler(sensibilite || 0);
-    this.x = new Float32Array(0); this.t = []; this.k = 0; this.fond = -50; this.repos = 0; this.dernier = 1e9; this.meilleur = 1e9;
+  constructor(appris, sensibilite){
+    this.J = appris.jeux.map(j => ({ db:j.db, base:j.seuil, M:j.modeles.map(flot), plus:(j.plus || []).map(flot) })); this.regler(sensibilite || 0);
+    this.x = new Float32Array(0); this.t = []; this.k = 0; this.fond = null; this.hist = []; this.repos = 0; this.dernier = 1e9; this.meilleur = 1e9; this.mesure = false;
   }
-  regler(s){
-    const h = homogeneite(this.M);
-    this.seuil = Math.min(Eveil.HAUT, Math.max(Eveil.BAS, h.moy * Eveil.K)) * (1 + .1 * s);
-  }
+  regler(s){ for (const j of this.J) j.seuil = j.base * (1 + .08 * s); }
   vider(){ this.x = new Float32Array(0); this.t = []; this.repos = 0; }
   /* Renvoie true dès que le mot vient d'être prononcé. */
   ecouter(bloc){
@@ -134,7 +190,8 @@ class Eveil {
     let o = 0, oui = false;
     for (; o + FEN <= y.length; o += PAS){
       const f = trame(y, o);
-      this.fond = f.e < this.fond ? this.fond + (f.e - this.fond) * .1 : this.fond + Math.min(.02, f.e - this.fond);
+      this.hist.push(f.e); if (this.hist.length > 400) this.hist.shift();
+      if (this.fond === null || this.k % 20 === 0){ const h = this.hist.slice().sort((p, q) => p - q); this.fond = h[Math.floor(h.length * .25)]; }
       this.t.push(f); if (this.t.length > 200) this.t.shift();
       if (this.repos > 0){ this.repos--; continue; }
       if (++this.k % 6 === 0 && this.tester()){ oui = true; this.repos = 80; }
@@ -145,25 +202,36 @@ class Eveil {
   tester(){
     const N = this.t.length; this.dernier = 1e9;
     /* Rien de plus fort que le bruit de fond : inutile de calculer. */
-    let fort = 0; for (let i = Math.max(0, N - 50); i < N; i++) if (this.t[i].e > this.fond + 6) fort++;
-    if (fort < 15) return false;
-    let nb = 0, best = 1e9;
-    for (const m of this.M){
+    let nf = 0; for (let i = Math.max(0, N - 50); i < N; i++) if (this.t[i].e > this.fond + 4) nf++;
+    if (nf < 12) return false;
+    /* Jeu enregistré dans l'ambiance la plus proche de celle du moment. */
+    const ecartBruit = rang(this.t.slice(-60).map(f => f.e), .7) - this.fond;
+    let J = this.J[0]; for (const j of this.J) if (Math.abs(j.db - ecartBruit) < Math.abs(J.db - ecartBruit)) J = j;
+    let nb = 0, best = 1e9, LB = 0;
+    for (const m of J.M.concat(J.plus || [])){
       let b = 1e9;
       for (const r of [.75, .88, 1, 1.15, 1.32]){
         const L = Math.round(m.n * r); if (L > N) continue;
-        b = Math.min(b, ecart(traits(this.t, N - L, N), m, this.seuil * 1.25));
+        const d = ecart(traits(this.t, N - L, N), m, this.mesure ? 0 : J.seuil * 1.25);
+        if (d < b) b = d;
+        if (d < best){ best = d; LB = L; }
       }
-      if (b < this.seuil * 1.12) nb++;
-      best = Math.min(best, b);
+      if (b < J.seuil * 1.12) nb++;
     }
-    this.dernier = best; this.meilleur = Math.min(this.meilleur, best);
-    return best < this.seuil && nb >= Math.min(2, this.M.length);
+    this.jeu = J; this.dernier = best / (this.mesure ? 1 : J.seuil); this.meilleur = Math.min(this.meilleur, this.dernier);
+    const oui = !this.mesure && best < J.seuil && nb >= 2;
+    if (oui) this.dernierOk = this.dernier;
+    if (oui) this.vu = { jeu:J, trait:traits(this.t, N - LB, N) };
+    return oui;
+  }
+  /* Une commande a bien suivi : on retient cette façon de dire le mot, en conditions réelles. */
+  retenir(){
+    if (!this.vu || this.dernierOk > .97) return null;
+    const p = this.vu.jeu.plus = (this.vu.jeu.plus || []).concat([this.vu.trait]).slice(-3); this.vu = null;
+    return p;
   }
 }
-/* Réglé sur voix de synthèse : volontairement large, car une vraie commande
-   doit suivre le mot pour que l'app réponde. */
-Eveil.K = 1.3; Eveil.BAS = 2.6; Eveil.HAUT = 4.6;
-const api = { Eveil, apprendre, homogeneite, ecart, FE };
+Eveil.K = 1.3; Eveil.P = .6;
+const api = { Eveil, Decoupeur, apprendre, ranger, FE };
 if (typeof module === "object" && module.exports) module.exports = api; else racine.SwingEveil = api;
 })(typeof window === "undefined" ? globalThis : window);

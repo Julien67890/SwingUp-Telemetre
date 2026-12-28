@@ -1,12 +1,19 @@
-#rose{position:absolute;left:8px;top:8px;z-index:640;width:78px;padding:0;border:0;background:none;cursor:pointer;font-family:'Outfit',sans-serif;text-align:center}
-#rose svg{display:block;width:78px;height:78px;filter:drop-shadow(0 3px 8px rgba(0,0,0,.35))}
-#rose .rg{transform-origin:50px 50px;transform:rotate(calc(var(--cr,0deg) * -1))}
-#rose .rf{transform-origin:50px 50px;transition:transform .6s}
-#rose .rl{display:inline-block;margin-top:3px;padding:3px 8px;border-radius:999px;background:rgba(4,25,14,.88);color:#fff;font-size:.66rem;font-weight:700;white-space:nowrap}
-#rose.vide .rf{display:none}#rose.vide .rl{display:none}
-#rose.vieux{opacity:.55}
-#zTot{top:122px!important}
-body.tuto-on #rose{display:none}
+#rose{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:0;margin:0;border:0;background:none;color:#fff;cursor:pointer;font-family:'Outfit',sans-serif;text-align:left}
+#rose .vl{position:relative;display:block;width:42px;height:42px;margin:2px}
+#rose .vl .mark{width:42px;height:42px}
+#rose .vl svg{position:absolute;left:-12px;top:-12px;width:66px;height:66px;overflow:visible;pointer-events:none}
+#rose .rg{transform-origin:35px 35px;transform:rotate(calc(var(--cr,0deg) * -1))}
+#rose .rf{transform-origin:35px 35px;transition:transform .6s;fill:var(--lime)}
+#rose .vi{display:flex;flex-direction:column;gap:3px;white-space:nowrap;line-height:1}
+#rose .vi b{font-size:1.05rem;font-weight:800;font-variant-numeric:tabular-nums}
+#rose .vi small{font-size:.56rem;font-weight:600;margin-left:2px;color:rgba(255,255,255,.7)}
+#rose .rl{font-size:.62rem;font-weight:700;color:var(--lime);font-variant-numeric:tabular-nums}
+#rose.vide .rf,#rose.vide .vi{display:none}
+#rose.vieux .vi,#rose.vieux svg{opacity:.5}
+#voixSheet .vx-niv{height:10px;border-radius:5px;background:#e8ede9;overflow:hidden;margin:0 0 12px}
+#voixSheet .vx-niv[hidden]{display:none}
+#voixSheet .vx-niv i{display:block;height:100%;width:0;border-radius:5px;background:#b9c7bd;transition:width .1s linear}
+#voixSheet .vx-niv i.ok{background:var(--lime)}
 #bVoix svg{display:block;margin:0 auto}
 #voixSheet .shBody{overflow-y:auto}
 #voixSheet .shBody>*{flex:0 0 auto}
