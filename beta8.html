@@ -1021,7 +1021,7 @@ body.areamode #bCancel{display:none!important}
 /* Carte de score ouverte : fond assorti (l'en-tête garde les couleurs du Télémètre) */
 body.sc-vis #scBack.on,body.sc-vis #scFrame{background:#faf6ec!important}
 </style>
-<link rel="stylesheet" href="voix/voix.css?v=4">
+<link rel="stylesheet" href="voix/voix.css?v=5">
 </head>
 <body class="nogreen">
 
@@ -5804,7 +5804,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
       g('tutoT').textContent=L_(st.t);
       g('tutoP').innerHTML=L_(st.p);
       var ad=(ADJ[lg]&&ADJ[lg][tutoI])||null, hl=ad?st.hl.map(function(r,k){ var d=ad[k]||[0,0,0,0]; return [r[0]+d[0],r[1]+d[1],r[2]+d[2],r[3]+d[3]]; }):st.hl;
-      g('tutoImg').innerHTML='<img alt="" src="assets/tuto/'+st.shot+'-'+lg+'.webp?v=4">'+overlay(hl,tutoI);
+      g('tutoImg').innerHTML='<img alt="" src="assets/tuto/'+st.shot+'-'+lg+'.webp?v=5">'+overlay(hl,tutoI);
       g('tutoDots').innerHTML=TUTO.map(function(_,i){ return '<i'+(i===tutoI?' class="on"':'')+'></i>'; }).join('');
       g('tutoPrev').classList.toggle('hide',tutoI===0);
       g('tutoNext').textContent=last?L_("C'est parti"):L_("Suivant");
@@ -5910,7 +5910,7 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
 })();
 
 /* Bêta 8 : accès au moteur pour le mode vocal et la rosace de vent (voix/voix.js). */
-window.__moteur = { S, measure, pickClub, elevations, uR, refresh, sizeMap, veilleOn, unite:() => UNITE };
+window.__moteur = { S, measure, pickClub, elevations, uR, refresh, sizeMap, veilleOn, unite:() => UNITE, zActive, zDist };
 
 })();
 
@@ -5974,6 +5974,7 @@ window.__moteur = { S, measure, pickClub, elevations, uR, refresh, sizeMap, veil
     headEl.style.transform=frame.style.transform='translateY('+px+'px)';
     backEl.style.opacity=String(Math.max(0,Math.min(1,1-px/sheetH())));
   }
+  window.__scCharger=function(){ charger(); };
   function charger(){
     if(loaded)return; loaded=true;
     frame.src='score/index.html?embedded=1&bag=1'+(window.SC_VIEW?('&view='+window.SC_VIEW):'');
@@ -6120,7 +6121,7 @@ window.__moteur = { S, measure, pickClub, elevations, uR, refresh, sizeMap, veil
   appliquer();
 })();
 </script>
-<script src="voix/eveil.js?v=4"></script>
-<script src="voix/voix.js?v=4"></script>
+<script src="voix/eveil.js?v=5"></script>
+<script src="voix/voix.js?v=5"></script>
 </body>
 </html>

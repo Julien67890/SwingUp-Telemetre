@@ -1,11 +1,11 @@
 /* =========================================================
-   SwingUp — mode vocal et vent (bêta 8, version 3, français).
+   SwingUp — mode vocal et vent (bêta 8, version 4, français).
    S'appuie sur le moteur de la page : S, measure, pickClub, elevations,
    uR… via window.__moteur, plus Store, LANG et toast. Rien ne quitte le téléphone côté micro.
    ========================================================= */
 (function(){
 "use strict";
-const { S, measure, pickClub, elevations, uR, refresh, sizeMap, veilleOn, unite } = window.__moteur;
+const { S, measure, pickClub, elevations, uR, refresh, sizeMap, veilleOn, unite, zActive, zDist } = window.__moteur;
 const g = id => document.getElementById(id);
 const base = new URL("voix/", location.href).href;
 const lire = (k, d) => { try{ const v = JSON.parse(Store.get(k)); return v == null ? d : v; }catch(e){ return d; } };
@@ -71,7 +71,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 if (LANG !== "fr") return;
 
 const INFOS = [["dist", "Distance au centre", 1], ["bords", "Avant et arrière du green", 0], ["deniv", "Dénivelé", 1],
-               ["club", "Club conseillé", 1], ["vent", "Vent", 1], ["raf", "Bourrasques", 1]];
+               ["club", "Club conseillé", 1], ["area", "Areas quand le green est hors de portée", 1], ["vent", "Vent", 1], ["raf", "Bourrasques", 1]];
 const NB = 5, PHRASE = "Je prends un fer sept, la balle est dans le bunker, à gauche du green.";
 let choix = Object.assign(Object.fromEntries(INFOS.map(i => [i[0], !!i[2]])), lire("voix.infos", {}));
 let appris = lire("voix.v3", null), sens = lire("voix.sens", 0), journal = [];
@@ -80,7 +80,9 @@ const noter = t => { journal.unshift(new Date().toLocaleTimeString("fr-FR", { ho
 /* ---------- nombres et commandes ---------- */
 const NOMBRES = "un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit".split(" ");
 const MOTS = ["trou", "numéro", "distance", "combien", "mètres", "club", "vent", "rafales", "bourrasques", "dénivelé", "pente",
-  "avant", "arrière", "centre", "green", "quel", "quelle", "est", "suis-je", "je", "suis", "jouer", "dois", "à", "de", "du", "le", "la", "les", "et", "au", "donne-moi"];
+  "avant", "arrière", "centre", "green", "quel", "quelle", "est", "suis-je", "je", "suis", "jouer", "dois", "à", "de", "du", "le", "la", "les", "et", "au", "donne-moi", "zone", "zones",
+  /* Carte de score. « birdie », « bogey » et « putt » sont inconnus du moteur : voici ce qu'il entend à la place. */
+  "coup", "coups", "score", "par", "double", "triple", "albatros", "eagle", "beurre", "dit", "beau", "gai", "quel", "pote", "potes", "peu", "peux", "note", "noter", "marque", "fait", "j'ai", "mon", "efface", "annule", "joueur", "total"];
 const GRAMMAIRE = JSON.stringify(MOTS.concat(NOMBRES, ["[unk]"]));
 /* seul : l'app vient de demander un numéro, un nombre nu suffit. */
 function comprendre(texte, seul){
@@ -90,19 +92,94 @@ function comprendre(texte, seul){
   for (let i = 0; i < w.length && !trou; i++) if (w[i] === "trou" || w[i] === "numéro")
     for (let j = i + 1; j <= i + 2 && j < w.length && !trou; j++) trou = num(w[j]);
   const a = (...m) => m.some(x => w.includes(x));
-  const q = { dist:a("distance", "combien", "mètres"), bords:a("avant", "arrière"), deniv:a("dénivelé", "pente"), club:a("club"), vent:a("vent"), raf:a("rafales", "bourrasques") };
+  const q = { area:a("zone", "zones"), dist:a("distance", "combien", "mètres"), bords:a("avant", "arrière"), deniv:a("dénivelé", "pente"), club:a("club"), vent:a("vent"), raf:a("rafales", "bourrasques") };
   const demande = Object.keys(q).filter(k => q[k]);
   if (!trou && (seul || demande.length) && w.length) trou = num(w[w.length - 1]);
   if (!trou && !demande.length) return null;
   return { trou, demande };
 }
 
-const INDICES = { dist:/distan|combien|mètre/, bords:/avant|arrière|derrière/, deniv:/niv|pente/, club:/clu|quel/, vent:/van|ven/, raf:/raf|bour/, trou:/tr[oe]|tou|gros|num|n°/ };
+const INDICES = { dist:/distan|combien|mètre/, bords:/avant|arrière|derrière/, deniv:/niv|pente/, club:/clu|quel/, vent:/van|ven/, raf:/raf|bour/, area:/zon/, trou:/tr[oe]|tou|gros|num|n°/ };
 function confirmer(c, texteLibre, seul){
   if (!c) return null;
   const d = c.demande.filter(k => INDICES[k].test(texteLibre)), ok = d.length || (c.trou && (seul || INDICES.trou.test(texteLibre)));
   /* Un numéro entendu n'est jamais abandonné : mieux vaut se taire que répondre pour un autre trou. */
   return ok ? { trou:c.trou, demande:c.trou ? c.demande : d } : null;
+}
+
+/* ---------- carte de score ---------- */
+function comprendreScore(texte){
+  const w = texte.replace(/dix sept/g, "dix-sept").replace(/dix huit/g, "dix-huit").split(/\s+/).filter(Boolean);
+  const num = m => NOMBRES.indexOf(m) + 1, a = (...m) => m.some(x => w.includes(x)), t = " " + w.join(" ") + " ";
+  const c = {}; const pris = new Set();
+  w.forEach((m, i) => {
+    if ((m === "trou" || m === "numéro") && num(w[i + 1] || "")){ c.trou = num(w[i + 1]); pris.add(i + 1); }
+    if (m === "joueur" && num(w[i + 1] || "")){ c.joueur = num(w[i + 1]); pris.add(i + 1); }
+  });
+  w.forEach((m, i) => {
+    if (!num(m) || pris.has(i)) return;
+    const s = w[i + 1] || "";
+    if (/^(pote|potes|peu|peux)$/.test(s)){ c.putts = num(m); pris.add(i); }
+    else if (/^coups?$/.test(s)){ c.coups = num(m); pris.add(i); }
+  });
+  if (c.coups == null) w.forEach((m, i) => {
+    if (!/^(score|note|noter|marque|fait)$/.test(m)) return;
+    for (let j = i + 1; j <= i + 2 && j < w.length; j++) if (num(w[j]) && !pris.has(j) && !(w[j] === "un" && j + 1 < w.length)){ c.coups = num(w[j]); pris.add(j); break; }
+  });
+  const verbe = a("score", "note", "noter", "marque", "fait");
+  if (c.coups == null){
+    const n = / triple (beau|au|peux|peu) /.test(t) ? 3 : / double (beau|au|peux|peu) /.test(t) ? 2
+      : / (beau|au) (gai|quel) | beau deux /.test(t) ? 1 : / beurre dit /.test(t) ? -1
+      : / albatros /.test(t) ? -3 : / eagle /.test(t) ? -2
+      : w.includes("par") && (verbe || w.length <= 2) ? 0 : null;
+    if (n != null) c.terme = n;
+  }
+  /* « on va boire un coup » ne doit rien écrire. */
+  if (c.coups === 1 && !c.trou && !verbe) delete c.coups;
+  const ecrit = c.coups != null || c.terme != null || c.putts != null;
+  if (a("efface", "annule") && (c.trou || a("score"))) return Object.assign(c, { efface:true });
+  if (ecrit) return c;
+  if (a("total") || (a("score") && !num(w[w.length - 1] || ""))) return Object.assign(c, { total:true });
+  return null;
+}
+/* Écrire sur la carte demande que le second avis ait lui aussi entendu quelque chose du même genre. */
+const INDICE_SCORE = /cou[pt]|août|score|note|marqu|fai|efface|fasse|joueur|total|portatif|par\b|pot|pet|peu|bo[gu]|beau|dit|alba|tr[oe]|trente|prou/;
+function cadreScore(){
+  const f = g("scFrame"); if (!f) return Promise.resolve(null);
+  window.__scCharger && window.__scCharger();
+  return new Promise(fin => {
+    let n = 0, demande = null;
+    (function essayer(){
+      try{
+        const w = f.contentWindow, d = f.contentDocument;
+        if (w && d && d.readyState === "complete" && w.location.pathname.includes("score/")){
+          if (w.__voixScore && w.__voixScore.pret()) return fin(w.__voixScore);
+          if (!w.__voixScore && demande !== d){ demande = d; const s = d.createElement("script"); s.src = base + "score-voix.js?v=5"; d.head.appendChild(s); }
+        }
+      }catch(e){ console.warn(e); }
+      if (++n > 40) return fin(null);
+      setTimeout(essayer, 200);
+    })();
+  });
+}
+const dire = n => n === 1 ? "un coup" : n + " coups";
+const auPar = n => n === 0 ? "dans le par" : (n > 0 ? "plus " : "moins ") + Math.abs(n);
+const NOM_SCORE = { "-3":"albatros", "-2":"eagle", "-1":"birdie", "0":"par", "1":"bogey", "2":"double bogey", "3":"triple bogey" };
+async function scorer(c){
+  const api = await cadreScore();
+  if (!api) return { dit:"La carte de score n'est pas prête. Ouvre-la une fois, puis réessaie." };
+  const r = api.agir(c);
+  if (r.erreur) return { dit:{ attente:"La carte de score n'est pas prête.", aucune:"Aucune partie en cours. Démarre-la dans la carte de score.",
+    joueur:"Il n'y a que " + r.nb + " joueur" + (r.nb > 1 ? "s" : "") + " sur la carte.", trou:"La carte n'a que " + r.nb + " trous." }[r.erreur] };
+  const qui = r.plusieurs && r.joueur ? r.nom + ", " : "";
+  if (r.fait === "total") return { dit:!r.joues ? "Aucun score saisi pour l'instant." : (r.joueur ? r.nom + " : " : "") + dire(r.total) + " en " + r.joues + " trou" + (r.joues > 1 ? "s" : "") + ", " + auPar(r.ecart) + "." };
+  if (r.fait === "efface") return { dit:qui + "Trou " + r.trou + " effacé." };
+  const p = [qui + "Noté. Trou " + r.trou];
+  if (r.coups != null) p.push(dire(r.coups) + (NOM_SCORE[r.coups - r.par] ? ", " + NOM_SCORE[r.coups - r.par] : ""));
+  if (r.putts != null) p.push(r.putts + (r.putts > 1 ? " putts" : " putt"));
+  if (r.coups != null && r.ancien != null && r.ancien !== r.coups) p.push("à la place de " + r.ancien);
+  if (r.coups != null) p.push("total " + auPar(r.ecart));
+  return { dit:p.join(". ") + "." };
 }
 
 /* ---------- réponse ---------- */
@@ -127,6 +204,20 @@ async function denivele(m){
   const c = m.ll(m.centre);
   const z = await Promise.race([elevations([[S.pos.lat, S.pos.lon], c]).catch(() => null), pause(2500)]);
   return z && z[0] != null && z[1] != null ? z[1] - z[0] : null;
+}
+async function conseilArea(cible, compet){
+  const zones = zActive(cible);
+  if (!zones.length) return "Pas d'area devant toi";
+  const moi = [S.pos.lat, S.pos.lon];
+  const l = zones.map(z => ({ z, d:zDist(moi, z) })).map(o => Object.assign(o, { c:pickClub(o.d) })).filter(o => o.c);
+  if (!l.length) return "";
+  const ok = l.filter(o => !o.c.short).sort((a, b) => b.d - a.d);
+  const o = ok[0] || l.sort((a, b) => a.d - b.d)[0];
+  let dz = null;
+  if (!compet){ const h = await Promise.race([elevations([moi, [o.z[0], o.z[1]]]).catch(() => null), pause(2500)]); if (h && h[0] != null && h[1] != null) dz = h[1] - h[0]; }
+  const c = pickClub(o.d + (dz || 0)), gc = cible.coords.reduce((s, q) => [s[0] + q[0] / cible.coords.length, s[1] + q[1] / cible.coords.length], [0, 0]);
+  if (c.short) return "La première area est à " + uR(o.d) + " " + uDit() + ", hors de portée aussi : " + c.club.n;
+  return "Tu as une area à " + uR(o.d) + " " + uDit() + ", joue " + c.club.n + ". Il te restera " + uR(zDist([o.z[0], o.z[1]], gc)) + " " + uDit();
 }
 async function repondre(cmd){
   const d = cmd.demande, ventSeul = d.length && d.every(k => k === "vent" || k === "raf");
@@ -156,10 +247,15 @@ async function repondre(cmd){
   if (veut("bords")) p.push("avant " + uR(m.front.d) + ", arrière " + uR(m.back.d));
   if (veut("deniv")) p.push(compet ? "dénivelé coupé en mode compétition" : dz == null ? "dénivelé indisponible"
     : Math.abs(dz) < 1 ? "terrain plat" : uR(Math.abs(dz)) + " " + uDit() + (dz > 0 ? " en montée" : " en descente"));
-  if (veut("club")){
-    const c = pickClub(but + (dz || 0));
-    p.push(!c ? "sac vide" : c.short ? "hors de portée, " + c.club.n + " au maximum" : c.club.n);
-  }
+  const coup = pickClub(but + (dz || 0)), loinDuGreen = !!coup && coup.short;
+  /* Green hors de portée : on propose la zone (area) la plus avancée qu'on peut atteindre. */
+  const area = (loinDuGreen && (veut("area") || veut("club"))) || d.includes("area") ? await conseilArea(cible, compet) : null;
+  if (veut("club") || (area && loinDuGreen)){
+    if (!coup) p.push("sac vide");
+    else if (!loinDuGreen){ if (veut("club")) p.push(coup.club.n); }
+    else if (area && choix.area) p.push("green hors de portée. " + area);
+    else p.push("hors de portée, " + coup.club.n + " au maximum");
+  }else if (area && d.includes("area")) p.push(area);
   if (veut("vent") || veut("raf")){ await Promise.race([majVent(false), pause(2500)]); p.push(phraseVent(m.axis, veut("raf"), veut("vent"))); }
   if (S.acc > 20) p.push("attention, GPS imprécis");
   const dit = p.filter(Boolean).join(". ") + ".";
@@ -183,7 +279,7 @@ function parler(t){
 }
 function bip(f, ms){
   if (!ctx) return; const o = ctx.createOscillator(), v = ctx.createGain(), t = ctx.currentTime;
-  o.frequency.value = f; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.35, t + .015); v.gain.linearRampToValueAtTime(0, t + ms / 1000);
+  o.frequency.value = f; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.8, t + .015); v.gain.linearRampToValueAtTime(0, t + ms / 1000);
   o.connect(v).connect(ctx.destination); o.start(t); o.stop(t + ms / 1000 + .02);
 }
 
@@ -239,25 +335,25 @@ let surTexte = null;
 /* ---------- mode vocal ---------- */
 const nettoie = t => t.replace(/\[unk\]/g, " ").replace(/\s+/g, " ").trim();
 let actif = false, etat = "", eveil = null, tampon = [], ecoute = null;
+/* Réveil : deux notes montantes, puis on écoute la demande. */
+function bipReveil(){ bip(660, 90); setTimeout(() => bip(990, 130), 100); try{ navigator.vibrate && navigator.vibrate(60); }catch(e){} }
+const comprise = (t, seul) => (!seul && comprendreScore(t)) || comprendre(t, seul);
 function commencerEcoute(seul, suite){
   etat = "commande";
-  ecoute = { t:Date.now(), seul:!!seul, suite:suite || null, texte:"", change:Date.now(), bip:!!seul, libre:"", fixe:"" };
+  ecoute = { t:Date.now(), seul:!!seul, suite:suite || null, texte:"", change:Date.now(), libre:"", fixe:"" };
   surTexte = (t, final) => {
     if (etat !== "commande") return;
     t = nettoie(t);
     if (t !== ecoute.texte && t){ ecoute.texte = t; ecoute.change = Date.now(); }
-    if (final && t){ if (comprendre(t, ecoute.seul)) finir(t); else if (Date.now() - ecoute.t > 3500) finir(""); }
+    if (final && t && comprise(t, ecoute.seul)) finir(t);
   };
-  if (!seul) tampon.slice(-3).forEach(envoyer);
 }
 const envoyer = b => { reco.acceptWaveformFloat(b, 16000); libre.acceptWaveformFloat(b, 16000); };
 function battement(){
   if (etat !== "commande") return;
   const n = Date.now(), e = ecoute;
-  /* « SwingUp » seul : un petit signal invite à poser la question. */
-  if (!e.bip && !e.texte && n - e.t > 900){ e.bip = true; bip(880, 110); }
-  if (e.texte && n - e.change > 1000 && comprendre(e.texte, e.seul)) return finir(e.texte);
-  if (n - e.t > (e.texte ? 7000 : 5500)) finir(e.texte);
+  if (e.texte && n - e.change > 1200 && comprise(e.texte, e.seul)) return finir(e.texte);
+  if (n - e.t > (e.texte ? 9000 : 7000)) finir(e.texte);
 }
 async function finir(t){
   if (etat !== "commande") return;
@@ -265,14 +361,16 @@ async function finir(t){
   const e = ecoute; reco.retrieveFinalResult(); libre.retrieveFinalResult();
   await pause(120);   /* laisse arriver la fin du second avis */
   if (!actif) return;
-  const c = t && confirmer(comprendre(t, e.seul), e.libre, e.seul);
+  const sc = t && !e.seul ? comprendreScore(t) : null, ecrit = !!sc && INDICE_SCORE.test(e.libre);
+  const c = ecrit ? sc : t && !sc && confirmer(comprendre(t, e.seul), e.libre, e.seul);
+  /* Rien compris : une note grave le signale. */
   if (!c || (e.seul && !c.trou)){
     noter("« " + (t || "rien") + " » / « " + e.libre.trim() + " » : pas de commande (écart " + eveil.dernier.toFixed(2) + ")");
-    return reprendre();
+    bip(330, 180); return reprendre();
   }
   if (e.suite) c.demande = c.demande.concat(e.suite);
   let r;
-  try{ r = await repondre(c); }catch(err){ console.error(err); r = { dit:"Désolé, une erreur est survenue." }; }
+  try{ r = await (ecrit ? scorer(c) : repondre(c)); }catch(err){ console.error(err); r = { dit:"Désolé, une erreur est survenue." }; }
   if (!actif) return;
   const p = eveil.retenir();
   if (p){ appris.jeux.forEach((j, i) => { if (eveil.J[i].plus.length) j.plus = eveil.J[i].plus.map(SwingEveil.ranger); }); ecrire("voix.v3", appris); }
@@ -280,13 +378,13 @@ async function finir(t){
   montrer(r.dit);
   await parler(r.dit); await pause(250);
   if (!actif) return;
-  if (r.suite){ bip(880, 110); await pause(200); commencerEcoute(true, r.suite); } else reprendre();
+  if (r.suite){ bipReveil(); await pause(280); if (!actif) return; commencerEcoute(true, r.suite); } else reprendre();
 }
 function reprendre(){ etat = "veille"; ecoute = null; tampon = []; eveil.vider(); eveil.meilleur = 1e9; }
 function son(b){
   if (etat === "veille"){
     tampon.push(b); if (tampon.length > 5) tampon.shift();
-    if (eveil.ecouter(b)) commencerEcoute(false);
+    if (eveil.ecouter(b)){ bipReveil(); commencerEcoute(false); }
   } else if (etat === "commande") envoyer(b);
 }
 
@@ -331,7 +429,7 @@ async function entrer(){
     return;
   }
   go.disabled = false;
-  eveil = new SwingEveil.Eveil(appris, sens); actif = true; occupe = false; feuille(false); surSon = son; reprendre();
+  eveil = new SwingEveil.Eveil(appris, sens); actif = true; cadreScore(); occupe = false; feuille(false); surSon = son; reprendre();
   noir.hidden = false; document.body.classList.add("voix-on"); repos(); bouger(); vif(4000);
   try{ history.pushState({ voix:1 }, ""); }catch(e){}
   pleinAvant = !!document.fullscreenElement;
@@ -364,7 +462,7 @@ sh.innerHTML = '<div class="shTop"><button class="shBack" id="vxBack" type="butt
   + '<button class="btn btn-primary" id="vxGo" type="button">Activer le mode vocal</button><p class="vx-msg" id="vxMsg2"></p>'
   + '<p class="flabel">2. Infos données à la demande</p>' + INFOS.map(i => '<div class="swrow"><b>' + i[1] + '</b><span class="tg"><input type="checkbox" aria-label="' + i[1] + '" data-i="' + i[0] + '"><i></i></span></div>').join("")
   + '<p class="flabel">3. Sensibilité au mot « SwingUp »</p><div class="segrow" id="vxSens"><button type="button" data-s="-1">Stricte</button><button type="button" data-s="0">Normale</button><button type="button" data-s="1">Souple</button></div>'
-  + '<p class="flabel">Exemples</p><div class="vx-card"><p style="margin:0">« SwingUp, à quelle distance suis-je du trou 4 ? »<br>« SwingUp, quel club ? »<br>« SwingUp, le vent. »</p></div>'
+  + '<p class="flabel">Exemples</p><div class="vx-card"><p style="margin:0">Dis « SwingUp », attends le bip, puis :<br>« Distance trou 4 »<br>« Quel club ? »<br>« Le vent »<br><br><b>Carte de score</b><br>« Trou 4, cinq coups »<br>« Deux putts »<br>« J’ai fait le par » (ou birdie, bogey, double)<br>« Joueur 2, six coups »<br>« Mon score »<br>« Efface le trou 4 »</p></div>'
   + '<p class="flabel">Derniers échanges</p><div class="vx-card"><p class="vx-log" id="vxLog">Rien pour l\'instant.</p></div></div>';
 (g("setSheet").parentNode || document.body).insertBefore(sh, g("setSheet"));
 let occupe = false, essai = false;
@@ -459,7 +557,7 @@ async function tester(){
   msg.textContent = "Dis « SwingUp », puis parle normalement : il ne doit réagir qu'au mot.";
   surSon = b => {
     d.ajouter(b); niveau(d.force); ev.motif = 0;
-    if (ev.ecouter(b)){ n++; msg.textContent = "« SwingUp » reconnu (" + n + ")"; pire = 1e9; quand = Date.now(); return; }
+    if (ev.ecouter(b)){ bipReveil(); n++; msg.textContent = "« SwingUp » reconnu (" + n + ")"; pire = 1e9; quand = Date.now(); return; }
     if (ev.motif && Date.now() - quand > 1500){ msg.textContent = "Son ignoré : " + ev.motif + "."; return; }
     /* De justesse : on le dit, pour savoir s'il faut assouplir. */
     if (ev.dernier < 1.25 && Date.now() - quand > 1500){ pire = Math.min(pire, ev.dernier); }
@@ -483,5 +581,5 @@ bt.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" wi
 bt.addEventListener("click", () => { g("tabMap").click(); setTimeout(() => feuille(true), 90); });
 g("tabbar").insertBefore(bt, g("tabSac"));
 peindre();
-window.__voix = { comprendre, repondre, entrer, quitter, get etat(){ return etat; }, get journal(){ return journal; }, get eveil(){ return eveil; } };
+window.__voix = { comprendreScore, scorer, comprendre, repondre, entrer, quitter, get etat(){ return etat; }, get journal(){ return journal; }, get eveil(){ return eveil; } };
 })();
