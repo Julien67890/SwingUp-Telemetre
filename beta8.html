@@ -1140,6 +1140,7 @@ body.sc-vis #scBack.on,body.sc-vis #scFrame{background:#faf6ec!important}
         <span id="rotLab" data-t>NORD</span>
       </button>
       <button class="tool t-nav" id="bMe" title="Me recentrer"><span data-t>MOI</span></button>
+      <button class="tool t-nav" id="bPos" data-t>POS.</button>
       <button class="tool t-area" id="bArea" title="Zone intermédiaire">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         <span>LAYUP</span>
@@ -1156,7 +1157,6 @@ body.sc-vis #scBack.on,body.sc-vis #scFrame{background:#faf6ec!important}
         <button class="tool" id="bDetect" data-t>DÉTECTER</button>
         <button class="tool" id="bDraw" data-t>TRACER</button>
         <button class="tool" id="bPoint" data-t>POINTER</button>
-        <button class="tool hide" id="bPos" data-t>POS.</button>
       </div>
     </div>
 
@@ -3446,6 +3446,9 @@ function majAccBadge(acc, manual){
   $("accTxt").textContent = "GPS ±" + uR(r) + " " + UNITE;
 }
 function setPos(lat, lon, acc, manual){
+  /* Une position posée avec POS. tient jusqu'au prochain appui sur MOI : le GPS est gardé de côté. */
+  if (manual) S.manuel = true;
+  else { S.gps = [lat, lon, acc]; if (S.manuel) return; }
   const first = !S.pos;
   if (first){ try{ window.evUne(manual?'position_manuelle':'gps_trouve',{precision:Math.round(acc||0)}); }catch(e){} }
   S.pos = { lat, lon }; S.acc = acc;
@@ -5245,6 +5248,7 @@ $("bRot").addEventListener("click", async () => {
 $("bLoad").addEventListener("click", loadCourse);
 $("bMe").addEventListener("click", () => {
   if (S.ailleurs){ quitterAilleurs(); return; }
+  if (S.manuel){ S.manuel = false; if (S.gps) setPos(S.gps[0], S.gps[1], S.gps[2], false); }
   follow = true; if (S.pos) map.setView([S.pos.lat,S.pos.lon], 18);
 });
 
