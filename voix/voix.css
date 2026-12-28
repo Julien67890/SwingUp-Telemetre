@@ -57,3 +57,12 @@ body.vx-open #rose :is(svg,.vi),body:has(#tabbar button.on:not(#tabMap)) #rose :
 #voixSheet .vx-pose{color:#0b2d1b}
 header .brand p[data-rub]{font-size:0;letter-spacing:0}
 header .brand p[data-rub]::after{content:attr(data-rub);font-size:.72rem;font-weight:700;letter-spacing:.12em;color:#fff}
+#voixNoir .vx-geste{position:absolute;left:50%;bottom:4%;height:54%;transform:translateX(-50%);fill:none;stroke:#4a4a4a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;transition:stroke .3s}
+#voixNoir .vx-geste .trait{stroke-dasharray:2 16}
+#voixNoir .vx-geste .rond{stroke-width:2.5;stroke-dasharray:5 9}
+#voixNoir .vx-geste .empreinte{stroke-width:1.5}
+#voixNoir.vif .vx-geste{stroke:#c4c4c4}
+#voixNoir.vif .vx-geste .fl{animation:vxf 1.2s infinite}
+#voixNoir.vif .vx-geste .f2{animation-delay:.2s}
+#voixNoir.vif .vx-geste .f3{animation-delay:.4s}
+@keyframes vxf{0%,100%{opacity:.25}40%{opacity:1}}
