@@ -1,5 +1,5 @@
 /* =========================================================
-   SwingUp — mode vocal et vent (bêta 8, version 11, français).
+   SwingUp — mode vocal et vent (bêta 8, version 12, français).
    S'appuie sur le moteur de la page : S, measure, pickClub, elevations,
    uR… via window.__moteur, plus Store, LANG et toast. Rien ne quitte le téléphone côté micro.
    ========================================================= */
@@ -111,9 +111,10 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 if (LANG !== "fr") return;
 
 const INFOS = [["dist", "Distance au centre", 1], ["bords", "Avant et arrière du green", 0], ["deniv", "Dénivelé", 1],
-               ["club", "Club conseillé", 1], ["area", "Areas quand le green est hors de portée", 1], ["vent", "Vent", 1], ["raf", "Rafales", 1]];
+               ["club", "Club conseillé", 1], ["area", "Areas quand le green est hors de portée", 1], ["vent", "Vent", 1]]; 
 const NB = 3, PHRASE = "Je prends un fer sept, la balle est dans le bunker, à gauche du green.";
 let choix = Object.assign(Object.fromEntries(INFOS.map(i => [i[0], !!i[2]])), lire("voix.infos", {}));
+delete choix.raf;   /* les rafales sont données avec le vent */
 let appris = lire("voix.v3", null), sens = lire("voix.sens", 0), journal = [];
 const noter = t => { journal.unshift(new Date().toLocaleTimeString("fr-FR", { hour:"2-digit", minute:"2-digit" }) + "  " + t); journal.length = Math.min(journal.length, 40); if (g("vxLog")) g("vxLog").textContent = journal.join("\n"); };
 
@@ -232,7 +233,7 @@ function cadreScore(){
         const w = f.contentWindow, d = f.contentDocument;
         if (w && d && d.readyState === "complete" && w.location.pathname.includes("score/")){
           if (w.__voixScore && w.__voixScore.pret()) return fin(w.__voixScore);
-          if (!w.__voixScore && demande !== d){ demande = d; const s = d.createElement("script"); s.src = base + "score-voix.js?v=13"; d.head.appendChild(s); }
+          if (!w.__voixScore && demande !== d){ demande = d; const s = d.createElement("script"); s.src = base + "score-voix.js?v=14"; d.head.appendChild(s); }
         }
       }catch(e){ console.warn(e); }
       if (++n > 40) return fin(null);
@@ -610,10 +611,10 @@ sh.innerHTML = '<div class="shTop"><button class="shBack" id="vxBack" type="butt
   + '<button class="btn btn-primary" id="vxGo" type="button">Activer le mode vocal</button><p class="vx-msg" id="vxMsg2"></p>'
   + '<p class="flabel">2. Infos données à la demande</p>' + INFOS.map(i => '<div class="swrow"><b>' + i[1] + '</b><span class="tg"><input type="checkbox" aria-label="' + i[1] + '" data-i="' + i[0] + '"><i></i></span></div>').join("")
   + '<p class="flabel">3. Sensibilité au mot « SwingUp »</p><div class="segrow" id="vxSens"><button type="button" data-s="-1">Stricte</button><button type="button" data-s="0">Normale</button><button type="button" data-s="1">Souple</button></div>'
-  + '<p class="flabel">Tout ce que tu peux dire</p><div class="vx-card"><p style="margin:0">Dis « SwingUp », attends le bip, puis :<br><br><b>Distances</b><br>« Distance trou 4 » ou « Trou 4 »<br>« Distance » (green affiché)<br>« Avant et arrière du trou 4 »<br>« Dénivelé trou 4 »<br><br><b>Club et areas</b><br>« Quel club ? »<br>« Quel club pour le trou 4 ? »<br>« À combien est l’area ? »<br>« La zone du trou 4 »<br><br><b>Vent</b><br>« Le vent »<br>« Les rafales »<br><br><b>Sortir</b> : balaie l’écran vers le haut.</p></div>'
+  + '<p class="flabel">Tout ce que tu peux dire</p><div class="vx-card"><p style="margin:0">Dis « SwingUp », attends le bip, puis :<br><br><b>Distances</b><br>« Distance trou 4 » ou « Trou 4 »<br>« Distance » (green affiché)<br>« Avant et arrière du trou 4 »<br>« Dénivelé trou 4 »<br><br><b>Club et areas</b><br>« Quel club ? »<br>« Quel club pour le trou 4 ? »<br>« À combien est l’area ? »<br>« La zone du trou 4 »<br><br><b>Vent</b><br>« Le vent »<br><br><b>Sortir</b> : balaie l’écran vers le haut.</p></div>'
   + '<p class="flabel">La carte de score à la voix</p><div class="vx-card"><p><b>1.</b> Avant de jouer, démarre une partie dans l’onglet Carte de score.<br><b>2.</b> Active le mode vocal, dis « SwingUp », attends le bip, puis donne ton score.<br><b>3.</b> Écoute la confirmation : elle répète le trou, les coups et ton total.</p>'
   + '<p><b>Trou, joueur, score, d’une traite :</b><br>« Trou 2, Ethan, cinq coups »<br>Sans prénom : c’est toi<br>Sans numéro de trou : le prochain trou vide<br>« Mon score » : trou, coups et total<br>« Résumé » : la carte trou par trou<br>« Quel est le trou » / « Quel est le par »<br>« Efface le trou 4 »<br>« Trou 4, par 5 » : change le par</p><p style="margin:0">Une erreur ? Redis le trou avec le bon score, il est remplacé.</p></div>'
-  + '<p class="flabel">Derniers échanges</p><div class="vx-card"><p class="vx-log" id="vxLog">Rien pour l\'instant.</p></div></div>';
+  + '<p class="flabel">Derniers échanges</p><div class="vx-card"><p class="vx-log" id="vxLog">Rien pour l\'instant.</p></div><button class="btn btn-ghost" id="vxVider" type="button">Effacer les derniers échanges</button></div>';
 (g("setSheet").parentNode || document.body).insertBefore(sh, g("setSheet"));
 let occupe = false, essai = false;
 function feuille(on){ if (!on && essai) finTest(""); if (!on && occupe && etape) annuler = true; document.body.classList.toggle("vx-open", on); if (g("tabVoix")) g("tabVoix").classList.toggle("on", on); sh.classList.toggle("on", on); sh.setAttribute("aria-hidden", String(!on)); if (on) peindre(); else if (!actif && !occupe) fermerMicro(); }
@@ -719,6 +720,7 @@ async function tester(){
     else if (pire < 1e8){ msg.textContent = "Presque (il manque " + Math.max(1, Math.round((pire - 1) * 100)) + " %). " + (sens < 1 ? "Essaie « Souple » si ça se répète." : "Recommence l'enregistrement si ça se répète."); pire = 1e9; }
   };
 }
+g("vxVider").addEventListener("click", () => { journal.length = 0; g("vxLog").textContent = "Rien pour l'instant."; });
 g("vxBack").addEventListener("click", () => feuille(false));
 g("vxRec").addEventListener("click", enregistrer);
 g("vxPlay").addEventListener("click", () => { if (!occupe) tache(() => ecouterPrise(prisesSon[prisesSon.length - 1])); });
