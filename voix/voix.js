@@ -154,7 +154,7 @@ function cadreScore(){
         const w = f.contentWindow, d = f.contentDocument;
         if (w && d && d.readyState === "complete" && w.location.pathname.includes("score/")){
           if (w.__voixScore && w.__voixScore.pret()) return fin(w.__voixScore);
-          if (!w.__voixScore && demande !== d){ demande = d; const s = d.createElement("script"); s.src = base + "score-voix.js?v=5"; d.head.appendChild(s); }
+          if (!w.__voixScore && demande !== d){ demande = d; const s = d.createElement("script"); s.src = base + "score-voix.js?v=6"; d.head.appendChild(s); }
         }
       }catch(e){ console.warn(e); }
       if (++n > 40) return fin(null);
@@ -253,7 +253,7 @@ async function repondre(cmd){
   if (veut("club") || (area && loinDuGreen)){
     if (!coup) p.push("sac vide");
     else if (!loinDuGreen){ if (veut("club")) p.push(coup.club.n); }
-    else if (area && choix.area) p.push("green hors de portée. " + area);
+    else if (area && choix.area && (zActive(cible).length || d.includes("area"))) p.push("green hors de portée. " + area);
     else p.push("hors de portée, " + coup.club.n + " au maximum");
   }else if (area && d.includes("area")) p.push(area);
   if (veut("vent") || veut("raf")){ await Promise.race([majVent(false), pause(2500)]); p.push(phraseVent(m.axis, veut("raf"), veut("vent"))); }
