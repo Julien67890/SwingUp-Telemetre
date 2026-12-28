@@ -9,27 +9,42 @@ window.__voixScore = (function(){
     return S && S.players && S.players.length ? S : null;
   }
   const bilan = i => ({ total:played(S.players[i]), ecart:vsPar(S.players[i]), joues:S.players[i].scores.filter(x => x !== null).length, nom:S.players[i].name });
-  /* c : { trou, coups, terme (écart au par), putts, joueur, efface, total } */
+  /* c : { trou, coups, putts, joueur, efface, total, resume, quel, setPar, lire } */
   const noms = () => partie() ? S.players.map(p => p.name) : [];
   function agir(c){
     if (!pret()) return { erreur:"attente" };
     if (!partie()) return { erreur:"aucune" };
     const j = c.joueur ? c.joueur - 1 : 0;
     if (j >= S.players.length) return { erreur:"joueur", nb:S.players.length };
-    if (c.total) return Object.assign({ fait:"total", joueur:j }, bilan(j));
+    const affiche = c.courant && c.courant <= S.holes ? c.courant - 1 : S.cur;
+    /* Où on en est : le trou après le dernier rempli, ou celui du télémètre s'il est plus loin. */
+    let dernier = 0;
+    for (let k = 0; k < S.holes; k++) if (S.players.some(p => p.scores[k] !== null)) dernier = k + 1;
+    const encours = Math.min(S.holes, Math.max(dernier + 1, c.courant && c.courant <= S.holes ? c.courant : 1));
+    if (c.resume){
+      const trous = [];
+      for (let k = 0; k < S.holes; k++) if (S.players.some(p => p.scores[k] !== null)) trous.push([k + 1, S.pars[k]].concat(S.players.map(p => p.scores[k] === null ? "–" : p.scores[k])));
+      return { fait:"resume", trou:encours, plusieurs:S.players.length > 1, trous, bilans:S.players.map((p, i) => bilan(i)) };
+    }
+    if (c.quel) return { fait:"quel", trou:encours, par:S.pars[encours - 1] };
+    if (c.total){
+      /* Le trou demandé, sinon celui affiché s'il a un score, sinon le dernier rempli. */
+      const sc = S.players[j].scores;
+      let k = c.trou ? c.trou - 1 : affiche;
+      if (sc[k] == null) for (k = S.holes - 1; k >= 0 && sc[k] == null; k--);
+      return Object.assign({ fait:"total", joueur:j, trou:k + 1, par:S.pars[k], coups:sc[k] }, bilan(j));
+    }
     let h = c.trou ? c.trou - 1 : -1;
     if (h >= S.holes) return { erreur:"trou", nb:S.holes };
     /* Par et coups au fil du trou : sur le trou affiché au télémètre, sinon celui de la carte. */
-    if (c.delta || c.setPar || c.lire){
-      if (h < 0) h = c.courant && c.courant <= S.holes ? c.courant - 1 : S.cur;
+    if (c.setPar || c.lire){
+      if (h < 0) h = affiche;
       S.cur = h; S.active = j;
       if (c.setPar){ S.pars[h] = c.setPar; S.parsEdited = true; }
-      /* Écrit directement : un coup en cours de trou ne doit pas proposer d'enregistrer la partie. */
-      if (c.delta){ const n = Math.min(20, (S.players[j].scores[h] || 0) + c.delta); S.players[j].scores[h] = n > 0 ? n : null; }
       if (!c.lire) rafraichir();
-      return Object.assign({ fait:c.setPar ? "par" : c.delta ? "delta" : "lire", trou:h + 1, par:S.pars[h], coups:S.players[j].scores[h], joueur:j, plusieurs:S.players.length > 1 }, bilan(j));
+      return Object.assign({ fait:c.setPar ? "par" : "lire", trou:h + 1, par:S.pars[h], coups:S.players[j].scores[h], joueur:j, plusieurs:S.players.length > 1 }, bilan(j));
     }
-    const noteCoups = c.coups != null || c.terme != null;
+    const noteCoups = c.coups != null;
     if (h < 0){
       /* Sans numéro : le prochain trou vide ; pour des putts seuls, le dernier trou saisi. */
       h = S.cur;
@@ -37,7 +52,7 @@ window.__voixScore = (function(){
       if (c.efface) h = S.cur;
     }
     const par = S.pars[h], ancien = S.players[j].scores[h], cle = j + ":" + h;
-    let coups = c.coups != null ? c.coups : c.terme != null ? par + c.terme : null;
+    let coups = c.coups != null ? c.coups : null;
     S.cur = h; S.active = j;
     if (c.efface){
       S.players[j].scores[h] = null;

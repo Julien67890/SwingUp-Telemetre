@@ -66,3 +66,12 @@ header .brand p[data-rub]::after{content:attr(data-rub);font-size:.72rem;font-we
 #voixNoir.vif .vx-geste .f2{animation-delay:.2s}
 #voixNoir.vif .vx-geste .f3{animation-delay:.4s}
 @keyframes vxf{0%,100%{opacity:.25}40%{opacity:1}}
+#voixNoir .vx-info{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;width:44px;height:44px;border-radius:50%;border:1.5px solid #5a5a5a;background:#000;color:#8a8a8a;font:italic 600 1.25rem Georgia,serif;padding:0}
+#voixNoir .vx-panneau{position:absolute;inset:0;background:#000;color:#9a9a9a;padding:calc(18px + env(safe-area-inset-top,0px)) 24px 16px;overflow:hidden;text-align:center;font-size:.9rem;line-height:1.45;z-index:2}
+#voixNoir .vx-panneau[hidden]{display:none}
+#voixNoir .vx-panneau h2{font-size:1rem;font-weight:600;color:#b4b4b4;margin:0 0 6px}
+#voixNoir .vx-panneau h3{font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#666;margin:10px 0 2px}
+#voixNoir .vx-panneau p{margin:0}
+#voixNoir .vx-panneau b{font-weight:600;color:#c0c0c0}
+#voixNoir .vx-panneau p+p{margin-top:6px}
+#voixNoir .vx-panneau small{display:block;margin-top:12px;color:#555}
