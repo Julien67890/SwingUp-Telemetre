@@ -77,3 +77,13 @@ header .brand p[data-rub]::after{content:attr(data-rub);font-size:.72rem;font-we
 #voixNoir .vx-panneau small{display:block;margin-top:12px;color:#555}
 #voixSheet #vxGo.vx-charge:disabled{opacity:1;animation:vxp .7s infinite alternate}
 #voixSheet #vxVider{width:100%}
+#vxAvis{position:fixed;inset:0;z-index:5000;background:rgba(7,37,23,.6);display:flex;align-items:center;justify-content:center;padding:20px}
+#vxAvis .vx-boite{width:100%;max-width:360px;background:#F7F2E5;border-radius:18px;padding:20px;text-align:center;color:#073D25}
+#vxAvis h3{margin:0 0 12px;font-size:1.1rem}
+#vxAvis .vx-etoiles{display:flex;justify-content:center;gap:4px}
+#vxAvis .vx-etoiles button{border:0;background:none;font-size:2.4rem;line-height:1;color:#d8d2bd;cursor:pointer;padding:2px 4px}
+#vxAvis .vx-etoiles button.on{color:#C7A04C}
+#vxAvis textarea{width:100%;box-sizing:border-box;margin:12px 0;border:1.5px solid #d9d3bf;border-radius:12px;padding:10px;font:inherit;font-size:1rem;background:#fff;color:#073D25}
+#vxAvis .btn{width:100%}
+#vxAvis .btn:disabled{opacity:.45}
+#vxAvis .vx-tard{border:0;background:none;color:#5a6b60;font:inherit;margin-top:10px;padding:8px;cursor:pointer}

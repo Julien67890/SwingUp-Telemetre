@@ -681,8 +681,8 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 
 /* DÉTECTER · TRACER · POINTER, toujours visibles */
 /* outils de green : pastilles rondes dans la colonne de droite, sous AREA */
-#carto{flex-direction:column;gap:6px;margin:0}
-#carto .tool{font-size:6.5px;letter-spacing:-.3px;background:#F7F2E5;color:#073D25;border:0}
+#carto{flex-direction:column;gap:8px;margin:0}
+#carto .tool{font-size:6.5px;letter-spacing:-.3px;background:var(--soft);color:#073D25;border:1.5px solid #cfe5b4;box-shadow:0 0 0 3px rgba(128,201,54,.35)}
 #carto .tool.armed{background:#073D25;color:var(--lime);border:2px solid var(--lime)}
 #freeBar{border-radius:16px;border:1.5px solid var(--lime);background:var(--paper)}
 #freeBar .fic{background:var(--soft);color:var(--d1);border-radius:10px}
@@ -1022,7 +1022,7 @@ body.areamode #bCancel{display:none!important}
 /* Carte de score ouverte : fond assorti (l'en-tête garde les couleurs du Télémètre) */
 body.sc-vis #scBack.on,body.sc-vis #scFrame{background:#faf6ec!important}
 </style>
-<link rel="stylesheet" href="voix/voix.css?v=17">
+<link rel="stylesheet" href="voix/voix.css?v=20">
 </head>
 <body class="nogreen">
 
@@ -5877,9 +5877,9 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   g('aboutBack').addEventListener('click',function(){ closeSheet(abS); });
   g('setAcct').addEventListener('click',function(){ closeSheet(setS); g('btnAcct').click(); });
   g('setShare').addEventListener('click',function(){ if(window.partagerApp) window.partagerApp(); });
-  g('setTuto').addEventListener('click',function(){ closeSheet(setS); setTimeout(function(){ if(window.lancerTuto) window.lancerTuto(true,'full'); },350); });
+  g('setTuto').addEventListener('click',function(){ closeSheet(setS); g('tabMap').click(); setTimeout(function(){ if(window.lancerTuto) window.lancerTuto(true,'full'); },350); });
   g('setTutoVid').addEventListener('click',function(){ closeSheet(setS); setTimeout(function(){ if(window.__tutoVideo) window.__tutoVideo(); },350); });
-  g('setTutoGreen').addEventListener('click',function(){ closeSheet(setS); setTimeout(function(){ if(window.lancerTuto) window.lancerTuto(true,'quick'); },350); });
+  g('setTutoGreen').addEventListener('click',function(){ closeSheet(setS); g('tabMap').click(); setTimeout(function(){ if(window.lancerTuto) window.lancerTuto(true,'quick'); },350); });
   g('setPriv').addEventListener('click',function(){ try{ if(window.PAGE_POLITIQUE) g('setPriv').href=window.PAGE_POLITIQUE(); }catch(e){} });
   (function(){ var d=D.documentElement, ok=!!(d.requestFullscreen||d.webkitRequestFullscreen),
       sa=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -5993,7 +5993,7 @@ window.__moteur = { S, measure, pickClub, elevations, uR, refresh, sizeMap, veil
   frame.addEventListener('load',function(){
     try{
       var d=frame.contentDocument; if(!d||!d.head||frame.contentWindow.location.pathname.indexOf('score/')<0) return;
-      var l=d.createElement('link'); l.rel='stylesheet'; l.href=new URL('voix/carte-beta.css?v=1',location.href).href; d.head.appendChild(l);
+      var l=d.createElement('link'); l.rel='stylesheet'; l.href=new URL('voix/carte-beta.css?v=2',location.href).href; d.head.appendChild(l);
       var t=d.getElementById('stTable'); if(!t) return;
       var renommer=function(){ var th=t.querySelector('thead th.hcol'); if(!th) return;
         var m={fr:'Trou',en:'Hole',es:'Hoyo',de:'Loch'}[(d.documentElement.lang||'fr').slice(0,2)]||'Trou';
@@ -6148,7 +6148,7 @@ window.__moteur = { S, measure, pickClub, elevations, uR, refresh, sizeMap, veil
 })();
 </script>
 <script src="voix/eveil.js?v=16"></script>
-<script src="voix/langues.js?v=19"></script>
-<script src="voix/voix.js?v=19"></script>
+<script src="voix/langues.js?v=20"></script>
+<script src="voix/voix.js?v=20"></script>
 </body>
 </html>

@@ -410,21 +410,10 @@ async function repondre(cmd){
 let voixFr = null;
 const choisirVoix = () => { try{ const v = speechSynthesis.getVoices().filter(x => x.lang.toLowerCase().startsWith(LV)); voixFr = v.find(x => x.localService && x.lang.replace("_", "-") === (P ? P.tts : "fr-FR")) || v.find(x => x.localService) || v[0] || null; }catch(e){} };
 if ("speechSynthesis" in window){ choisirVoix(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", choisirVoix); }
-/* Le web ne dit pas si une voix est d'homme ou de femme : on reconnaît les prénoms connus, sinon
-   (cas courant sur Android, une seule voix par langue) on baisse la hauteur pour la voix d'homme. */
-const HOMMES = /thomas|nicolas|daniel|paul|henri|claude|guillaume|david|mark|george|james|alex|fred|jorge|diego|pablo|enrique|stefan|markus|conrad|yannick|(^|[^e])male/i;
-const FEMMES = /amelie|amélie|audrey|marie|julie|hortense|virginie|samantha|zira|susan|karen|monica|mónica|helena|paulina|anna|petra|katja|female/i;
-let sexe = lire("voix.sexe", "f");
-function reglerVoix(u){
-  const toutes = "speechSynthesis" in window ? speechSynthesis.getVoices().filter(x => x.lang.toLowerCase().startsWith(LV)) : [];
-  const voulue = toutes.find(x => (sexe === "h" ? HOMMES : FEMMES).test(x.name));
-  const v = voulue || voixFr; if (v) u.voice = v;
-  u.pitch = sexe === "h" && !voulue ? .6 : 1;
-}
 function parler(t){
   return new Promise(fin => {
     if (!("speechSynthesis" in window)) return fin();
-    const u = new SpeechSynthesisUtterance(t); u.lang = P ? P.tts : "fr-FR"; reglerVoix(u);
+    const u = new SpeechSynthesisUtterance(t); u.lang = P ? P.tts : "fr-FR"; if (voixFr) u.voice = voixFr;
     /* Certains téléphones n'envoient jamais « end ». */
     const to = setTimeout(fini, 2500 + t.length * 130); let vu = false;
     function fini(){ if (vu) return; vu = true; clearTimeout(to); fin(); }
@@ -608,6 +597,38 @@ window.addEventListener("popstate", e => { if (!actif) return; e.stopImmediatePr
 
 let horloge = 0, deplace = 0, pleinAvant = false;
 function finCharge(){ const go = g("vxGo"); go.classList.remove("vx-charge"); go.textContent = tr("Activer le mode vocal"); }
+let depuis = 0, minuteurAvis = 0;
+/* L'avis est anonyme : ni nom, ni adresse, ni identifiant. Gardé sur le téléphone tant qu'il n'est pas parti. */
+async function envoyerAvis(){
+  const a = lire("voix.avisAttente", null);
+  if (!a || !window.firebase || !firebase.apps.length) return;
+  try{ await firebase.firestore().collection("avisVocal").add(a); ecrire("voix.avisAttente", null); }
+  catch(e){ console.warn("avis vocal :", e && e.code); }
+}
+setTimeout(envoyerAvis, 8000);
+function demanderAvis(){
+  const minutes = lire("voix.avisDu", 0);
+  if (!minutes || actif || lire("voix.avisFait", false) || document.getElementById("vxAvis")) return;
+  const f = document.createElement("div"); f.id = "vxAvis";
+  f.innerHTML = '<div class="vx-boite" role="dialog" aria-modal="true"><h3>' + tr("Ton avis sur le mode vocal") + '</h3>'
+    + '<div class="vx-etoiles">' + [1, 2, 3, 4, 5].map(n => '<button type="button" data-n="' + n + '" aria-label="' + n + '">★</button>').join("") + '</div>'
+    + '<textarea maxlength="1000" rows="4" placeholder="' + tr("Ton commentaire (facultatif)") + '"></textarea>'
+    + '<button type="button" class="btn btn-primary" data-ok disabled>' + tr("Envoyer") + '</button>'
+    + '<button type="button" class="vx-tard" data-non>' + tr("Plus tard") + '</button></div>';
+  document.body.appendChild(f);
+  let note = 0; const ok = f.querySelector("[data-ok]");
+  f.addEventListener("click", e => {
+    const n = e.target.closest("[data-n]");
+    if (n){ note = +n.dataset.n; f.querySelectorAll("[data-n]").forEach(b => b.classList.toggle("on", +b.dataset.n <= note)); ok.disabled = false; return; }
+    if (e.target.closest("[data-non]")){ ecrire("voix.avisDu", 0); f.remove(); return; }   /* reposée après une prochaine longue séance */
+    if (e.target.closest("[data-ok]") && note){
+      ecrire("voix.avisAttente", { note, commentaire:f.querySelector("textarea").value.trim().slice(0, 1000), langue:LV, minutes, date:new Date().toISOString(), version:"beta8" });
+      ecrire("voix.avisFait", true); ecrire("voix.avisDu", 0); envoyerAvis();
+      try{ window.ev("avis_vocal", { note, minutes, langue:LV }); }catch(_){}   /* note seule : le commentaire reste dans Firestore */
+      f.querySelector(".vx-boite").innerHTML = "<h3>" + tr("Merci !") + "</h3>"; setTimeout(() => f.remove(), 1500);
+    }
+  });
+}
 async function entrer(){
   if (actif || occupe || !appris) return;
   occupe = true;
@@ -626,7 +647,8 @@ async function entrer(){
     return;
   }
   go.disabled = false;
-  eveil = new SwingEveil.Eveil(appris, sens); actif = true; cadreScore(); occupe = false; feuille(false); surSon = son; reprendre();
+  eveil = new SwingEveil.Eveil(appris, sens); actif = true; cadreScore(); occupe = false; feuille(false);
+  depuis = Date.now(); minuteurAvis = setTimeout(() => { if (!lire("voix.avisFait", false)) ecrire("voix.avisDu", 10); }, 600000);   /* gardé même si l'app est fermée sans sortir du mode */ surSon = son; reprendre();
   noir.hidden = false; document.body.classList.add("voix-on"); repos(); bouger(); vif(4000);
   try{ history.pushState({ voix:1 }, ""); }catch(e){}
   pleinAvant = !!document.fullscreenElement;
@@ -644,6 +666,9 @@ async function entrer(){
 }
 function quitter(){
   if (!actif) return;
+  clearTimeout(minuteurAvis);
+  const minutes = Math.floor((Date.now() - depuis) / 60000);
+  if (minutes >= 10 && !lire("voix.avisFait", false)){ ecrire("voix.avisDu", minutes); setTimeout(demanderAvis, 600); }
   actif = false; etat = ""; surTexte = null; clearInterval(horloge); clearInterval(deplace); clearTimeout(texteT);
   try{ speechSynthesis.cancel(); }catch(e){}
   fermerMicro(); fermerPanneau(); noir.hidden = true; document.body.classList.remove("voix-on");
@@ -666,7 +691,6 @@ sh.innerHTML = '<div class="shTop"><button class="shBack" id="vxBack" type="butt
   + '<p class="vx-rappel">' + tr("Avant d’activer : lance la partie dans l’onglet <b>Carte de score</b>, si ce n’est pas déjà fait.") + '</p>'
   + '<button class="btn btn-primary" id="vxGo" type="button">' + tr("Activer le mode vocal") + '</button><p class="vx-msg" id="vxMsg2"></p>'
   + '<p class="flabel">' + tr("2. Infos données à la demande") + '</p>' + INFOS.map(i => '<div class="swrow"><b>' + i[1] + '</b><span class="tg"><input type="checkbox" aria-label="' + i[1] + '" data-i="' + i[0] + '"><i></i></span></div>').join("")
-  + '<p class="flabel">' + tr("Voix de l\'application") + '</p><div class="segrow" id="vxSexe"><button type="button" data-x="f">' + tr("Femme") + '</button><button type="button" data-x="h">' + tr("Homme") + '</button></div>'
   + '<p class="flabel">' + tr("3. Sensibilité au mot « SwingUp »") + '</p><div class="segrow" id="vxSens"><button type="button" data-s="-1">' + tr("Stricte") + '</button><button type="button" data-s="0">' + tr("Normale") + '</button><button type="button" data-s="1">' + tr("Souple") + '</button></div>'
   + ((P && P.guide) || ('<p class="flabel">Tout ce que tu peux dire</p><div class="vx-card"><p style="margin:0">Dis « SwingUp », attends le bip, puis :<br><br><b>Distances</b><br>« Distance trou 4 » ou « Trou 4 »<br>« Distance » (green affiché)<br>« Avant et arrière du trou 4 »<br>« Dénivelé trou 4 »<br><br><b>Club et areas</b><br>« Quel club ? »<br>« Quel club pour le trou 4 ? »<br>« À combien est l’area ? »<br>« La zone du trou 4 »<br><br><b>Vent</b><br>« Le vent »<br><br><b>Sortir</b> : balaie l’écran vers le haut.</p></div>'
   + '<p class="flabel">La carte de score à la voix</p><div class="vx-card"><p><b>1.</b> Avant de jouer, démarre une partie dans l’onglet Carte de score.<br><b>2.</b> Active le mode vocal, dis « SwingUp », attends le bip, puis donne ton score.<br><b>3.</b> Écoute la confirmation : elle répète le trou, les coups et ton total.</p>'
@@ -674,9 +698,8 @@ sh.innerHTML = '<div class="shTop"><button class="shBack" id="vxBack" type="butt
   + '<p class="flabel">' + tr("Derniers échanges") + '</p><div class="vx-card"><p class="vx-log" id="vxLog">' + tr("Rien pour l'instant.") + '</p></div><button class="btn btn-primary" id="vxVider" type="button">' + tr("Effacer les derniers échanges") + '</button></div>';
 (g("setSheet").parentNode || document.body).insertBefore(sh, g("setSheet"));
 let occupe = false, essai = false;
-function feuille(on){ if (!on && essai) finTest(""); if (!on && occupe && etape) annuler = true; document.body.classList.toggle("vx-open", on); if (g("tabVoix")) g("tabVoix").classList.toggle("on", on); sh.classList.toggle("on", on); sh.setAttribute("aria-hidden", String(!on)); if (on) peindre(); else if (!actif && !occupe) fermerMicro(); }
+function feuille(on){ if (on) setTimeout(demanderAvis, 400); if (!on && essai) finTest(""); if (!on && occupe && etape) annuler = true; document.body.classList.toggle("vx-open", on); if (g("tabVoix")) g("tabVoix").classList.toggle("on", on); sh.classList.toggle("on", on); sh.setAttribute("aria-hidden", String(!on)); if (on) peindre(); else if (!actif && !occupe) fermerMicro(); }
 function peindre(){
-  sh.querySelectorAll("#vxSexe button").forEach(b => b.classList.toggle("on", b.dataset.x === sexe));
   const fait = !!appris, n = fait ? NB : prisesSon.length, enCours = !!etape;
   g("vxTxt").textContent = fait ? tr("Ton « SwingUp » est enregistré. Il reste sur ce téléphone.")
     : n === 0 ? tr("{0} prises, une par une. Pour chacune : touche le bouton, range le téléphone, attends la vibration, dis « SwingUp ». Tu réentends ensuite ce qui a été gardé. Mets le son et reste au calme.", NB)
@@ -786,7 +809,6 @@ g("vxRedo").addEventListener("click", () => { if (occupe) return; prisesSon.pop(
 g("vxTest").addEventListener("click", tester);
 g("vxGo").addEventListener("click", () => { if (essai) finTest(""); entrer(); });
 sh.addEventListener("change", e => { const k = e.target.dataset.i; if (k){ choix[k] = e.target.checked; ecrire("voix.infos", choix); } });
-g("vxSexe").addEventListener("click", e => { const b = e.target.closest("[data-x]"); if (!b) return; sexe = b.dataset.x; ecrire("voix.sexe", sexe); peindre(); parler(tr("Voici ma voix.")); });
 g("vxSens").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; sens = +b.dataset.s; ecrire("voix.sens", sens); if (essai) finTest(""); peindre(); });
 g("tabbar").addEventListener("click", e => { if (!e.target.closest("#tabVoix")) feuille(false); });
 
