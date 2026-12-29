@@ -6002,6 +6002,10 @@ window.__moteur = { S, measure, pickClub, elevations, uR, refresh, sizeMap, veil
         +"var su=navigator.share&&navigator.share.bind(navigator);"
         +"if(su)navigator.share=function(x){if(x&&x.files){var t={en:'Android app:',es:'App Android:',de:'Android-App:'}[(document.documentElement.lang||'fr').slice(0,2)]||'Application Android :';"
         +"x.text=(x.text?x.text+String.fromCharCode(10):'')+t+' https://play.google.com/store/apps/details?id=app.emqgroup.swinguprangefinder&referrer=utm_source%3Dpartage%26utm_medium%3Dscore';}return su(x)};"
+        /* Image partagée : logo Golf Rangefinder à la place de celui de la carte de score. */
+        +"var I=window.Image,P=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');"
+        +"window.Image=function(w,h){var i=arguments.length?new I(w,h):new I();Object.defineProperty(i,'src',{configurable:true,"
+        +"set:function(v){P.set.call(i,v==='icons/icon-192.png'?'../icons/icon-192.png':v)},get:function(){return P.get.call(i)}});return i};"
         +"}catch(e){console.warn(e)}"; d.head.appendChild(sc);
       var t=d.getElementById('stTable'); if(!t) return;
       var renommer=function(){ var th=t.querySelector('thead th.hcol'); if(!th) return;
