@@ -7,9 +7,9 @@ html body #game #r9 .rt.rt:not(.rth){background:#F7F2E5!important;border-bottom:
 html body #game #r9 .rt.rt:not(.rth) b{background:transparent!important;color:#0f3d22!important;font-weight:800!important}
 /* Évolution trou par trou : en-têtes en vert clair. */
 html body #stEvo table.score thead th,html.su-embedded body #stEvo table.score thead th{background:#e9f4dc!important;color:#0f3d22!important}
-/* Récapitulatif : « Vs par » au moins aussi gros que les autres chiffres. */
-html body #game #r9 .rt.rt:not(.rth) b{font-size:1.25em!important}
-html body table.score tbody .totcol,html.su-embedded body table.score tbody .totcol{font-size:1.15em!important}
+/* Récapitulatif : « Vs par » à la même taille que la ligne « Trou ». */
+html body #game #r9 .rt.rt:not(.rth) b{font-size:1.087em!important}
+html body table.score tbody .totcol,html.su-embedded body table.score tbody .totcol{font-size:1em!important}
 /* Score du trou : intérieur des icônes dans le vert clair du « Up ». */
 html.su-embedded body #game .quick button:is(.q-bir,.q-bog,.q-dbl) svg path,
 html.su-embedded body #game .quick button.q-par svg path,

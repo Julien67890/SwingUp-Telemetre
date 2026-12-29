@@ -347,8 +347,10 @@ async function conseilArea(cible, compet){
   const h = o.d + (dz || 0), c = pickClub(h + effetVent(h, capVers(moi, o.z))), gc = cible.coords.reduce((s, q) => [s[0] + q[0] / cible.coords.length, s[1] + q[1] / cible.coords.length], [0, 0]);
   const reste = uR(zDist([o.z[0], o.z[1]], gc)) + " " + uDit();
   if (c.short) return toutes + tr(toutes ? "L'area à {0} {1} est hors de portée : {2}" : "L'area à {0} {1} est hors de portée aussi : {2}", uR(o.d), uDit(), nomClub(c.club.n));
-  return toutes + tr(toutes ? "Vise celle à {0} {1}, joue {2}. Il te restera {3}" : "Tu as une area à {0} {1}, joue {2}. Il te restera {3}", uR(o.d), uDit(), nomClub(c.club.n), reste);
+  return toutes + tr(toutes ? "Vise celle à {0} {1}, joue {2}. Il te restera {3}" : "Tu as une area à {0} {1}, joue {2}. Il te restera {3}", uR(o.d), uDit(), clubForce(c, h + effetVent(h, capVers(moi, o.z))), reste);
 }
+/* Club et force : distance visée rapportée à la portée du club, comme à l'écran (100 % = coup plein). */
+const clubForce = (c, d) => tr("{0} à {1} % de force", nomClub(c.club.n), Math.max(1, Math.round(d / c.club.d * 100)));
 async function repondre(cmd){
   const d = cmd.demande, ventSeul = d.length && d.every(k => k === "vent" || k === "raf");
   if (!S.pos) return { dit:tr("Je n'ai pas encore de position GPS.") };
@@ -397,7 +399,7 @@ async function repondre(cmd){
   const area = (loinDuGreen && (dist || veut("area") || veut("club"))) || d.includes("area") ? await conseilArea(cible, compet) : null;
   if (veut("club") || (area && loinDuGreen)){
     if (!coup) p.push(tr("sac vide"));
-    else if (!loinDuGreen){ if (veut("club")) p.push(dist ? nomClub(coup.club.n) : tr("{0} pour {1} {2}", nomClub(coup.club.n), uR(calc), uDit())); }
+    else if (!loinDuGreen){ if (veut("club")) p.push(dist ? clubForce(coup, calc) : tr("{0} pour {1} {2}", clubForce(coup, calc), uR(calc), uDit())); }
     else if (area && (zActive(cible).length || d.includes("area"))) p.push(tr("green hors de portée. {0}", area));
     else p.push(tr("hors de portée, {0} au maximum", nomClub(coup.club.n)));
   }else if (area && d.includes("area")) p.push(area);
