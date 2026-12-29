@@ -534,9 +534,8 @@ async function finir(t){
   const p = eveil.retenir();
   if (p){ appris.jeux.forEach((j, i) => { if (eveil.J[i].plus.length) j.plus = eveil.J[i].plus.map(SwingEveil.ranger); }); ecrire("voix.v3", appris); }
   noter("« " + t + " » : " + r.dit);
-  /* Carte de score : la réponse est dite, jamais écrite (pas de totaux à l’écran). */
-  if (!ecrit) montrer(r.dit);
-  await parler(r.dit); if (actif && !ecrit){ repos(); vif(1500); } await pause(250);
+  montrer(r.dit);
+  await parler(r.dit); if (actif){ repos(); vif(1500); } await pause(250);
   if (!actif) return;
   if (r.suite){ bipReveil(); await pause(280); if (!actif) return; commencerEcoute(true, r.suite); } else reprendre();
 }
@@ -622,7 +621,14 @@ async function entrer(){
   if (!pleinAvant && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI:"hide" }).catch(() => {});
   horloge = setInterval(battement, 150); deplace = setInterval(bouger, 30000);
   veilleOn(); majVent(false);
-  etat = "reponse"; await parler(tr("Mode vocal activé.")); if (actif) reprendre();
+  etat = "reponse"; await parler(tr("Mode vocal activé."));
+  /* Sans partie lancée, aucun score ne peut être noté : on le dit tout de suite. */
+  const api = await cadreScore();
+  if (actif && !(api && api.noms().length)){
+    const t = tr("Aucune partie n'est lancée. Avant de commencer, renseigne les paramètres de la carte de score et démarre la partie.");
+    montrer(t); await parler(t); if (actif){ repos(); vif(1500); }
+  }
+  if (actif) reprendre();
 }
 function quitter(){
   if (!actif) return;
