@@ -10,7 +10,7 @@ html body #stEvo table.score thead th,html.su-embedded body #stEvo table.score t
 /* Récapitulatif : « Vs par » au moins aussi gros que les autres chiffres. */
 html body #game #r9 .rt.rt:not(.rth) b{font-size:1.25em!important}
 html body table.score tbody .totcol,html.su-embedded body table.score tbody .totcol{font-size:1.15em!important}
-/* Score du trou : intérieur des icônes dans le doré du logo. */
+/* Score du trou : intérieur des icônes dans le vert clair du « Up ». */
 html.su-embedded body #game .quick button:is(.q-bir,.q-bog,.q-dbl) svg path,
 html.su-embedded body #game .quick button.q-par svg path,
-html.su-embedded body #game .quick button.q-par.on svg path:first-child{fill:#C7A04C!important}
+html.su-embedded body #game .quick button.q-par.on svg path:first-child{fill:#80C936!important}
