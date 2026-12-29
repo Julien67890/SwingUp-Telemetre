@@ -75,3 +75,5 @@ header .brand p[data-rub]::after{content:attr(data-rub);font-size:.72rem;font-we
 #voixNoir .vx-panneau b{font-weight:600;color:#c0c0c0}
 #voixNoir .vx-panneau p+p{margin-top:6px}
 #voixNoir .vx-panneau small{display:block;margin-top:12px;color:#555}
+#voixSheet #vxGo.vx-charge:disabled{opacity:1;animation:vxp .7s infinite alternate}
+#voixSheet #vxVider{width:100%}

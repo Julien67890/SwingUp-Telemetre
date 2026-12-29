@@ -215,7 +215,7 @@ function comprendreScore(texte, joueurs = nomsJoueurs()){
   /* « Par cinq » règle le par ; « quel est le par », « combien de coups » le lisent. */
   const ip = w.indexOf("par"), np = ip >= 0 ? num(w[ip + 1] || "") : 0;
   if (np >= 3 && np <= 7 && !a("fait") && !a("coups")) return Object.assign(c, { setPar:np });
-  if ((ip >= 0 && a("quel", "combien", "est")) || / combien (de )?coups /.test(t)) return Object.assign(c, { lire:true });
+  if ((ip >= 0 && a("quel", "combien", "est")) || / combien (de )?coups /.test(t)) return Object.assign(c, { lire:true, leParSeul:ip >= 0 && !a("coups") });
   w.forEach((m, i) => {
     if (!num(m) || pris.has(i)) return;
     const s = w[i + 1] || "";
@@ -284,7 +284,7 @@ async function scorer(c){
     const ligne = (b, i) => (r.plusieurs ? (i ? b.nom : tr("Toi")) + " : " : "") + (b.joues ? sur(b) : tr("aucun score")) + ".";
     return { dit:tr(r.plusieurs ? "Vous êtes au trou {0}." : "Tu es au trou {0}.", r.trou) + " " + r.bilans.map(ligne).join(" ") };
   }
-  if (r.fait === "quel" || r.fait === "par") return { dit:tr("Trou {0}, par {1}.", r.trou, r.par) };
+  if (r.fait === "quel" || r.fait === "par" || (r.fait === "lire" && c.leParSeul)) return { dit:tr("Trou numéro {0}, par {1}.", r.trou, r.par) };
   if (r.fait === "total"){
     if (!r.joues) return { dit:nomme + tr("Aucun score saisi pour l'instant.") };
     return { dit:nomme + tr("Trou {0}, {1}, {2}.", r.trou, dire(r.coups), auPar(r.coups - r.par)) + " " + tr("Au total, {0}.", sur(r)) };
@@ -400,12 +400,23 @@ async function repondre(cmd){
 let voixFr = null;
 const choisirVoix = () => { try{ const v = speechSynthesis.getVoices().filter(x => x.lang.toLowerCase().startsWith(LV)); voixFr = v.find(x => x.localService && x.lang.replace("_", "-") === (P ? P.tts : "fr-FR")) || v.find(x => x.localService) || v[0] || null; }catch(e){} };
 if ("speechSynthesis" in window){ choisirVoix(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", choisirVoix); }
+/* Le web ne dit pas si une voix est d'homme ou de femme : on reconnaît les prénoms connus, sinon
+   (cas courant sur Android, une seule voix par langue) on baisse la hauteur pour la voix d'homme. */
+const HOMMES = /thomas|nicolas|daniel|paul|henri|claude|guillaume|david|mark|george|james|alex|fred|jorge|diego|pablo|enrique|stefan|markus|conrad|yannick|(^|[^e])male/i;
+const FEMMES = /amelie|amélie|audrey|marie|julie|hortense|virginie|samantha|zira|susan|karen|monica|mónica|helena|paulina|anna|petra|katja|female/i;
+let sexe = lire("voix.sexe", "f");
+function reglerVoix(u){
+  const toutes = "speechSynthesis" in window ? speechSynthesis.getVoices().filter(x => x.lang.toLowerCase().startsWith(LV)) : [];
+  const voulue = toutes.find(x => (sexe === "h" ? HOMMES : FEMMES).test(x.name));
+  const v = voulue || voixFr; if (v) u.voice = v;
+  u.pitch = sexe === "h" && !voulue ? .6 : 1;
+}
 function parler(t){
   return new Promise(fin => {
     if (!("speechSynthesis" in window)) return fin();
-    const u = new SpeechSynthesisUtterance(t); u.lang = P ? P.tts : "fr-FR"; if (voixFr) u.voice = voixFr;
+    const u = new SpeechSynthesisUtterance(t); u.lang = P ? P.tts : "fr-FR"; reglerVoix(u);
     /* Certains téléphones n'envoient jamais « end ». */
-    const to = setTimeout(fini, 2500 + t.length * 110); let vu = false;
+    const to = setTimeout(fini, 2500 + t.length * 130); let vu = false;
     function fini(){ if (vu) return; vu = true; clearTimeout(to); fin(); }
     u.onend = fini; u.onerror = fini;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
@@ -525,7 +536,7 @@ async function finir(t){
   noter("« " + t + " » : " + r.dit);
   /* Carte de score : la réponse est dite, jamais écrite (pas de totaux à l’écran). */
   if (!ecrit) montrer(r.dit);
-  await parler(r.dit); await pause(250);
+  await parler(r.dit); if (actif && !ecrit){ repos(); vif(1500); } await pause(250);
   if (!actif) return;
   if (r.suite){ bipReveil(); await pause(280); if (!actif) return; commencerEcoute(true, r.suite); } else reprendre();
 }
@@ -571,7 +582,7 @@ const vif = ms => { noir.classList.add("vif"); clearTimeout(vifT); vifT = setTim
 /* Le texte change de place pour ne pas marquer l'écran. */
 const bouger = () => { bloc.style.top = (7 + Math.random() * 20) + "%"; };
 function repos(){ l1.textContent = tr("Mode vocal"); l2.textContent = tr("Pose le doigt sur l’empreinte et glisse vers le haut"); }
-function montrer(t){ l1.textContent = t; l2.textContent = ""; vif(6000); clearTimeout(texteT); texteT = setTimeout(repos, 6000); }
+function montrer(t){ l1.textContent = t; l2.textContent = ""; clearTimeout(texteT); vif(Math.min(60000, 2500 + t.length * 130)); }
 let doigt = null;
 noir.addEventListener("pointerdown", e => { e.preventDefault(); if (doigt && Date.now() - doigt.t < 1500){ doigt.multi = true; return; } doigt = { id:e.pointerId, x:e.clientX, y:e.clientY, t:Date.now() }; try{ noir.setPointerCapture(e.pointerId); }catch(_){} vif(1800); });
 noir.addEventListener("pointerup", e => {
@@ -587,6 +598,7 @@ document.addEventListener("keydown", e => { if (actif && e.key === "Escape") qui
 window.addEventListener("popstate", e => { if (!actif) return; e.stopImmediatePropagation(); try{ history.pushState({ voix:1 }, ""); }catch(_){} }, true);
 
 let horloge = 0, deplace = 0, pleinAvant = false;
+function finCharge(){ const go = g("vxGo"); go.classList.remove("vx-charge"); go.textContent = tr("Activer le mode vocal"); }
 async function entrer(){
   if (actif || occupe || !appris) return;
   occupe = true;
@@ -594,10 +606,11 @@ async function entrer(){
   try{
     parler(" ");   /* débloque la voix pendant l'appui */
     m.textContent = tr("Autorisation du micro…"); await ouvrirMicro();
-    m.textContent = tr("Chargement du moteur vocal… ({0} Mo la première fois, reste sur cette page)", P ? P.mo : 46); await chargerMoteur();
-    m.textContent = "";
+    m.textContent = tr("Chargement du moteur vocal… ({0} Mo la première fois, reste sur cette page)", P ? P.mo : 46); go.textContent = tr("Chargement… {0} Mo la première fois", P ? P.mo : 46); go.classList.add("vx-charge"); go.scrollIntoView({ block:"center", behavior:"smooth" });
+    await chargerMoteur();
+    m.textContent = ""; finCharge();
   }catch(e){
-    console.error("Mode vocal :", e); fermerMicro(); occupe = false; go.disabled = false;
+    console.error("Mode vocal :", e); finCharge(); fermerMicro(); occupe = false; go.disabled = false;
     m.textContent = e && /NotAllowed|Security|NotFound|NotReadable/.test(e.name) ? errMicro(e) : tr("Moteur vocal non chargé : vérifie la connexion et réessaie.");
     return;
   }
@@ -635,15 +648,17 @@ sh.innerHTML = '<div class="shTop"><button class="shBack" id="vxBack" type="butt
   + '<p class="vx-rappel">' + tr("Avant d’activer : lance la partie dans l’onglet <b>Carte de score</b>, si ce n’est pas déjà fait.") + '</p>'
   + '<button class="btn btn-primary" id="vxGo" type="button">' + tr("Activer le mode vocal") + '</button><p class="vx-msg" id="vxMsg2"></p>'
   + '<p class="flabel">' + tr("2. Infos données à la demande") + '</p>' + INFOS.map(i => '<div class="swrow"><b>' + i[1] + '</b><span class="tg"><input type="checkbox" aria-label="' + i[1] + '" data-i="' + i[0] + '"><i></i></span></div>').join("")
+  + '<p class="flabel">' + tr("Voix de l\'application") + '</p><div class="segrow" id="vxSexe"><button type="button" data-x="f">' + tr("Femme") + '</button><button type="button" data-x="h">' + tr("Homme") + '</button></div>'
   + '<p class="flabel">' + tr("3. Sensibilité au mot « SwingUp »") + '</p><div class="segrow" id="vxSens"><button type="button" data-s="-1">' + tr("Stricte") + '</button><button type="button" data-s="0">' + tr("Normale") + '</button><button type="button" data-s="1">' + tr("Souple") + '</button></div>'
   + ((P && P.guide) || ('<p class="flabel">Tout ce que tu peux dire</p><div class="vx-card"><p style="margin:0">Dis « SwingUp », attends le bip, puis :<br><br><b>Distances</b><br>« Distance trou 4 » ou « Trou 4 »<br>« Distance » (green affiché)<br>« Avant et arrière du trou 4 »<br>« Dénivelé trou 4 »<br><br><b>Club et areas</b><br>« Quel club ? »<br>« Quel club pour le trou 4 ? »<br>« À combien est l’area ? »<br>« La zone du trou 4 »<br><br><b>Vent</b><br>« Le vent »<br><br><b>Sortir</b> : balaie l’écran vers le haut.</p></div>'
   + '<p class="flabel">La carte de score à la voix</p><div class="vx-card"><p><b>1.</b> Avant de jouer, démarre une partie dans l’onglet Carte de score.<br><b>2.</b> Active le mode vocal, dis « SwingUp », attends le bip, puis donne ton score.<br><b>3.</b> Écoute la confirmation : elle répète le trou, les coups et ton total.</p>'
   + '<p><b>Trou, joueur, score, d’une traite :</b><br>« Trou 2, Ethan, cinq coups »<br>Sans prénom : c’est toi<br>Sans numéro de trou : le prochain trou vide<br>« Mon score » : trou, coups et total<br>« Résumé » : la carte trou par trou<br>« Quel est le trou » / « Quel est le par »<br>« Efface le trou 4 »<br>« Trou 4, par 5 » : change le par</p><p style="margin:0">Une erreur ? Redis le trou avec le bon score, il est remplacé.</p></div>'))
-  + '<p class="flabel">' + tr("Derniers échanges") + '</p><div class="vx-card"><p class="vx-log" id="vxLog">' + tr("Rien pour l'instant.") + '</p></div><button class="btn btn-ghost" id="vxVider" type="button">' + tr("Effacer les derniers échanges") + '</button></div>';
+  + '<p class="flabel">' + tr("Derniers échanges") + '</p><div class="vx-card"><p class="vx-log" id="vxLog">' + tr("Rien pour l'instant.") + '</p></div><button class="btn btn-primary" id="vxVider" type="button">' + tr("Effacer les derniers échanges") + '</button></div>';
 (g("setSheet").parentNode || document.body).insertBefore(sh, g("setSheet"));
 let occupe = false, essai = false;
 function feuille(on){ if (!on && essai) finTest(""); if (!on && occupe && etape) annuler = true; document.body.classList.toggle("vx-open", on); if (g("tabVoix")) g("tabVoix").classList.toggle("on", on); sh.classList.toggle("on", on); sh.setAttribute("aria-hidden", String(!on)); if (on) peindre(); else if (!actif && !occupe) fermerMicro(); }
 function peindre(){
+  sh.querySelectorAll("#vxSexe button").forEach(b => b.classList.toggle("on", b.dataset.x === sexe));
   const fait = !!appris, n = fait ? NB : prisesSon.length, enCours = !!etape;
   g("vxTxt").textContent = fait ? tr("Ton « SwingUp » est enregistré. Il reste sur ce téléphone.")
     : n === 0 ? tr("{0} prises, une par une. Pour chacune : touche le bouton, range le téléphone, attends la vibration, dis « SwingUp ». Tu réentends ensuite ce qui a été gardé. Mets le son et reste au calme.", NB)
@@ -753,6 +768,7 @@ g("vxRedo").addEventListener("click", () => { if (occupe) return; prisesSon.pop(
 g("vxTest").addEventListener("click", tester);
 g("vxGo").addEventListener("click", () => { if (essai) finTest(""); entrer(); });
 sh.addEventListener("change", e => { const k = e.target.dataset.i; if (k){ choix[k] = e.target.checked; ecrire("voix.infos", choix); } });
+g("vxSexe").addEventListener("click", e => { const b = e.target.closest("[data-x]"); if (!b) return; sexe = b.dataset.x; ecrire("voix.sexe", sexe); peindre(); parler(tr("Voici ma voix.")); });
 g("vxSens").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; sens = +b.dataset.s; ecrire("voix.sens", sens); if (essai) finTest(""); peindre(); });
 g("tabbar").addEventListener("click", e => { if (!e.target.closest("#tabVoix")) feuille(false); });
 
