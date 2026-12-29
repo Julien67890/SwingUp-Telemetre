@@ -256,7 +256,7 @@ function cadreScore(){
         const w = f.contentWindow, d = f.contentDocument;
         if (w && d && d.readyState === "complete" && w.location.pathname.includes("score/")){
           if (w.__voixScore && w.__voixScore.pret()) return fin(w.__voixScore);
-          if (!w.__voixScore && demande !== d){ demande = d; const s = d.createElement("script"); s.src = base + "score-voix.js?v=15"; d.head.appendChild(s); }
+          if (!w.__voixScore && demande !== d){ demande = d; const s = d.createElement("script"); s.src = base + "score-voix.js?v=19"; d.head.appendChild(s); }
         }
       }catch(e){ console.warn(e); }
       if (++n > 40) return fin(null);
@@ -295,7 +295,17 @@ async function scorer(c){
   if (r.coups != null) p.push(dire(r.coups));
   if (r.coups != null && r.ancien != null && r.ancien !== r.coups) p.push(tr("à la place de {0}", r.ancien));
   if (r.coups != null) p.push(tr("total {0}", auPar(r.ecart)));
+  if (r.suivant){
+    p.push(tr("On passe au trou {0}", r.suivant));
+    viserTrou(r.suivant);
+  }
   return { dit:p.join(". ") + "." };
+}
+/* Le green le plus proche portant ce numéro, s'il est tracé. */
+function viserTrou(n){
+  if (!S.pos) return;
+  const l = S.greens.filter(x => numTrou(x.name) === n).map(x => ({ x, m:measure(x, S.pos) })).filter(o => o.m && o.m.centre.d < 3000).sort((a, b) => a.m.centre.d - b.m.centre.d);
+  if (l.length){ S.sel = l[0].x; S.zTgt = null; refresh(); }
 }
 
 /* ---------- réponse ---------- */
@@ -605,9 +615,11 @@ async function entrer(){
   try{
     parler(" ");   /* débloque la voix pendant l'appui */
     m.textContent = tr("Autorisation du micro…"); await ouvrirMicro();
-    m.textContent = tr("Chargement du moteur vocal… ({0} Mo la première fois, reste sur cette page)", P ? P.mo : 46); go.textContent = tr("Chargement… {0} Mo la première fois", P ? P.mo : 46); go.classList.add("vx-charge"); go.scrollIntoView({ block:"center", behavior:"smooth" });
+    const deja = lire("voix.modele." + LV, false);
+    m.textContent = deja ? "" : tr("Chargement du moteur vocal… ({0} Mo la première fois, reste sur cette page)", P ? P.mo : 46);
+    try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){}   /* pour que le moteur ne soit pas effacé */ go.textContent = deja ? tr("Démarrage du mode vocal…") : tr("Chargement… {0} Mo la première fois", P ? P.mo : 46); go.classList.add("vx-charge"); go.scrollIntoView({ block:"center", behavior:"smooth" });
     await chargerMoteur();
-    m.textContent = ""; finCharge();
+    m.textContent = ""; finCharge(); ecrire("voix.modele." + LV, true);
   }catch(e){
     console.error("Mode vocal :", e); finCharge(); fermerMicro(); occupe = false; go.disabled = false;
     m.textContent = e && /NotAllowed|Security|NotFound|NotReadable/.test(e.name) ? errMicro(e) : tr("Moteur vocal non chargé : vérifie la connexion et réessaie.");

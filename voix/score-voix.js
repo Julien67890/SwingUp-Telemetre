@@ -63,8 +63,14 @@ window.__voixScore = (function(){
         setScore(j, coups);
       }
     }
+    /* Ce score vient de remplir la dernière case du trou : on passe au prochain trou incomplet. */
+    let suivant = 0;
+    if (!c.efface && coups != null && ancien === null && S.players.every(p => p.scores[h] !== null)){
+      for (let k = 1; k < S.holes && !suivant; k++){ const t = (h + k) % S.holes; if (S.players.some(p => p.scores[t] === null)) suivant = t + 1; }
+      if (suivant){ S.cur = suivant - 1; S.active = 0; }
+    }
     rafraichir();
-    return Object.assign({ fait:c.efface ? "efface" : "note", trou:h + 1, par, coups, ancien, joueur:j, plusieurs:S.players.length > 1 }, bilan(j));
+    return Object.assign({ fait:c.efface ? "efface" : "note", trou:h + 1, par, coups, ancien, suivant, joueur:j, plusieurs:S.players.length > 1 }, bilan(j));
   }
   function rafraichir(){
     save();
