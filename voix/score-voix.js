@@ -51,6 +51,9 @@ window.__voixScore = (function(){
       if (noteCoups) for (let k = 0; k < S.holes; k++){ const t = (S.cur + k) % S.holes; if (S.players[j].scores[t] === null){ h = t; break; } }
       if (c.efface) h = S.cur;
     }
+    /* Le trou précédent est incomplet : on demande confirmation avant d'écrire. */
+    if (noteCoups && !c.efface && !c.confirme && h > 0 && S.players.some(p => p.scores[h - 1] === null))
+      return { fait:"alerte", trou:h + 1, manquant:h };
     const par = S.pars[h], ancien = S.players[j].scores[h];
     let coups = c.coups != null ? c.coups : null;
     S.cur = h; S.active = j;
@@ -70,7 +73,7 @@ window.__voixScore = (function(){
       if (suivant){ S.cur = suivant - 1; S.active = 0; }
     }
     rafraichir();
-    return Object.assign({ fait:c.efface ? "efface" : "note", trou:h + 1, par, coups, ancien, suivant, joueur:j, plusieurs:S.players.length > 1 }, bilan(j));
+    return Object.assign({ fait:c.efface ? "efface" : "note", trou:h + 1, par, coups, ancien, suivant, parSuivant:suivant ? S.pars[suivant - 1] : 0, joueur:j, plusieurs:S.players.length > 1 }, bilan(j));
   }
   function rafraichir(){
     save();

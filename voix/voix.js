@@ -130,7 +130,7 @@ const MOTS = ["trou", "numéro", "distance", "combien", "mètres", "club", "vent
   "avant", "arrière", "centre", "green", "quel", "quelle", "est", "suis-je", "je", "suis", "jouer", "dois", "à", "de", "du", "le", "la", "les", "et", "au", "zone", "zones", "rio", "ariane", "l'", "combien",
   "coup", "coups", "score", "par", "quel", "peu", "peux", "note", "noter", "marque", "fait", "j'ai", "mon", "efface", "annule", "joueur", "total"];
 /* Carte de score : coups ajoutés ou retirés, par du trou, joueurs désignés par leur rang ou leur prénom. */
-MOTS.push("quelles", "sont", "commandes", "commande", "vocales", "en", "cours", "utiliser", "vitesse", "résume", "change", "changer", "pour", "moi", "quarante", "zéro", "trente", "quarante", "résumé", "carte", "premier", "deuxième", "second", "troisième", "quatrième");
+MOTS.push("oui", "non", "quelles", "sont", "commandes", "commande", "vocales", "en", "cours", "utiliser", "vitesse", "résume", "change", "changer", "pour", "moi", "quarante", "zéro", "trente", "quarante", "résumé", "carte", "premier", "deuxième", "second", "troisième", "quatrième");
 function nomsJoueurs(){ try{ return g("scFrame").contentWindow.__voixScore.noms(); }catch(e){ return []; } }
 /* Le mot à reconnaître pour un joueur : son prénom. « Moi » et « Invité 2 » n'en sont pas. */
 const jeton = nom => { const m = String(nom || "").toLowerCase().trim().split(/\s+/)[0] || ""; return m.length < 2 || /^(moi|invité|me|guest|yo|invitado|ich|gast)$/.test(m) || MOTS.includes(m) ? "" : m; };
@@ -280,7 +280,7 @@ function cadreScore(){
         const w = f.contentWindow, d = f.contentDocument;
         if (w && d && d.readyState === "complete" && w.location.pathname.includes("score/")){
           if (w.__voixScore && w.__voixScore.pret()) return fin(w.__voixScore);
-          if (!w.__voixScore && demande !== d){ demande = d; const s = d.createElement("script"); s.src = base + "score-voix.js?v=19"; d.head.appendChild(s); }
+          if (!w.__voixScore && demande !== d){ demande = d; const s = d.createElement("script"); s.src = base + "score-voix.js?v=20"; d.head.appendChild(s); }
         }
       }catch(e){ console.warn(e); }
       if (++n > 40) return fin(null);
@@ -291,7 +291,7 @@ function cadreScore(){
 const dire = n => n === 1 ? tr("un coup") : tr("{0} coups", n);
 const auPar = n => n === 0 ? tr("dans le par") : tr(n > 0 ? "plus {0}" : "moins {0}", Math.abs(n));
 async function scorer(c){
-  if (c.aide) return { dit:tr("Tu peux demander : la distance d'un trou, la distance avant et arrière, le dénivelé, le club à utiliser, la distance de l'area, la vitesse du vent, ton score ou le résumé de la carte. Tu peux aussi noter des coups, demander le trou ou le par, changer le par, ou effacer un trou.") };
+  if (c.aide) return { dit:tr("Télémètre. Quelle est la distance du trou 4 ? Quelle est la distance avant et arrière du trou 4 ? Quel est le dénivelé du trou 4 ? Quel club utiliser au trou 4 ? Quelle est la distance de l'area du trou 4 ? Quelle est la vitesse du vent ? Carte de score. Note cinq coups pour Ethan au trou 2. Quel est mon score ? Résume la carte de score. Quel est le trou ? Quel est le par ? Change le trou 4 en par 5. Efface le trou 4.") };
   if (c.manque === "trou") return { dit:tr("Ce numéro de trou n'existe pas, ou je l'ai mal compris. Rien de noté.") };
   if (c.manque) return { dit:tr("Rien de noté. Dis le numéro du trou, le prénom du joueur, puis le score.") };
   const api = await cadreScore();
@@ -302,6 +302,8 @@ async function scorer(c){
     : r.erreur === "aucune" ? tr("Aucune partie en cours. Démarre-la dans la carte de score.")
     : r.erreur === "joueur" ? tr(r.nb > 1 ? "Il n'y a que {0} joueurs sur la carte." : "Il n'y a que {0} joueur sur la carte.", r.nb)
     : tr("Le trou {0} n'existe pas : la carte a {1} trous. Rien de noté.", c.trou, r.nb) };
+  if (r.fait === "alerte") return { dit:tr("Le trou {0} n'est pas fini. Est-ce que je renseigne quand même le trou numéro {1} ?", r.manquant, r.trou),
+    attente:Object.assign({}, c, { trou:r.trou, confirme:true }) };
   const qui = !r.plusieurs ? "" : r.joueur ? r.nom + ", " : tr("Pour toi.") + " ";
   const nomme = r.joueur ? r.nom + " : " : "";
   const sur = b => tr(b.joues > 1 ? "{0} en {1} trous, {2}" : "{0} en {1} trou, {2}", dire(b.total), b.joues, auPar(b.ecart));
@@ -325,7 +327,7 @@ async function scorer(c){
   if (r.coups != null && r.ancien != null && r.ancien !== r.coups) p.push(tr("à la place de {0}", r.ancien));
   if (r.coups != null) p.push(tr("total {0}", auPar(r.ecart)));
   if (r.suivant){
-    p.push(tr("On passe au trou {0}", r.suivant));
+    p.push(tr("On passe au trou {0}, par {1}", r.suivant, r.parSuivant));
     viserTrou(r.suivant);
   }
   return { dit:p.join(". ") + "." };
@@ -539,6 +541,30 @@ let actif = false, etat = "", eveil = null, tampon = [], ecoute = null;
 /* Réveil : deux notes montantes, puis on écoute la demande. */
 function bipReveil(){ bip(660, 90); setTimeout(() => bip(990, 130), 100); try{ navigator.vibrate && navigator.vibrate(60); }catch(e){} }
 const comprise = (brut, seul) => { const t = canon(brut); return (!seul && comprendreScore(t)) || comprendre(t, seul); };
+/* En attente d'une confirmation, seuls « oui » et « non » comptent. */
+const entendu = (t, e) => e.attente ? /(^| )(oui|non)( |$)/.test(canon(t)) : comprise(t, e.seul);
+/* Demande « oui » ou « non » avant d'écrire la donnée gardée dans « c ». */
+async function ecouterReponse(c, relance){
+  bipReveil(); await pause(280); if (!actif) return;
+  commencerEcoute(false, null); ecoute.attente = c; ecoute.relance = relance;
+}
+async function confirmation(t, e){
+  /* « ja » et « sí » n'ont que deux lettres : « aParle » ne les compterait pas. */
+  const w = canon(t || "").split(" "), sur = String(e.libre || "").split(/\s+/).some(m => m.length > 1 && !/\[unk\]|^(huh|the)$/.test(m));
+  /* Mot isolé manqué par la grammaire : on prend le second avis s'il n'a entendu que ce mot. */
+  const seulement = canon(e.libre || "").trim();
+  const non = w.includes("non") || (!t && seulement === "non"), oui = !non && ((sur && w.includes("oui")) || (!t && seulement === "oui"));
+  let dit;
+  if (oui){ try{ dit = (await scorer(e.attente)).dit; }catch(err){ console.error(err); dit = tr("Désolé, une erreur est survenue."); } }
+  else if (non) dit = tr("Rien de noté.");
+  else dit = e.relance ? tr("Rien de noté.") : tr("Je n'ai pas compris. Réponds oui ou non.");
+  if (!actif) return;
+  noter("« " + (t || tr("rien")) + " » : " + dit); montrer(dit);
+  await parler(dit); if (actif){ repos(); vif(1500); } await pause(250);
+  if (!actif) return;
+  if (!oui && !non && !e.relance) return ecouterReponse(e.attente, true);
+  reprendre();
+}
 function commencerEcoute(seul, suite){
   preparerReco();
   etat = "commande";
@@ -548,14 +574,14 @@ function commencerEcoute(seul, suite){
     const bout = nettoie(t); t = (ecoute.acquis + " " + bout).trim();
     if (final && bout) ecoute.acquis = t;
     if (t !== ecoute.texte && t){ ecoute.texte = t; ecoute.change = Date.now(); }
-    if (final && t && comprise(t, ecoute.seul)) finir(t);
+    if (final && t && entendu(t, ecoute)) finir(t);
   };
 }
 const envoyer = b => { reco.acceptWaveformFloat(b, 16000); libre.acceptWaveformFloat(b, 16000); };
 function battement(){
   if (etat !== "commande") return;
   const n = Date.now(), e = ecoute;
-  if (e.texte && n - e.change > 1200 && comprise(e.texte, e.seul)) return finir(e.texte);
+  if (e.texte && n - e.change > 1200 && entendu(e.texte, e)) return finir(e.texte);
   if (n - e.t > (e.texte ? 9000 : 7000)) finir(e.texte);
 }
 async function finir(t){
@@ -564,6 +590,7 @@ async function finir(t){
   const e = ecoute; reco.retrieveFinalResult(); libre.retrieveFinalResult();
   await pause(120);   /* laisse arriver la fin du second avis */
   if (!actif) return;
+  if (e.attente) return confirmation(t, e);
   const tc = canon(t || ""), lc = canon(e.libre);
   const sc = tc && !e.seul ? comprendreScore(tc) : null, ecrit = !!sc && (INDICE_SCORE.test(lc) || (!!P && aParle(e.libre)));
   const c = ecrit ? sc : tc && !sc && confirmer(comprendre(tc, e.seul), lc, e.seul, e.libre);
@@ -587,6 +614,7 @@ async function finir(t){
   montrer(r.dit);
   await parler(r.dit); if (actif){ repos(); vif(1500); } await pause(250);
   if (!actif) return;
+  if (r.attente) return ecouterReponse(r.attente, false);
   if (r.suite){ bipReveil(); await pause(280); if (!actif) return; commencerEcoute(true, r.suite); } else reprendre();
 }
 function reprendre(){ etat = "veille"; ecoute = null; tampon = []; eveil.vider(); eveil.meilleur = 1e9; }
