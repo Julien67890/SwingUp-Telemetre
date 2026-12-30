@@ -247,6 +247,8 @@ function comprendreScore(texte, joueurs = nomsJoueurs()){
   /* « on va boire un coup » ne doit rien écrire. */
   if (c.coups === 1 && !c.trou && !verbe) delete c.coups;
   const ecrit = c.coups != null;
+  /* « note cinq au trois » : « trou » mal entendu, ne pas écrire sur un autre trou. */
+  if (ecrit && !c.trou && w.some((m, i) => m === "au" && num(w[i + 1] || "") && !pris.has(i + 1))) return { manque:"trou" };
   if (ecrit && !c.trou && coupe) return null;
   if (a("efface", "annule") && (c.trou || a("score"))) return Object.assign(c, { efface:true });
   if (ecrit){
@@ -305,7 +307,10 @@ async function scorer(c){
   const sur = b => tr(b.joues > 1 ? "{0} en {1} trous, {2}" : "{0} en {1} trou, {2}", dire(b.total), b.joues, auPar(b.ecart));
   if (r.fait === "resume"){
     const ligne = (b, i) => (r.plusieurs ? (i ? b.nom : tr("Toi")) + " : " : "") + (b.joues ? sur(b) : tr("aucun score")) + ".";
-    return { dit:tr(r.plusieurs ? "Vous êtes au trou {0}." : "Tu es au trou {0}.", r.trou) + " " + r.bilans.map(ligne).join(" ") };
+    const coups = x => x === "–" ? tr("aucun score") : dire(x);
+    const trous = r.trous.map(t => tr("Trou {0}, par {1} : {2}.", t[0], t[1], r.plusieurs
+      ? t.slice(2).map((x, i) => (i ? r.bilans[i].nom : tr("Toi")) + " " + coups(x)).join(", ") : coups(t[2])));
+    return { dit:[tr(r.plusieurs ? "Vous êtes au trou {0}." : "Tu es au trou {0}.", r.trou)].concat(trous, r.bilans.map(ligne)).join(" ") };
   }
   if (r.fait === "par") return { dit:tr("Trou {0} changé en par {1}.", r.trou, r.par) };
   if (r.fait === "quel" || (r.fait === "lire" && c.leParSeul)) return { dit:tr("Trou numéro {0}, par {1}.", r.trou, r.par) };
@@ -381,7 +386,14 @@ async function repondre(cmd){
   /* « Le vent » : sa force seulement, sans trou ni direction. */
   if (ventSeul){
     await Promise.race([majVent(false), pause(2500)]);
-    const t = [...new Set(phraseVent(null, true, true).split(", "))].join(", ");
+    /* Direction par rapport au trou demandé, sinon au green affiché. */
+    const v = cmd.trou ? S.greens.filter(x => numTrou(x.name) === cmd.trou).map(x => ({ x, m:measure(x, S.pos) })).filter(o => o.m && o.m.centre.d < 3000).sort((a, b) => a.m.centre.d - b.m.centre.d)[0] : null;
+    const green = v ? v.x : S.sel, m = green && measure(green, S.pos), n = m ? numTrou(green.name) : 0;
+    let t = [...new Set(phraseVent(m ? m.axis : null, true, true).split(", "))];
+    if (!m && ventOk() && vit(vent.v) >= 3) t.splice(1, 0, [tr("venant du nord"), tr("venant du nord-est"), tr("venant de l'est"), tr("venant du sud-est"),
+      tr("venant du sud"), tr("venant du sud-ouest"), tr("venant de l'ouest"), tr("venant du nord-ouest")][Math.round(vent.d / 45) % 8]);
+    t = t.join(", ");
+    if (n) t = tr("trou {0}", n) + ". " + t.charAt(0).toUpperCase() + t.slice(1);
     return { dit:t.charAt(0).toUpperCase() + t.slice(1) + "." };
   }
   /* « du trou en cours » : celui de la partie ; sans partie, le green affiché. */
@@ -432,7 +444,8 @@ async function repondre(cmd){
     return { dit };
   }
   /* Green hors de portée : on propose la zone (area) la plus avancée qu'on peut atteindre. */
-  const area = (loinDuGreen && (dist || veut("area") || veut("club"))) || d.includes("area") ? await conseilArea(cible, compet) : null;
+  /* Option « Areas » décochée : on n'en parle que si la question les nomme. */
+  const area = (loinDuGreen && choix.area && (dist || veut("club"))) || d.includes("area") ? await conseilArea(cible, compet) : null;
   if (veut("club") || (area && loinDuGreen)){
     if (!coup) p.push(tr("sac vide"));
     else if (!loinDuGreen){ if (veut("club")) p.push(dist ? clubForce(coup, calc) : tr("{0} pour {1} {2}", clubForce(coup, calc), uR(calc), uDit())); }
