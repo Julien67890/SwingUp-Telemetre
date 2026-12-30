@@ -76,7 +76,7 @@ window.SwingVoixLangues = {
    "on": "au",
    "to the": "au",
    "to": "à",
-   "for": "le",
+   "for": "pour",
    "i": "je",
    "had": "fait",
    "made": "fait",
@@ -87,7 +87,20 @@ window.SwingVoixLangues = {
    "first": "premier",
    "second": "deuxième",
    "third": "troisième",
-   "fourth": "quatrième"
+   "fourth": "quatrième",
+   "current": "cours",
+   "current hole": "trou en cours",
+   "me": "moi",
+   "change": "change",
+   "speed": "",
+   "should": "",
+   "use": "",
+   "summarize": "résumé",
+   "summarise": "résumé",
+   "voice commands": "commandes vocales",
+   "commands": "commandes",
+   "command": "commande",
+   "voice": "vocales"
   },
   "t": {
    "Vent": "Wind",
@@ -252,10 +265,13 @@ window.SwingVoixLangues = {
    "Envoyer": "Send",
    "Plus tard": "Later",
    "Merci !": "Thank you!",
-   "{0} à {1} % de force": "{0} at {1} % power"
+   "{0} à {1} % de force": "{0} at {1} % power",
+   "Utilise {0} pour le trou {1}, à {2} % de force": "Use your {0} on hole {1}, at {2} % power",
+   "Trou {0} changé en par {1}.": "Hole {0} changed to par {1}.",
+   "Tu peux demander : la distance d'un trou, la distance avant et arrière, le dénivelé, le club à utiliser, la distance de l'area, la vitesse du vent, ton score ou le résumé de la carte. Tu peux aussi noter des coups, demander le trou ou le par, changer le par, ou effacer un trou.": "You can ask for: the distance to a hole, the front and back distance, the elevation, which club to use, the distance to the area, the wind speed, your score or the scorecard summary. You can also record strokes, ask for the hole or the par, change the par, or delete a hole."
   },
-  "aide": "<h2>Say “SwingUp”, wait for the beep</h2><h3>Scorecard</h3><p><b>“Hole 2, Ethan, five strokes”</b><br>No name: it's you<br>No hole: next empty hole</p><p><b>“My score”</b><br><b>“Summary”</b><br><b>“Which hole”</b><br><b>“What is the par”</b><br><b>“Hole 4, par 5”</b><br><b>“Delete hole 4”</b></p><h3>Distance</h3><p><b>“Distance”</b><br><b>“Distance hole 4”</b><br><b>“Where is the layup”</b></p><h3>Club</h3><p><b>“Which club”</b></p><h3>Wind</h3><p><b>“Wind”</b></p>",
-  "guide": "<p class=\"flabel\">Everything you can say</p><div class=\"vx-card\"><p style=\"margin:0\">Say “SwingUp”, wait for the beep, then:<br><br><b>Distances</b><br>“Distance hole 4”<br>“Distance”<br>“Front and back hole 4”<br>“Elevation hole 4”<br><br><b>Club and layup</b><br>“Which club”<br>“Which club for hole 4”<br>“Where is the layup”<br><br><b>Wind</b><br>“Wind”<br><br><b>Exit</b>: swipe the screen upwards.</p></div><p class=\"flabel\">Scorecard by voice</p><div class=\"vx-card\"><p><b>1.</b> Before playing, start a round in the Scorecard tab.<br><b>2.</b> Turn voice mode on, say “SwingUp”, wait for the beep, then give your score.<br><b>3.</b> Listen to the confirmation.</p><p><b>Hole, player, score, in one go:</b><br>“Hole 2, Ethan, five strokes”<br>No name: it's you<br>No hole number: next empty hole<br>“My score”<br>“Summary”<br>“Which hole”<br>“What is the par”<br>“Delete hole 4”<br>“Hole 4, par 5”</p><p style=\"margin:0\">A mistake? Say the hole again with the right score.</p></div>"
+  "aide": "<h2>Say “SwingUp”, wait for the beep</h2><p><b>“What are the voice commands”</b></p><h3>Distances</h3><p><b>“What is the distance to hole 4”</b><br><b>“What is the front and back distance of hole 4”</b><br><b>“What is the elevation of hole 4”</b></p><h3>Club and layup</h3><p><b>“Which club for hole 4”</b><br><b>“What is the distance to the layup on hole 4”</b></p><h3>Wind</h3><p><b>“What is the wind speed”</b></p><p>“current hole” replaces the number.</p><h3>Scorecard</h3><p><b>“Score five strokes for Ethan on hole 2”</b><br>No name: it's you<br>No hole: next empty hole</p><p><b>“What is my score”</b><br><b>“Summarize the scorecard”</b><br><b>“What is the current hole”</b><br><b>“What is the par”</b><br><b>“Change hole 4 to par 5”</b><br><b>“Delete hole 4”</b></p>",
+  "guide": "<p class=\"flabel\">Everything you can say</p><div class=\"vx-card\"><p style=\"margin:0\">Say “SwingUp”, wait for the beep, then:<br><br><b>Help</b><br>“What are the voice commands”<br><br><b>Distances</b><br>“What is the distance to hole 4”<br>“What is the front and back distance of hole 4”<br>“What is the elevation of hole 4”<br><br><b>Club and layup</b><br>“Which club for hole 4”<br>“What is the distance to the layup on hole 4”<br><br><b>Wind</b><br>“What is the wind speed”<br><br>“current hole” replaces the number.<br><br><b>Exit</b>: swipe the screen upwards.</p></div><p class=\"flabel\">Scorecard by voice</p><div class=\"vx-card\"><p><b>1.</b> Before playing, start a round in the Scorecard tab.<br><b>2.</b> Turn voice mode on, say “SwingUp”, wait for the beep, then give your score.<br><b>3.</b> Listen to the confirmation.</p><p><b>Hole, player, score, in one go:</b><br>“Score five strokes for Ethan on hole 2”<br>No name: it's you<br>No hole: next empty hole<br>“What is my score”<br>“Summarize the scorecard”<br>“What is the current hole”<br>“What is the par”<br>“Change hole 4 to par 5”<br>“Delete hole 4”</p><p style=\"margin:0\">A mistake? Say the hole again with the right score.</p></div>"
  },
  "es": {
   "modele": "modele-es.tar.gz",
@@ -330,7 +346,7 @@ window.SwingVoixLangues = {
    "en": "au",
    "al": "au",
    "a": "à",
-   "para": "le",
+   "para": "pour",
    "he hecho": "fait",
    "hice": "fait",
    "con": "le",
@@ -342,7 +358,26 @@ window.SwingVoixLangues = {
    "segundo": "deuxième",
    "tercer": "troisième",
    "tercero": "troisième",
-   "cuarto": "quatrième"
+   "cuarto": "quatrième",
+   "actual": "cours",
+   "hoyo actual": "trou en cours",
+   "hoyo en curso": "trou en cours",
+   "en curso": "en cours",
+   "mí": "moi",
+   "cambia": "change",
+   "cambiar": "change",
+   "anota": "note",
+   "apunta": "note",
+   "usar":"club",
+   "uso": "",
+   "debo": "",
+   "velocidad": "",
+   "resume": "résumé",
+   "resumir": "résumé",
+   "comandos de voz": "commandes vocales",
+   "comandos": "commandes",
+   "comando": "commande",
+   "voz": "vocales"
   },
   "t": {
    "Vent": "Viento",
@@ -507,10 +542,13 @@ window.SwingVoixLangues = {
    "Envoyer": "Enviar",
    "Plus tard": "Más tarde",
    "Merci !": "¡Gracias!",
-   "{0} à {1} % de force": "{0} al {1} % de fuerza"
+   "{0} à {1} % de force": "{0} al {1} % de fuerza",
+   "Utilise {0} pour le trou {1}, à {2} % de force": "Usa {0} en el hoyo {1}, al {2} % de fuerza",
+   "Trou {0} changé en par {1}.": "Hoyo {0} cambiado a par {1}.",
+   "Tu peux demander : la distance d'un trou, la distance avant et arrière, le dénivelé, le club à utiliser, la distance de l'area, la vitesse du vent, ton score ou le résumé de la carte. Tu peux aussi noter des coups, demander le trou ou le par, changer le par, ou effacer un trou.": "Puedes pedir: la distancia de un hoyo, la distancia delante y detrás, el desnivel, qué palo usar, la distancia del area, la velocidad del viento, tu resultado o el resumen de la tarjeta. También puedes anotar golpes, preguntar el hoyo o el par, cambiar el par o borrar un hoyo."
   },
-  "aide": "<h2>Di «SwingUp», espera el pitido</h2><h3>Tarjeta</h3><p><b>“Hoyo 2, Ethan, cinco golpes”</b><br>Sin nombre: eres tú<br>Sin hoyo: el siguiente vacío</p><p><b>“Mi resultado”</b><br><b>“Resumen”</b><br><b>“Qué hoyo”</b><br><b>“Cuál es el par”</b><br><b>“Hoyo 4, par 5”</b><br><b>“Borra el hoyo 4”</b></p><h3>Distancia</h3><p><b>“Distancia”</b><br><b>“Distancia hoyo 4”</b><br><b>“A cuánto está la zona”</b></p><h3>Palo</h3><p><b>“Qué palo”</b></p><h3>Viento</h3><p><b>“El viento”</b></p>",
-  "guide": "<p class=\"flabel\">Todo lo que puedes decir</p><div class=\"vx-card\"><p style=\"margin:0\">Di «SwingUp», espera el pitido y luego:<br><br><b>Distancias</b><br>“Distancia hoyo 4”<br>“Distancia”<br>“Delante y detrás hoyo 4”<br>“Desnivel hoyo 4”<br><br><b>Palo y zona</b><br>“Qué palo”<br>“Qué palo para el hoyo 4”<br>“A cuánto está la zona”<br><br><b>Viento</b><br>“El viento”<br><br><b>Salir</b>: desliza la pantalla hacia arriba.</p></div><p class=\"flabel\">La tarjeta por voz</p><div class=\"vx-card\"><p><b>1.</b> Antes de jugar, empieza una partida en la pestaña Tarjeta.<br><b>2.</b> Activa el modo voz, di «SwingUp», espera el pitido y da tu resultado.<br><b>3.</b> Escucha la confirmación.</p><p><b>Hoyo, jugador, golpes, de una vez:</b><br>«Hoyo 2, Ethan, cinco golpes»<br>Sin nombre: eres tú<br>Sin número de hoyo: el siguiente vacío<br>“Mi resultado”<br>“Resumen”<br>“Qué hoyo”<br>“Cuál es el par”<br>“Borra el hoyo 4”<br>“Hoyo 4, par 5”</p><p style=\"margin:0\">¿Un error? Repite el hoyo con el resultado correcto.</p></div>"
+  "aide": "<h2>Di «SwingUp», espera el pitido</h2><p><b>«Cuáles son los comandos de voz»</b></p><h3>Distancias</h3><p><b>«Cuál es la distancia del hoyo 4»</b><br><b>«Cuál es la distancia delante y detrás del hoyo 4»</b><br><b>«Cuál es el desnivel del hoyo 4»</b></p><h3>Palo y zona</h3><p><b>«Qué palo usar en el hoyo 4»</b><br><b>«A qué distancia está la zona del hoyo 4»</b></p><h3>Viento</h3><p><b>«Cuál es la velocidad del viento»</b></p><p>«hoyo actual» sustituye al número.</p><h3>Tarjeta</h3><p><b>«Anota cinco golpes para Ethan en el hoyo 2»</b><br>Sin nombre: eres tú<br>Sin hoyo: el siguiente vacío</p><p><b>«Cuál es mi resultado»</b><br><b>«Resume la tarjeta»</b><br><b>«Cuál es el hoyo actual»</b><br><b>«Cuál es el par»</b><br><b>«Cambia el hoyo 4 a par 5»</b><br><b>«Borra el hoyo 4»</b></p>",
+  "guide": "<p class=\"flabel\">Todo lo que puedes decir</p><div class=\"vx-card\"><p style=\"margin:0\">Di «SwingUp», espera el pitido y luego:<br><br><b>Ayuda</b><br>«Cuáles son los comandos de voz»<br><br><b>Distancias</b><br>«Cuál es la distancia del hoyo 4»<br>«Cuál es la distancia delante y detrás del hoyo 4»<br>«Cuál es el desnivel del hoyo 4»<br><br><b>Palo y zona</b><br>«Qué palo usar en el hoyo 4»<br>«A qué distancia está la zona del hoyo 4»<br><br><b>Viento</b><br>«Cuál es la velocidad del viento»<br><br>«hoyo actual» sustituye al número.<br><br><b>Salir</b>: desliza la pantalla hacia arriba.</p></div><p class=\"flabel\">La tarjeta por voz</p><div class=\"vx-card\"><p><b>1.</b> Antes de jugar, empieza una partida en la pestaña Tarjeta.<br><b>2.</b> Activa el modo voz, di «SwingUp», espera el pitido y da tu resultado.<br><b>3.</b> Escucha la confirmación.</p><p><b>Hoyo, jugador, golpes, de una vez:</b><br>«Anota cinco golpes para Ethan en el hoyo 2»<br>Sin nombre: eres tú<br>Sin hoyo: el siguiente vacío<br>«Cuál es mi resultado»<br>«Resume la tarjeta»<br>«Cuál es el hoyo actual»<br>«Cuál es el par»<br>«Cambia el hoyo 4 a par 5»<br>«Borra el hoyo 4»</p><p style=\"margin:0\">¿Un error? Repite el hoyo con el resultado correcto.</p></div>"
  },
  "de": {
   "modele": "modele-de.tar.gz",
@@ -600,7 +638,7 @@ window.SwingVoixLangues = {
    "auf": "au",
    "zum": "au",
    "bis": "au",
-   "für": "le",
+   "für": "pour",
    "ich": "je",
    "hatte": "fait",
    "habe": "fait",
@@ -611,7 +649,31 @@ window.SwingVoixLangues = {
    "erster": "premier",
    "zweiter": "deuxième",
    "dritter": "troisième",
-   "vierter": "quatrième"
+   "vierter": "quatrième",
+   "aktuell": "cours",
+   "aktuelle": "cours",
+   "aktuelles": "cours",
+   "aktuellen": "cours",
+   "aktuelle loch": "trou en cours",
+   "aktuelles loch": "trou en cours",
+   "aktuellen loch": "trou en cours",
+   "mich": "moi",
+   "ändere": "change",
+   "ändern": "change",
+   "notiere": "note",
+   "zu": "à",
+   "zur": "à",
+   "nach": "à",
+   "soll": "",
+   "nehmen": "",
+   "wie": "",
+   "stark": "",
+   "groß": "",
+   "fasse": "",
+   "zusammen": "résumé",
+   "sprachbefehle": "commandes vocales",
+   "befehle": "commandes",
+   "befehl": "commande"
   },
   "t": {
    "Vent": "Wind",
@@ -776,9 +838,12 @@ window.SwingVoixLangues = {
    "Envoyer": "Senden",
    "Plus tard": "Später",
    "Merci !": "Danke!",
-   "{0} à {1} % de force": "{0} mit {1} % Kraft"
+   "{0} à {1} % de force": "{0} mit {1} % Kraft",
+   "Utilise {0} pour le trou {1}, à {2} % de force": "Nimm {0} für Loch {1}, mit {2} % Kraft",
+   "Trou {0} changé en par {1}.": "Loch {0} auf Par {1} geändert.",
+   "Tu peux demander : la distance d'un trou, la distance avant et arrière, le dénivelé, le club à utiliser, la distance de l'area, la vitesse du vent, ton score ou le résumé de la carte. Tu peux aussi noter des coups, demander le trou ou le par, changer le par, ou effacer un trou.": "Du kannst fragen nach: Entfernung zu einem Loch, Entfernung vorne und hinten, Gefälle, Schlägerwahl, Entfernung zur Zone, Windstärke, deinem Ergebnis oder der Zusammenfassung. Du kannst auch Schläge notieren, nach Loch oder Par fragen, das Par ändern oder ein Loch löschen."
   },
-  "aide": "<h2>Sag „SwingUp“, warte auf den Ton</h2><h3>Scorekarte</h3><p><b>“Loch 2, Ethan, fünf Schläge”</b><br>Ohne Namen: du<br>Ohne Loch: das nächste freie</p><p><b>“Mein Ergebnis”</b><br><b>“Zusammenfassung”</b><br><b>“Welches Loch”</b><br><b>“Was ist das Par”</b><br><b>“Loch 4, Par 5”</b><br><b>“Lösche Loch 4”</b></p><h3>Entfernung</h3><p><b>“Entfernung”</b><br><b>“Entfernung Loch 4”</b><br><b>“Wie weit ist die Zone”</b></p><h3>Schläger</h3><p><b>“Welcher Schläger”</b></p><h3>Wind</h3><p><b>“Wind”</b></p>",
-  "guide": "<p class=\"flabel\">Alles, was du sagen kannst</p><div class=\"vx-card\"><p style=\"margin:0\">Sag „SwingUp“, warte auf den Ton, dann:<br><br><b>Entfernungen</b><br>“Entfernung Loch 4”<br>“Entfernung”<br>“Vorne und hinten Loch 4”<br>“Gefälle Loch 4”<br><br><b>Schläger und Zone</b><br>“Welcher Schläger”<br>“Welcher Schläger für Loch 4”<br>“Wie weit ist die Zone”<br><br><b>Wind</b><br>“Wind”<br><br><b>Beenden</b>: nach oben wischen.</p></div><p class=\"flabel\">Scorekarte per Sprache</p><div class=\"vx-card\"><p><b>1.</b> Starte vor dem Spiel eine Runde im Reiter Scorekarte.<br><b>2.</b> Aktiviere den Sprachmodus, sag „SwingUp“, warte auf den Ton und nenne dein Ergebnis.<br><b>3.</b> Hör dir die Bestätigung an.</p><p><b>Loch, Spieler, Schläge, in einem Zug:</b><br>„Loch 2, Ethan, fünf Schläge“<br>Ohne Namen: du<br>Ohne Lochnummer: das nächste freie<br>“Mein Ergebnis”<br>“Zusammenfassung”<br>“Welches Loch”<br>“Was ist das Par”<br>“Lösche Loch 4”<br>“Loch 4, Par 5”</p><p style=\"margin:0\">Ein Fehler? Nenne das Loch erneut mit dem richtigen Ergebnis.</p></div>"
+  "aide": "<h2>Sag „SwingUp“, warte auf den Ton</h2><p><b>„Welche Sprachbefehle gibt es“</b></p><h3>Entfernungen</h3><p><b>„Wie weit ist Loch 4“</b><br><b>„Entfernung vorne und hinten an Loch 4“</b><br><b>„Wie groß ist das Gefälle an Loch 4“</b></p><h3>Schläger und Zone</h3><p><b>„Welchen Schläger soll ich an Loch 4 nehmen“</b><br><b>„Wie weit ist die Zone an Loch 4“</b></p><h3>Wind</h3><p><b>„Wie stark ist der Wind“</b></p><p>„aktuelles Loch“ ersetzt die Nummer.</p><h3>Scorekarte</h3><p><b>„Notiere fünf Schläge für Ethan an Loch 2“</b><br>Ohne Namen: du<br>Ohne Loch: das nächste freie</p><p><b>„Was ist mein Ergebnis“</b><br><b>„Zusammenfassung“</b><br><b>„Was ist das aktuelle Loch“</b><br><b>„Was ist das Par“</b><br><b>„Ändere Loch 4 auf Par 5“</b><br><b>„Lösche Loch 4“</b></p>",
+  "guide": "<p class=\"flabel\">Alles, was du sagen kannst</p><div class=\"vx-card\"><p style=\"margin:0\">Sag „SwingUp“, warte auf den Ton, dann:<br><br><b>Hilfe</b><br>„Welche Sprachbefehle gibt es“<br><br><b>Entfernungen</b><br>„Wie weit ist Loch 4“<br>„Entfernung vorne und hinten an Loch 4“<br>„Wie groß ist das Gefälle an Loch 4“<br><br><b>Schläger und Zone</b><br>„Welchen Schläger soll ich an Loch 4 nehmen“<br>„Wie weit ist die Zone an Loch 4“<br><br><b>Wind</b><br>„Wie stark ist der Wind“<br><br>„aktuelles Loch“ ersetzt die Nummer.<br><br><b>Beenden</b>: nach oben wischen.</p></div><p class=\"flabel\">Scorekarte per Sprache</p><div class=\"vx-card\"><p><b>1.</b> Starte vor dem Spiel eine Runde im Reiter Scorekarte.<br><b>2.</b> Aktiviere den Sprachmodus, sag „SwingUp“, warte auf den Ton und nenne dein Ergebnis.<br><b>3.</b> Hör dir die Bestätigung an.</p><p><b>Loch, Spieler, Schläge, in einem Zug:</b><br>„Notiere fünf Schläge für Ethan an Loch 2“<br>Ohne Namen: du<br>Ohne Loch: das nächste freie<br>„Was ist mein Ergebnis“<br>„Zusammenfassung“<br>„Was ist das aktuelle Loch“<br>„Was ist das Par“<br>„Ändere Loch 4 auf Par 5“<br>„Lösche Loch 4“</p><p style=\"margin:0\">Ein Fehler? Nenne das Loch erneut mit dem richtigen Ergebnis.</p></div>"
  }
 };
