@@ -130,7 +130,7 @@ const MOTS = ["trou", "numéro", "distance", "combien", "mètres", "club", "vent
   "avant", "arrière", "centre", "green", "quel", "quelle", "est", "suis-je", "je", "suis", "jouer", "dois", "à", "de", "du", "le", "la", "les", "et", "au", "zone", "zones", "rio", "ariane", "l'", "combien",
   "coup", "coups", "score", "par", "quel", "peu", "peux", "note", "noter", "marque", "fait", "j'ai", "mon", "efface", "annule", "joueur", "total"];
 /* Carte de score : coups ajoutés ou retirés, par du trou, joueurs désignés par leur rang ou leur prénom. */
-MOTS.push("oui", "non", "quelles", "sont", "commandes", "commande", "vocales", "en", "cours", "utiliser", "vitesse", "résume", "change", "changer", "pour", "moi", "quarante", "zéro", "trente", "quarante", "résumé", "carte", "premier", "deuxième", "second", "troisième", "quatrième");
+MOTS.push("stop", "oui", "non", "quelles", "sont", "commandes", "commande", "vocales", "en", "cours", "utiliser", "vitesse", "résume", "change", "changer", "pour", "moi", "quarante", "zéro", "trente", "quarante", "résumé", "carte", "premier", "deuxième", "second", "troisième", "quatrième");
 function nomsJoueurs(){ try{ return g("scFrame").contentWindow.__voixScore.noms(); }catch(e){ return []; } }
 /* Le mot à reconnaître pour un joueur : son prénom. « Moi » et « Invité 2 » n'en sont pas. */
 const jeton = nom => { const m = String(nom || "").toLowerCase().trim().split(/\s+/)[0] || ""; return m.length < 2 || /^(moi|invité|me|guest|yo|invitado|ich|gast)$/.test(m) || MOTS.includes(m) ? "" : m; };
@@ -542,7 +542,11 @@ let actif = false, etat = "", eveil = null, tampon = [], ecoute = null;
 function bipReveil(){ bip(660, 90); setTimeout(() => bip(990, 130), 100); try{ navigator.vibrate && navigator.vibrate(60); }catch(e){} }
 const comprise = (brut, seul) => { const t = canon(brut); return (!seul && comprendreScore(t)) || comprendre(t, seul); };
 /* En attente d'une confirmation, seuls « oui » et « non » comptent. */
-const entendu = (t, e) => e.attente ? /(^| )(oui|non)( |$)/.test(canon(t)) : comprise(t, e.seul);
+const veutStop = t => /(^| )stop( |$)/.test(canon(t));
+/* Lecture en cours : « SwingUp » la coupe, « stop » ensuite la fait taire. « tour » dit à la
+   réponse interrompue de ne plus rien faire. */
+let tour = 0;
+const entendu = (t, e) => e.attente ? /(^| )(oui|non)( |$)/.test(canon(t)) : veutStop(t) || comprise(t, e.seul);
 /* Demande « oui » ou « non » avant d'écrire la donnée gardée dans « c ». */
 async function ecouterReponse(c, relance){
   bipReveil(); await pause(280); if (!actif) return;
@@ -591,6 +595,7 @@ async function finir(t){
   await pause(120);   /* laisse arriver la fin du second avis */
   if (!actif) return;
   if (e.attente) return confirmation(t, e);
+  if (veutStop(t)){ repos(); return reprendre(); }
   const tc = canon(t || ""), lc = canon(e.libre);
   const sc = tc && !e.seul ? comprendreScore(tc) : null, ecrit = !!sc && (INDICE_SCORE.test(lc) || (!!P && aParle(e.libre)));
   const c = ecrit ? sc : tc && !sc && confirmer(comprendre(tc, e.seul), lc, e.seul, e.libre);
@@ -612,7 +617,11 @@ async function finir(t){
   if (p){ appris.jeux.forEach((j, i) => { if (eveil.J[i].plus.length) j.plus = eveil.J[i].plus.map(SwingEveil.ranger); }); ecrire("voix.v3", appris); }
   noter("« " + t + " » : " + r.dit);
   montrer(r.dit);
-  await parler(r.dit); if (actif){ repos(); vif(1500); } await pause(250);
+  const moi = ++tour;
+  if (!r.attente && !r.suite){ eveil.vider(); etat = "parle"; }
+  await parler(r.dit); if (moi !== tour) return;
+  if (etat === "parle") etat = "reponse";
+  if (actif){ repos(); vif(1500); } await pause(250);
   if (!actif) return;
   if (r.attente) return ecouterReponse(r.attente, false);
   if (r.suite){ bipReveil(); await pause(280); if (!actif) return; commencerEcoute(true, r.suite); } else reprendre();
@@ -622,6 +631,8 @@ function son(b){
   if (etat === "veille"){
     tampon.push(b); if (tampon.length > 5) tampon.shift();
     if (eveil.ecouter(b)){ bipReveil(); commencerEcoute(false); }
+  } else if (etat === "parle"){
+    if (eveil.ecouter(b)){ tour++; speechSynthesis.cancel(); repos(); bipReveil(); commencerEcoute(false); }
   } else if (etat === "commande") envoyer(b);
 }
 
@@ -650,6 +661,7 @@ panneau.addEventListener("click", fermerPanneau);
 /* L'écran noir n'affiche que les mots à dire, jamais les scores. */
 const AIDE = (P && P.aide) || "<h2>Dis « SwingUp », attends le bip</h2>"
   + "<p><b>« Quelles sont les commandes vocales ? »</b></p>"
+  + "<p>Pour couper la réponse : « SwingUp », puis « stop ».</p>"
   + "<h3>Distances</h3><p><b>« Quelle est la distance du trou 4 ? »</b><br><b>« Quelle est la distance avant et arrière du trou 4 ? »</b><br><b>« Quel est le dénivelé du trou 4 ? »</b></p>"
   + "<h3>Club et area</h3><p><b>« Quel club utiliser au trou 4 ? »</b><br><b>« Quelle est la distance de l’area du trou 4 ? »</b></p>"
   + "<p>Pour les distances et le club, « trou en cours » peut remplacer « trou 4 ».</p>"
