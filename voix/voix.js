@@ -741,7 +741,7 @@ async function entrer(){
   }
   go.disabled = false;
   eveil = new SwingEveil.Eveil(appris, sens); actif = true; cadreScore(); occupe = false; feuille(false);
-  depuis = Date.now(); minuteurAvis = setTimeout(() => { if (!lire("voix.avisFait", false)) ecrire("voix.avisDu", 10); }, 600000);   /* gardé même si l'app est fermée sans sortir du mode */ surSon = son; reprendre();
+  depuis = Date.now(); minuteurAvis = setTimeout(() => { if (!lire("voix.avisFait", false)) ecrire("voix.avisDu", 5); }, 300000);   /* gardé même si l'app est fermée sans sortir du mode */ surSon = son; reprendre();
   noir.hidden = false; document.body.classList.add("voix-on"); repos(); bouger(); vif(4000);
   try{ history.pushState({ voix:1 }, ""); }catch(e){}
   pleinAvant = !!document.fullscreenElement;
@@ -761,7 +761,7 @@ function quitter(){
   if (!actif) return;
   clearTimeout(minuteurAvis);
   const minutes = Math.floor((Date.now() - depuis) / 60000);
-  if (minutes >= 10 && !lire("voix.avisFait", false)){ ecrire("voix.avisDu", minutes); setTimeout(demanderAvis, 600); }
+  if (minutes >= 5 && !lire("voix.avisFait", false)){ ecrire("voix.avisDu", minutes); setTimeout(demanderAvis, 600); }
   actif = false; etat = ""; surTexte = null; clearInterval(horloge); clearInterval(deplace); clearTimeout(texteT);
   try{ speechSynthesis.cancel(); }catch(e){}
   fermerMicro(); fermerPanneau(); noir.hidden = true; document.body.classList.remove("voix-on");
