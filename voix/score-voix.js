@@ -38,8 +38,8 @@ window.__voixScore = (function(){
     if (h >= S.holes) return { erreur:"trou", nb:S.holes };
     /* Par et coups au fil du trou : sur le trou affiché au télémètre, sinon celui de la carte. */
     if (c.setPar || c.lire){
+      /* Poser une question ou changer un par ne déplace pas la carte : le prochain score irait au mauvais trou. */
       if (h < 0) h = affiche;
-      S.cur = h; S.active = j;
       if (c.setPar){ S.pars[h] = c.setPar; S.parsEdited = true; }
       if (!c.lire) rafraichir();
       return Object.assign({ fait:c.setPar ? "par" : "lire", trou:h + 1, par:S.pars[h], coups:S.players[j].scores[h], joueur:j, plusieurs:S.players.length > 1 }, bilan(j));

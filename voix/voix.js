@@ -1,5 +1,5 @@
 /* =========================================================
-   SwingUp — mode vocal et vent (bêta 8, version 13).
+   SwingUp — mode vocal et vent (bêta 8).
    S'appuie sur le moteur de la page : S, measure, pickClub, elevations,
    uR… via window.__moteur, plus Store, LANG et toast. Rien ne quitte le téléphone côté micro.
    ========================================================= */
@@ -130,7 +130,7 @@ const MOTS = ["trou", "numéro", "distance", "combien", "mètres", "club", "vent
   "avant", "arrière", "centre", "green", "quel", "quelle", "est", "suis-je", "je", "suis", "jouer", "dois", "à", "de", "du", "le", "la", "les", "et", "au", "zone", "zones", "rio", "ariane", "l'", "combien",
   "coup", "coups", "score", "par", "quel", "peu", "peux", "note", "noter", "marque", "fait", "j'ai", "mon", "efface", "annule", "joueur", "total"];
 /* Carte de score : coups ajoutés ou retirés, par du trou, joueurs désignés par leur rang ou leur prénom. */
-MOTS.push("stop", "oui", "non", "quelles", "sont", "commandes", "commande", "vocales", "en", "cours", "utiliser", "vitesse", "résume", "change", "changer", "pour", "moi", "quarante", "zéro", "trente", "quarante", "résumé", "carte", "premier", "deuxième", "second", "troisième", "quatrième");
+MOTS.push("stop", "oui", "ouais", "enregistre", "non", "quelles", "sont", "commandes", "commande", "vocales", "en", "cours", "utiliser", "vitesse", "résume", "change", "changer", "pour", "moi", "quarante", "zéro", "trente", "quarante", "résumé", "carte", "premier", "deuxième", "second", "troisième", "quatrième");
 function nomsJoueurs(){ try{ return g("scFrame").contentWindow.__voixScore.noms(); }catch(e){ return []; } }
 /* Le mot à reconnaître pour un joueur : son prénom. « Moi » et « Invité 2 » n'en sont pas. */
 const jeton = nom => { const m = String(nom || "").toLowerCase().trim().split(/\s+/)[0] || ""; return m.length < 2 || /^(moi|invité|me|guest|yo|invitado|ich|gast)$/.test(m) || MOTS.includes(m) ? "" : m; };
@@ -149,8 +149,12 @@ function canon(texte){
   }
   return out.join(" ");
 }
+/* Confusions constatées du moteur : « trou de » en fin de phrase = « trou deux », « trou en » = « trou un »
+   (mais pas « trou en cours »), « note en coups » = « note un coup ». */
+const corrige = t => P ? t : t.replace(/(trou|numéro) (de|du)$/, "$1 deux").replace(/(trou|numéro) (en|à)$/, "$1 un").replace(/(^| )(note|noter) (en|à) coups?( |$)/, "$1$2 un coup$4");
 /* seul : l'app vient de demander un numéro, un nombre nu suffit. */
 function comprendre(texte, seul){
+  texte = corrige(texte);
   const w = texte.replace(/dix sept/g, "dix-sept").replace(/dix huit/g, "dix-huit").replace(/dix neuf/g, "dix-neuf").split(/\s+/).filter(Boolean);
   const num = m => NOMBRES.indexOf(m) + 1;
   let trou = 0;
@@ -158,9 +162,11 @@ function comprendre(texte, seul){
     for (let j = i + 1; j <= i + 2 && j < w.length && !trou; j++) trou = num(w[j]);
   const a = (...m) => m.some(x => w.includes(x));
   /* « area » est inconnu du moteur : il entend « rio », « ariane » ou « les arrière ». */
-  const area = a("zone", "zones", "rio", "ariane") || (!a("green") && /combien (est|et) (les |l' ?)?arrière|les arrière|distance (de )?(les|l') du/.test(texte));
+  const area = a("zone", "zones", "rio", "ariane") || (!a("green") && /combien (est|et) (les |l' ?)?arrière|les arrière|distance (de )?(les|l') du/.test(texte))
+    || (!a("avant", "green") && /distance ((de )?(l'|la|les)|de arrière)( \S+)? du/.test(texte)) || /distance (de |l' |la |les )*dénivelé/.test(texte);
   const q = { area, dist:a("distance", "combien", "mètres"), bords:a("avant", "arrière"), deniv:a("dénivelé", "pente"), club:a("club"), vent:a("vent"), raf:a("rafales", "bourrasques") };
   if (area) q.dist = q.bords = false;
+  if (area && /distance (de |l' |la |les )*dénivelé/.test(texte)) q.deniv = false;
   if (q.bords) q.dist = false;   /* « la distance avant et arrière » : les deux bords, pas le menu complet */
   const demande = Object.keys(q).filter(k => q[k]);
   if (!trou && (seul || demande.length) && w.length) trou = num(w[w.length - 1]);
@@ -175,7 +181,11 @@ function confirmer(c, texteLibre, seul, brut){
   if (!c) return null;
   const d = c.demande.filter(k => INDICES[k].test(texteLibre)), ok = d.length || (c.trou && (seul || INDICES.trou.test(texteLibre)));
   /* Un numéro entendu n'est jamais abandonné : mieux vaut se taire que répondre pour un autre trou. */
-  if (ok) return { trou:c.trou, demande:c.trou ? c.demande : d, encours:c.encours };
+  if (ok){
+    /* Numéro perdu par la grammaire mais entendu en dernier par le second avis. */
+    const fin = NOMBRES.indexOf((texteLibre || "").trim().split(" ").pop()) + 1;
+    return { trou:c.trou || (c.encours ? 0 : fin), demande:c.trou ? c.demande : d, encours:c.encours };
+  }
   /* Hors français, le second avis se trompe souvent de mot : il suffit qu'il ait entendu une parole. */
   return P && aParle(brut) ? { trou:c.trou, demande:c.demande, encours:c.encours } : null;
 }
@@ -196,13 +206,20 @@ function quiParle(w, joueurs, c, score){
     if (apres.includes("moi")) return 1;
     if (apres.length) return c.joueur || (joueurs.length === 2 ? 2 : 0);
   }
+  /* « note cinq coups [Ethan] au trou deux » : seul ce qui suit « coups » peut nommer un joueur. */
+  const iv = w.findIndex((m, i) => i < ic && i >= ic - 2 && /^(note|noter|marque|score)$/.test(m));
+  if (iv >= 0){
+    const f = w.findIndex((m, i) => i > ic + 1 && /^(au|trou|numéro|en)$/.test(m)), zone = w.slice(ic + 2, f < 0 ? w.length : f);
+    if (c.joueur) return c.joueur;
+    return f >= 0 && zone.some(m => !MOTS.includes(m) && !num(m)) ? (joueurs.length === 2 ? 2 : 0) : 1;
+  }
   const debut = it < 0 ? 0 : it + 2;
   let fin = w.findIndex((m, i) => i >= debut && ((num(m) && /^coups?$/.test(w[i + 1] || "")) || score.test(m)));
   if (fin < 0) fin = w.length;
   const place = w.slice(debut, fin);
   if (place[place.length - 1] === "un" && !num(w[fin] || "")) place.pop();   /* « un bogey » */
   /* « peux », « gai » : restes du bip souvent entendus en tête de phrase. */
-  const utiles = place.filter((m, k) => !(m === "un" && /^coups?$/.test(w[debut + k + 1] || "")) && !/^(j'ai|fait|coups?|à|de|le|la|les|et|pour|à|est|au|en|cours|du|numéro|trou|peu|peux|gai)$/.test(m));
+  const utiles = place.filter((m, k) => !(m === "un" && /^coups?$/.test(w[debut + k + 1] || "")) && !/^(j'ai|fait|coups?|à|de|le|la|les|et|pour|à|est|au|en|cours|du|numéro|trou|peu|peux|gai|oui|ouais|enregistre|non|stop)$/.test(m));
   const nomme = joueurs.findIndex(nom => jeton(nom) && place.includes(jeton(nom)));
   if (nomme >= 0) return nomme + 1;
   if (c.joueur) return c.joueur;
@@ -210,6 +227,7 @@ function quiParle(w, joueurs, c, score){
   return joueurs.length === 2 ? 2 : 0;
 }
 function comprendreScore(texte, joueurs = nomsJoueurs()){
+  texte = corrige(texte);
   const w = texte.replace(/dix sept/g, "dix-sept").replace(/dix huit/g, "dix-huit").replace(/dix neuf/g, "dix-neuf").split(/\s+/).filter(Boolean);
   const num = m => NOMBRES.indexOf(m) + 1, a = (...m) => m.some(x => w.includes(x)), t = " " + w.join(" ") + " ";
   const c = {}; const pris = new Set();
@@ -224,16 +242,21 @@ function comprendreScore(texte, joueurs = nomsJoueurs()){
   w.forEach(m => { if (rang[m] && a("joueur")) c.joueur = rang[m]; });
   joueurs.forEach((nom, i) => { const k = jeton(nom); if (k && w.includes(k)) c.joueur = i + 1; });
   if (a("commandes", "commande", "vocales")) return { aide:true };
-  if (a("résumé") || (a("carte") && a("score"))) return Object.assign(c, { resume:true });
-  if (!a("distance", "combien", "club") && / (quel|quelle|est)( (est|le|les|la))* trou (en )?(cours )?(… )*$/.test(t)) return Object.assign(c, { quel:true });
+  if ((a("résumé", "résume") && !a("distance")) || (a("carte") && a("score"))) return Object.assign(c, { resume:true });
+  if (!a("distance", "combien", "club") && / (quel|quelle|est)( (est|le|les|la))* trou (en )?(cours )?(quel )?(… )*$|^ ((les|le|la|et|est) )+trou $/.test(t)) return Object.assign(c, { quel:true });
   /* « Par cinq » règle le par ; « quel est le par », « combien de coups » le lisent. */
   const ip = w.indexOf("par"), np = ip >= 0 ? num(w[ip + 1] || "") : 0;
   if (np >= 3 && np <= 7 && !a("fait") && !a("coups")){
     /* « change … deux … en par cinq » sans « trou » entendu : ne pas modifier le trou en cours. */
-    if (!c.trou && a("change", "changer") && w.some((m, i) => i !== ip + 1 && m !== "un" && num(m))) return { manque:"trou" };
+    if (!c.trou && a("change", "changer")){
+      const av = w.filter((m, i) => i !== ip + 1 && num(m));
+      if (av.length === 1 && w.indexOf(av[0]) < ip) c.trou = num(av[0]);   /* « change quatre en par cinq » */
+      else if (av.length) return { manque:"trou" };
+    }
+    if (!c.trou && !a("change", "changer")) return null;
     return Object.assign(c, { setPar:np });
   }
-  if ((ip >= 0 && a("quel", "combien", "est")) || / combien (de )?coups /.test(t)) return Object.assign(c, { lire:true, leParSeul:ip >= 0 && !a("coups") });
+  if ((ip >= 0 && (a("quel", "combien", "est") || /^ ((les|le|la|et) )+par $/.test(t))) || / combien (de )?coups /.test(t)) return Object.assign(c, { lire:true, leParSeul:ip >= 0 && !a("coups") });
   w.forEach((m, i) => {
     if (!num(m) || pris.has(i)) return;
     const s = w[i + 1] || "";
@@ -246,18 +269,24 @@ function comprendreScore(texte, joueurs = nomsJoueurs()){
   const verbe = a("score", "note", "noter", "marque", "fait");
   /* « on va boire un coup » ne doit rien écrire. */
   if (c.coups === 1 && !c.trou && !verbe) delete c.coups;
+  /* Un score ne s'écrit que sur « note cinq coups… » ou avec un numéro de trou :
+     « il fait froid », « on a mis deux coups » ne sont pas des ordres. */
+  const iv = w.findIndex((m, i) => /^(score|note|noter|marque)$/.test(m) && [1, 2].some(k => num(w[i + k] || "") === c.coups));
+  if (c.coups != null && iv < 0 && !(c.trou && a("coup", "coups"))) return a("trou") && a("coup", "coups") ? { manque:"trou" } : null;
   const ecrit = c.coups != null;
   /* « note cinq au trois » : « trou » mal entendu, ne pas écrire sur un autre trou. */
+  /* Hors français, « trou » se perd souvent : « anota cinco golpes en dos ». Le numéro final est celui du trou. */
+  if (P && ecrit && !c.trou && iv >= 0 && / coups? (.* )?au (le )?\S+ $/.test(t) && num(w[w.length - 1])){ c.trou = num(w[w.length - 1]); pris.add(w.length - 1); }
   if (ecrit && !c.trou && w.some((m, i) => m === "au" && num(w[i + 1] || "") && !pris.has(i + 1))) return { manque:"trou" };
   if (ecrit && !c.trou && coupe) return null;
-  if (a("efface", "annule") && (c.trou || a("score"))) return Object.assign(c, { efface:true });
+  if (a("efface", "annule") && (c.trou || ((a("trou", "score") || w.some(num)) && !ecrit))) return c.trou ? Object.assign(c, { efface:true }) : { manque:"trou" };
   if (ecrit){
     /* Un numéro de trou dit mais pas compris ne doit pas écrire sur le trou suivant. */
     const sans = w.indexOf("trou");
     /* « … au deux », le mot « trou » perdu : ce numéro ne doit pas écrire sur un autre trou. */
     const ic = w.findIndex((m, i) => num(m) && /^coups?$/.test(w[i + 1] || ""));
     if (!c.trou && ic >= 0 && w.some((m, i) => i > ic && m !== "un" && num(m) && !pris.has(i))) return { manque:"trou" };
-    if (!c.trou && sans >= 0 && w[sans + 1] !== "en" && !/^coups?$/.test(w[sans + 2] || "")) return { manque:"trou" };
+    if (!c.trou && sans >= 0 && !(w[sans + 1] === "en" && w[sans + 2] === "cours") && !/^coups?$/.test(w[sans + 2] || "")) return { manque:"trou" };
     if (joueurs.length > 1){
       const q = quiParle(w, joueurs, c, /^(par|score|note|noter|marque)$/);
       if (!q) return { manque:"qui" };
@@ -265,11 +294,19 @@ function comprendreScore(texte, joueurs = nomsJoueurs()){
     }
     return c;
   }
-  if (a("total") || (a("score") && (c.joueur || !num(w[w.length - 1] || "")))) return Object.assign(c, { total:true });
+  if (a("total") || (a("score") && (c.joueur || a("quel", "mon") || !num(w[w.length - 1] || "")))) return Object.assign(c, { total:true });
   return null;
 }
 /* Écrire sur la carte demande que le second avis ait lui aussi entendu quelque chose du même genre. */
 const INDICE_SCORE = /combien|cou[rpt]|coût|août|score|note|marqu|fai|efface|fasse|joueur|total|portatif|par\b|pot|pet|peu|tr[oe]|trente|prou|résum|carte|command|vocal/;
+/* Le second avis finit par un numéro que la grammaire a perdu : on ne devine pas le trou. */
+function verifier(c, lc){
+  if (!c || c.coups == null || c.trou) return c;
+  const n = NOMBRES.indexOf((lc || "").trim().split(" ").pop()) + 1;
+  return n && n !== c.coups ? { manque:"trou" } : c;
+}
+/* Une question sur la carte n'écrit rien : il suffit que le second avis ait entendu une parole. */
+const lectureSeule = c => !!(c.aide || c.quel || c.lire || c.total || c.resume);
 function cadreScore(){
   const f = g("scFrame"); if (!f) return Promise.resolve(null);
   window.__scCharger && window.__scCharger();
@@ -280,7 +317,7 @@ function cadreScore(){
         const w = f.contentWindow, d = f.contentDocument;
         if (w && d && d.readyState === "complete" && w.location.pathname.includes("score/")){
           if (w.__voixScore && w.__voixScore.pret()) return fin(w.__voixScore);
-          if (!w.__voixScore && demande !== d){ demande = d; const s = d.createElement("script"); s.src = base + "score-voix.js?v=20"; d.head.appendChild(s); }
+          if (!w.__voixScore && demande !== d){ demande = d; const s = d.createElement("script"); s.src = base + "score-voix.js?v=21"; d.head.appendChild(s); }
         }
       }catch(e){ console.warn(e); }
       if (++n > 40) return fin(null);
@@ -293,7 +330,7 @@ const auPar = n => n === 0 ? tr("dans le par") : tr(n > 0 ? "plus {0}" : "moins 
 async function scorer(c){
   if (c.aide) return { dit:tr("Touche le i en haut à droite de l'écran noir : toutes les commandes y sont.") };
   if (c.manque === "trou") return { dit:tr("Ce numéro de trou n'existe pas, ou je l'ai mal compris. Rien de noté.") };
-  if (c.manque) return { dit:tr("Rien de noté. Dis le numéro du trou, le prénom du joueur, puis le score.") };
+  if (c.manque) return { dit:tr("Rien de noté. Dis par exemple : note cinq coups pour Ethan au trou 2.") };
   const api = await cadreScore();
   if (!api) return { dit:tr("La carte de score n'est pas prête. Ouvre-la une fois, puis réessaie.") };
   /* Le « trou en cours » est celui affiché sur le télémètre. */
@@ -385,7 +422,7 @@ const clubForce = (c, d) => tr("{0} à {1} % de force", nomClub(c.club.n), Math.
 async function repondre(cmd){
   const d = cmd.demande, ventSeul = d.length && d.every(k => k === "vent" || k === "raf");
   if (!S.pos) return { dit:tr("Je n'ai pas encore de position GPS.") };
-  /* « Le vent » : sa force seulement, sans trou ni direction. */
+  /* « Le vent » : force, direction et rafales. */
   if (ventSeul){
     await Promise.race([majVent(false), pause(2500)]);
     /* Direction par rapport au trou demandé, sinon au green affiché. */
@@ -546,7 +583,7 @@ const veutStop = t => /(^| )stop( |$)/.test(canon(t));
 /* Lecture en cours : « SwingUp » la coupe, « stop » ensuite la fait taire. « tour » dit à la
    réponse interrompue de ne plus rien faire. */
 let tour = 0;
-const entendu = (t, e) => e.attente ? /(^| )(oui|non)( |$)/.test(canon(t)) : veutStop(t) || comprise(t, e.seul);
+const entendu = (t, e) => e.attente ? /(^| )(oui|ouais|enregistre|non|annule)( |$)/.test(canon(t)) : veutStop(t) || comprise(t, e.seul);
 /* Demande « oui » ou « non » avant d'écrire la donnée gardée dans « c ». */
 async function ecouterReponse(c, relance){
   bipReveil(); await pause(280); if (!actif) return;
@@ -557,11 +594,11 @@ async function confirmation(t, e){
   const w = canon(t || "").split(" "), sur = String(e.libre || "").split(/\s+/).some(m => m.length > 1 && !/\[unk\]|^(huh|the)$/.test(m));
   /* Mot isolé manqué par la grammaire : on prend le second avis s'il n'a entendu que ce mot. */
   const seulement = canon(e.libre || "").trim();
-  const non = w.includes("non") || (!t && seulement === "non"), oui = !non && ((sur && w.includes("oui")) || (!t && seulement === "oui"));
+  const non = w.includes("non") || w.includes("annule") || (!t && seulement === "non"), oui = !non && ((sur && w.some(m => /^(oui|ouais|enregistre)$/.test(m))) || (!t && /^(oui|ouais)$/.test(seulement)));
   let dit;
   if (oui){ try{ dit = (await scorer(e.attente)).dit; }catch(err){ console.error(err); dit = tr("Désolé, une erreur est survenue."); } }
   else if (non) dit = tr("Rien de noté.");
-  else dit = e.relance ? tr("Rien de noté.") : tr("Je n'ai pas compris. Réponds oui ou non.");
+  else dit = e.relance ? tr("Rien de noté.") : tr("Je n'ai pas compris. Dis « oui, enregistre » ou « non, annule ».");
   if (!actif) return;
   noter("« " + (t || tr("rien")) + " » : " + dit); montrer(dit);
   await parler(dit); if (actif){ repos(); vif(1500); } await pause(250);
@@ -597,7 +634,7 @@ async function finir(t){
   if (e.attente) return confirmation(t, e);
   if (veutStop(t)){ repos(); return reprendre(); }
   const tc = canon(t || ""), lc = canon(e.libre);
-  const sc = tc && !e.seul ? comprendreScore(tc) : null, ecrit = !!sc && (INDICE_SCORE.test(lc) || (!!P && aParle(e.libre)));
+  const sc = tc && !e.seul ? verifier(comprendreScore(tc), lc) : null, ecrit = !!sc && (INDICE_SCORE.test(lc) || ((!!P || lectureSeule(sc)) && aParle(e.libre)));
   const c = ecrit ? sc : tc && !sc && confirmer(comprendre(tc, e.seul), lc, e.seul, e.libre);
   /* Rien compris : une note grave le signale. */
   if (!c || (e.seul && !c.trou)){
@@ -609,7 +646,7 @@ async function finir(t){
     }
     bip(330, 180); return reprendre();
   }
-  if (e.suite) c.demande = c.demande.concat(e.suite);
+  if (e.suite) c.demande = [...new Set(c.demande.concat(e.suite))];
   let r;
   try{ r = await (ecrit ? scorer(c) : repondre(c)); }catch(err){ console.error(err); r = { dit:tr("Désolé, une erreur est survenue.") }; }
   if (!actif) return;

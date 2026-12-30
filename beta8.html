@@ -4910,7 +4910,7 @@ function zRender(target, where, dz, axis){
   /* Le vent entre dans la distance à jouer (voix/voix.js). */
   const dv = window.__ventEffet ? window.__ventEffet(target, axis) : 0, avecVent = Math.abs(dv) >= 1;
   target += dv;
-  majGrandeDistance(target, where + (avecVent ? " · vent " + (dv > 0 ? "+" : "−") + uR(Math.abs(dv)) + " " + UNITE : ""));
+  majGrandeDistance(target, where + (avecVent ? " · " + ({ en:"wind", es:"viento", de:"Wind" }[LANG] || "vent") + " " + (dv > 0 ? "+" : "−") + uR(Math.abs(dv)) + " " + UNITE : ""));
   const p = pickClub(target);
   if (!p){
     $("clubIcon").innerHTML = ""; $("clubName").textContent = L_("Sac vide"); $("clubPct").textContent = "";
@@ -6161,7 +6161,7 @@ window.__moteur = { S, measure, pickClub, elevations, uR, refresh, sizeMap, veil
 })();
 </script>
 <script src="voix/eveil.js?v=16"></script>
-<script src="voix/langues.js?v=28"></script>
-<script src="voix/voix.js?v=29"></script>
+<script src="voix/langues.js?v=29"></script>
+<script src="voix/voix.js?v=30"></script>
 </body>
 </html>
