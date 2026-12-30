@@ -291,7 +291,7 @@ function cadreScore(){
 const dire = n => n === 1 ? tr("un coup") : tr("{0} coups", n);
 const auPar = n => n === 0 ? tr("dans le par") : tr(n > 0 ? "plus {0}" : "moins {0}", Math.abs(n));
 async function scorer(c){
-  if (c.aide) return { dit:tr("Télémètre. Quelle est la distance du trou 4 ? Quelle est la distance avant et arrière du trou 4 ? Quel est le dénivelé du trou 4 ? Quel club utiliser au trou 4 ? Quelle est la distance de l'area du trou 4 ? Quelle est la vitesse du vent ? Carte de score. Note cinq coups pour Ethan au trou 2. Quel est mon score ? Résume la carte de score. Quel est le trou ? Quel est le par ? Change le trou 4 en par 5. Efface le trou 4.") };
+  if (c.aide) return { dit:tr("Touche le i en haut à droite de l'écran noir : toutes les commandes y sont.") };
   if (c.manque === "trou") return { dit:tr("Ce numéro de trou n'existe pas, ou je l'ai mal compris. Rien de noté.") };
   if (c.manque) return { dit:tr("Rien de noté. Dis le numéro du trou, le prénom du joueur, puis le score.") };
   const api = await cadreScore();
