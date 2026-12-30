@@ -127,7 +127,7 @@ const noter = t => { journal.unshift(new Date().toLocaleTimeString(P ? P.tts : "
 /* ---------- nombres et commandes ---------- */
 const NOMBRES = "un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf vingt".split(" ");
 const MOTS = ["trou", "numéro", "distance", "combien", "mètres", "club", "vent", "rafales", "bourrasques", "dénivelé", "pente",
-  "avant", "arrière", "centre", "green", "quel", "quelle", "est", "suis-je", "je", "suis", "jouer", "dois", "à", "de", "du", "le", "la", "les", "et", "au", "zone", "zones", "rio", "ariane", "l'", "combien",
+  "avant", "arrière", "centre", "green", "quel", "quelle", "est", "suis-je", "je", "suis", "jouer", "dois", "à", "de", "du", "le", "la", "les", "et", "au", "zone", "zones", "area", "rio", "ariane", "l'", "combien",
   "coup", "coups", "score", "par", "quel", "peu", "peux", "note", "noter", "marque", "fait", "j'ai", "mon", "efface", "annule", "joueur", "total"];
 /* Carte de score : coups ajoutés ou retirés, par du trou, joueurs désignés par leur rang ou leur prénom. */
 MOTS.push("stop", "oui", "ouais", "enregistre", "non", "quelles", "sont", "commandes", "commande", "vocales", "en", "cours", "utiliser", "vitesse", "résume", "change", "changer", "pour", "moi", "quarante", "zéro", "trente", "quarante", "résumé", "carte", "premier", "deuxième", "second", "troisième", "quatrième");
@@ -151,7 +151,8 @@ function canon(texte){
 }
 /* Confusions constatées du moteur : « trou de » en fin de phrase = « trou deux », « trou en » = « trou un »
    (mais pas « trou en cours »), « note en coups » = « note un coup ». */
-const corrige = t => P ? t : t.replace(/(trou|numéro) (de|du)$/, "$1 deux").replace(/(trou|numéro) (en|à)$/, "$1 un").replace(/(^| )(note|noter) (en|à) coups?( |$)/, "$1$2 un coup$4");
+const corrige = t => P ? t : t.replace(/(trou|numéro) (de|du)$/, "$1 deux").replace(/(trou|numéro) (en|à)$/, "$1 un").replace(/(^| )(note|noter) (en|à) coups?( |$)/, "$1$2 un coup$4")
+  .replace(/(^| )(note|noter) de (coups?|cours)( |$)/, "$1$2 deux coups$4").replace(/(trou|numéro) en coups$/, "$1 en cours");
 /* seul : l'app vient de demander un numéro, un nombre nu suffit. */
 function comprendre(texte, seul){
   texte = corrige(texte);
@@ -162,7 +163,7 @@ function comprendre(texte, seul){
     for (let j = i + 1; j <= i + 2 && j < w.length && !trou; j++) trou = num(w[j]);
   const a = (...m) => m.some(x => w.includes(x));
   /* « area » est inconnu du moteur : il entend « rio », « ariane » ou « les arrière ». */
-  const area = a("zone", "zones", "rio", "ariane") || (!a("green") && /combien (est|et) (les |l' ?)?arrière|les arrière|distance (de )?(les|l') du/.test(texte))
+  const area = a("zone", "zones", "area", "rio", "ariane") || (!a("green") && /combien (est|et) (les |l' ?)?arrière|les arrière|distance (de )?(les|l') du/.test(texte))
     || (!a("avant", "green") && /distance ((de )?(l'|la|les)|de arrière)( \S+)? du/.test(texte)) || /distance (de |l' |la |les )*dénivelé/.test(texte);
   const q = { area, dist:a("distance", "combien", "mètres"), bords:a("avant", "arrière"), deniv:a("dénivelé", "pente"), club:a("club"), vent:a("vent"), raf:a("rafales", "bourrasques") };
   if (area) q.dist = q.bords = false;
@@ -243,7 +244,7 @@ function comprendreScore(texte, joueurs = nomsJoueurs()){
   joueurs.forEach((nom, i) => { const k = jeton(nom); if (k && w.includes(k)) c.joueur = i + 1; });
   if (a("commandes", "commande", "vocales")) return { aide:true };
   if ((a("résumé", "résume") && !a("distance")) || (a("carte") && a("score"))) return Object.assign(c, { resume:true });
-  if (!a("distance", "combien", "club") && / (quel|quelle|est)( (est|le|les|la))* trou (en )?(cours )?(quel )?(… )*$|^ ((les|le|la|et|est) )+trou $/.test(t)) return Object.assign(c, { quel:true });
+  if (!a("distance", "combien", "club") && / (quel|quelle|est)( (est|et|le|les|la))* trou (en )?(cours )?(quel )?(… )*$|^ ((les|le|la|et|est) )+trou $/.test(t)) return Object.assign(c, { quel:true });
   /* « Par cinq » règle le par ; « quel est le par », « combien de coups » le lisent. */
   const ip = w.indexOf("par"), np = ip >= 0 ? num(w[ip + 1] || "") : 0;
   if (np >= 3 && np <= 7 && !a("fait") && !a("coups")){
@@ -557,7 +558,7 @@ function chargerMoteur(){
   if (chargement) return chargement;
   chargement = (async () => {
     if (!window.Vosk) await script(base + "vosk.js");
-    modele = new window.Vosk.Model(base + (P ? P.modele : "modele-fr.tar.gz"), -1);
+    modele = new window.Vosk.Model(base + (P ? P.modele : "modele-fr-022.tar.gz"), -1);
     await new Promise((ok, ko) => { modele.on("load", m => m.result ? ok() : ko(new Error("modele"))); modele.on("error", e => ko(new Error(e.error || "modele"))); });
     reco = null; preparerReco();
     /* Second avis, vocabulaire libre : la grammaire réduite force n'importe quelle
@@ -766,11 +767,11 @@ async function entrer(){
   try{
     parler(" ");   /* débloque la voix pendant l'appui */
     m.textContent = tr("Autorisation du micro…"); await ouvrirMicro();
-    const deja = lire("voix.modele." + LV, false);
-    m.textContent = deja ? "" : tr("Chargement du moteur vocal… ({0} Mo la première fois, reste sur cette page)", P ? P.mo : 46);
-    try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){}   /* pour que le moteur ne soit pas effacé */ go.textContent = deja ? tr("Démarrage du mode vocal…") : tr("Chargement… {0} Mo la première fois", P ? P.mo : 46); go.classList.add("vx-charge"); go.scrollIntoView({ block:"center", behavior:"smooth" });
+    const deja = lire("voix.modele." + LV + (P ? "" : ".022"), false);
+    m.textContent = deja ? "" : tr("Chargement du moteur vocal… ({0} Mo la première fois, reste sur cette page)", P ? P.mo : 42);
+    try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){}   /* pour que le moteur ne soit pas effacé */ go.textContent = deja ? tr("Démarrage du mode vocal…") : tr("Chargement… {0} Mo la première fois", P ? P.mo : 42); go.classList.add("vx-charge"); go.scrollIntoView({ block:"center", behavior:"smooth" });
     await chargerMoteur();
-    m.textContent = ""; finCharge(); ecrire("voix.modele." + LV, true);
+    m.textContent = ""; finCharge(); ecrire("voix.modele." + LV + (P ? "" : ".022"), true);
   }catch(e){
     console.error("Mode vocal :", e); finCharge(); fermerMicro(); occupe = false; go.disabled = false;
     m.textContent = e && /NotAllowed|Security|NotFound|NotReadable/.test(e.name) ? errMicro(e) : tr("Moteur vocal non chargé : vérifie la connexion et réessaie.");
