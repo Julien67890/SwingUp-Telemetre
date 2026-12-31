@@ -1073,7 +1073,6 @@ body.sc-vis #scBack.on,body.sc-vis #scFrame{background:#faf6ec!important}
         </div>
       </div>
       <p class="hintsm hidden" id="signupInfo" style="margin:0 0 12px"></p>
-      <label class="hintsm hidden" id="signupStats" style="display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;cursor:pointer"><input type="checkbox" id="auStats" checked style="margin-top:2px;flex:0 0 auto"><span data-t>J'accepte les statistiques anonymes d'utilisation (modifiable à tout moment dans Réglages).</span></label>
       <button class="btn btn-primary" id="btnAuth" data-t>Se connecter</button>
       <div class="authsep"><span data-t>ou</span></div>
       <button class="btn btn-google" id="btnGoogle">
@@ -1249,7 +1248,6 @@ body.sc-vis #scBack.on,body.sc-vis #scFrame{background:#faf6ec!important}
     <div class="swrow"><b data-t>Prise en compte du vent</b><span class="tg"><input type="checkbox" id="setVent" aria-label="Prise en compte du vent"><i></i></span></div>
     <div class="swrow" id="setFsRow" style="display:none"><b data-t>Plein écran</b><span class="tg"><input type="checkbox" id="setFsTg"><i></i></span></div>
     <div class="swrow"><b data-t>Vibration</b><span class="tg"><input type="checkbox" id="setVibe"><i></i></span></div>
-    <div class="swrow" id="setStatsRow"><b data-t>Statistiques anonymes</b><span class="tg"><input type="checkbox" id="setStats"><i></i></span></div>
     <button class="linkrow acctcard" id="setAcct" type="button"><span class="av" id="setAcctAv">?</span><span class="tx"><b data-t>Mon compte</b><small id="setAcctSub"></small></span></button>
     <div class="setlinks">
       <button class="txtlink" id="setShare" type="button" data-t>Partager SwingUp</button>
@@ -1476,8 +1474,7 @@ const firebaseConfig = {
   projectId: "swingup-telemetre",
   storageBucket: "swingup-telemetre.firebasestorage.app",
   messagingSenderId: "287840826427",
-  appId: "1:287840826427:web:ee44e50af226be3bb8181e",
-  measurementId: "G-FCS3VQQJSZ"
+  appId: "1:287840826427:web:ee44e50af226be3bb8181e"
 };
 
 /* =======================================================================
@@ -1538,7 +1535,7 @@ const BETA = {
 const ESSAI = { jours:30, grace:30, rappel:9 };
 
 /* Mesure d'audience. Tant que id est vide, aucun script, aucune bannière. */
-const ANALYTICS = { id:'G-FCS3VQQJSZ' };
+
 
 /* ======================= DICTIONNAIRES =======================
    La clé est le texte français. Une entrée absente laisse le
@@ -2384,7 +2381,6 @@ function majOngletsAuth(){
   $id('tabSignup').classList.toggle('on',modeSignup);
   $id('fldName').classList.toggle('hidden',!modeSignup);
   const si=$id('signupInfo'); if(si){si.textContent=texteOffre();si.classList.toggle('hidden',!modeSignup);}
-  const ss=$id('signupStats'); if(ss) ss.classList.toggle('hidden',!modeSignup);
   $id('auPass').autocomplete=modeSignup?'new-password':'current-password';
   const b=$id('btnAuth');b.dataset.src=modeSignup?'Créer un compte':'Se connecter';
   b.textContent=T(b.dataset.src);
@@ -2416,7 +2412,6 @@ async function lancerAuth(){
     if(modeSignup){
       const nom=$id('auName').value.trim()||em.split('@')[0];
       const cred=await auth.createUserWithEmailAndPassword(em,pw);
-      try{ majStats($id('auStats').checked); }catch(e){}
       try{ window.ev('compte_cree',{methode:'email'}); }catch(e){}
       profileName=nom.slice(0,14);
       await cred.user.updateProfile({displayName:profileName});
@@ -2624,7 +2619,6 @@ function ecranCompte(){
 const LIEN_PARTAGE = "https://play.google.com/store/apps/details?id=app.emqgroup.swinguprangefinder&referrer=utm_source%3Dpartage%26utm_medium%3Dapp";
 async function partagerApp(){
   const texte = T("Mesure tes distances au golf avec SwingUp Télémètre Golf, sans compte :");
-  try{ if(window.gtag) gtag('event','share',{method:navigator.share?'natif':'copie',content_type:'app'}); }catch(e){}
   if(navigator.share){
     try{ await navigator.share({ title:"SwingUp", text:texte, url:LIEN_PARTAGE }); }catch(e){}
     return;
@@ -2676,39 +2670,10 @@ function ecranSuppression(){
 }
 
 /* ---------- repères de mesure (bêta 4) : tout est protégé, l'app ne dépend jamais d'eux ---------- */
-window.__evq=window.__evq||[]; window.__evVus={};
-window.ev=function(nom,p){ try{ if(window.gtag) gtag('event',nom,p||{}); else if(window.__evq.length<60) window.__evq.push([nom,p||{}]); }catch(e){} };
-window.evUne=function(nom,p){ try{ if(window.__evVus[nom]) return; window.__evVus[nom]=1; window.ev(nom,p); }catch(e){} };
-window.addEventListener('error',function(e){ try{ window.evUne('erreur_js',{message:String(e&&e.message||'').slice(0,80),ligne:e&&e.lineno||0}); }catch(_){} });
-window.addEventListener('unhandledrejection',function(e){ try{ window.evUne('erreur_promesse',{message:String(e&&e.reason&&e.reason.message||e&&e.reason||'').slice(0,80)}); }catch(_){} });
-window.evUne('app_ouverte',{standalone:(matchMedia('(display-mode: standalone)').matches?1:0)});
-/* ---------- mesure d'audience ---------- */
-/* Statistiques anonymes : actives par défaut, désactivables dans Réglages (clé su.stats = '0'). */
-function statsOn(){try{return localStorage.getItem('su.stats')!=='0';}catch(e){return true;}}
-function majStats(on){
-  try{ localStorage.setItem('su.stats',on?'1':'0'); }catch(e){}
-  if(ANALYTICS.id){
-    window['ga-disable-'+ANALYTICS.id]=!on;
-    try{ var f=document.getElementById('scFrame'); if(f&&f.contentWindow) f.contentWindow['ga-disable-'+ANALYTICS.id]=!on; }catch(e){}
-  }
-  if(on&&!window.gtag) chargerAnalytics();
-}
-function chargerAnalytics(){
-  if(!ANALYTICS.id)return;
-  if(!statsOn()){ window['ga-disable-'+ANALYTICS.id]=true; return; }
-  const s=document.createElement('script');
-  s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+ANALYTICS.id;
-  document.head.appendChild(s);
-  window.dataLayer=window.dataLayer||[];
-  function gtag(){dataLayer.push(arguments);}
-  window.gtag=gtag;gtag('js',new Date());gtag('config',ANALYTICS.id,{anonymize_ip:true});
-  try{ (window.__evq||[]).forEach(function(q){ gtag('event',q[0],q[1]); }); window.__evq=[]; }catch(e){}
-}
-function initConsentement(){
-  /* Mesure d'audience active d'emblée (plus de bandeau). */
-  if(!ANALYTICS.id)return;
-  chargerAnalytics();
-}
+/* Mesure d'audience retirée : aucun script Google Analytics. Les repères restent, sans effet. */
+window.ev=function(){}; window.evUne=function(){};
+/* La carte de score (même origine) lit cette clé avant de charger sa propre mesure. */
+try{ localStorage.setItem('su.stats','0'); }catch(e){}
 
 /* ---------- démarrage ---------- */
 /* Retour à l'écran de connexion, onglet inscription (depuis le mode invité). */
@@ -2734,8 +2699,7 @@ if('serviceWorker' in navigator){
 }
 
 document.addEventListener('DOMContentLoaded',()=>{
-  appliquerLangue(); majOngletsAuth(); initConsentement();
-  $id('tabLogin').onclick=()=>{modeSignup=false;majOngletsAuth();};
+  appliquerLangue(); majOngletsAuth();  $id('tabLogin').onclick=()=>{modeSignup=false;majOngletsAuth();};
   $id('tabSignup').onclick=()=>{modeSignup=true;majOngletsAuth();};
   $id('btnAuth').onclick=lancerAuth;
   $id('btnGoogle').onclick=authGoogle;
@@ -6015,7 +5979,6 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
     var mode = localStorage.getItem('su.disp')||'all';
     D.querySelectorAll('#setDisp button').forEach(function(b){ b.classList.toggle('on', b.dataset.d===mode); });
     g('setVibe').checked = localStorage.getItem('su.vibe')!=='0';
-    g('setStats').checked = statsOn();
   }
   D.querySelectorAll('#setUnit button').forEach(function(b){
     b.addEventListener('click',function(){
@@ -6038,7 +6001,6 @@ window.rafraichirCarte = () => { if (map) { drawGreens(); refresh(); } };
   g('setVibe').addEventListener('change',function(){
     localStorage.setItem('su.vibe', g('setVibe').checked?'1':'0');
   });
-  g('setStats').addEventListener('change',function(){ majStats(g('setStats').checked); });
   applyDisp(); syncSet();
 })();
 
