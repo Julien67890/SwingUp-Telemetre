@@ -771,7 +771,8 @@ function demanderAvis(){
     + '<button type="button" class="btn btn-primary" data-ok disabled>' + tr("Envoyer") + '</button>'
     + '<button type="button" class="vx-tard" data-non>' + tr("Plus tard") + '</button></div>';
   document.body.appendChild(f);
-  let note = 0; const ok = f.querySelector("[data-ok]");
+  let note = 5; const ok = f.querySelector("[data-ok]");   /* 5 étoiles proposées, le joueur peut en retirer */
+  ok.disabled = false; f.querySelectorAll("[data-n]").forEach(b => b.classList.add("on"));
   f.addEventListener("click", e => {
     const n = e.target.closest("[data-n]");
     if (n){ note = +n.dataset.n; f.querySelectorAll("[data-n]").forEach(b => b.classList.toggle("on", +b.dataset.n <= note)); ok.disabled = false; return; }
@@ -791,11 +792,11 @@ async function entrer(){
   try{
     parler(" ");   /* débloque la voix pendant l'appui */
     m.textContent = tr("Autorisation du micro…"); await ouvrirMicro();
-    const deja = lire("voix.modele." + LV + (P ? "" : ".022"), false);
+    const deja = lire("voix.modele." + LV + (P ? (LV === "es" ? ".042" : "") : ".022"), false);
     m.textContent = deja ? "" : tr("Chargement du moteur vocal… ({0} Mo la première fois, reste sur cette page)", P ? P.mo : 42);
     try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){}   /* pour que le moteur ne soit pas effacé */ go.textContent = deja ? tr("Démarrage du mode vocal…") : tr("Chargement… {0} Mo la première fois", P ? P.mo : 42); go.classList.add("vx-charge"); go.scrollIntoView({ block:"center", behavior:"smooth" });
     await chargerMoteur();
-    m.textContent = ""; finCharge(); ecrire("voix.modele." + LV + (P ? "" : ".022"), true);
+    m.textContent = ""; finCharge(); ecrire("voix.modele." + LV + (P ? (LV === "es" ? ".042" : "") : ".022"), true);
   }catch(e){
     console.error("Mode vocal :", e); finCharge(); fermerMicro(); occupe = false; go.disabled = false;
     m.textContent = e && /NotAllowed|Security|NotFound|NotReadable/.test(e.name) ? errMicro(e) : tr("Moteur vocal non chargé : vérifie la connexion et réessaie.");

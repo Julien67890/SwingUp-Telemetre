@@ -1,2 +1,4 @@
 Modele francais : vosk-model-small-fr-0.22, Alpha Cephei (https://alphacephei.com/vosk/models).
 Licence Apache 2.0 : https://www.apache.org/licenses/LICENSE-2.0
+Modele espagnol : vosk-model-small-es-0.42, Alpha Cephei (https://alphacephei.com/vosk/models).
+Licence Apache 2.0 : https://www.apache.org/licenses/LICENSE-2.0
