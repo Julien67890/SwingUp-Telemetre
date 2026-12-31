@@ -3820,6 +3820,7 @@ async function garderTuiles(){
   for (const g of S.greens) if (g.coords && g.coords.length) for (const t of tuilesDuGreen(g)) if (!tuilesFaites.has(t.url)) file.set(t.url, t);
   if (!file.size) return;
   tuilesEnCours = true;
+  try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){}   /* le téléphone ne les efface pas pour faire de la place */
   const liste = [...file.values()]; let i = 0, ok = 0;
   const suivre = async () => {
     while (i < liste.length){
