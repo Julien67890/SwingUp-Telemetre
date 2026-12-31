@@ -615,7 +615,9 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 .tool:active{background:var(--soft);transform:scale(.93)}
 .tool.armed{background:var(--lime);color:#073D25;box-shadow:0 0 0 3px rgba(128,201,54,.35),0 8px 18px -9px rgba(0,0,0,.6)}
 #mtools #bCarto{background:var(--lime);color:#073D25;box-shadow:0 8px 18px -9px rgba(0,0,0,.6)}
-#mtools:has(#carto.on) #bCarto{box-shadow:0 0 0 4px rgba(128,201,54,.45),0 8px 18px -9px rgba(0,0,0,.6)}
+/* Menu Green déplié : un seul halo autour de Green, Détecter, Tracer et Pointer. */
+#greengrp{display:flex;flex-direction:column;align-items:center;gap:8px;flex:0 0 auto}
+#greengrp:has(#carto.on){padding:4px;margin:-4px;border-radius:999px;background:rgba(128,201,54,.45)}
 .tool.t-nav{background:rgba(255,255,255,.95);color:var(--d1)}
 .tool.t-area{background:#a6dfe9;color:#0e3a46;border:1.5px solid transparent;box-shadow:0 0 0 3px rgba(166,223,233,.3)}
 .tool.t-area.armed{background:#a6dfe9;color:#0e3a46;border-color:transparent;box-shadow:0 0 0 4px rgba(120,196,214,.45)}
@@ -683,8 +685,8 @@ header .mark .sulogo{width:100%;height:100%;display:block;border-radius:11px}
 /* DÉTECTER · TRACER · POINTER, toujours visibles */
 /* outils de green : pastilles rondes dans la colonne de droite, sous AREA */
 #carto{flex-direction:column;gap:8px;margin:0}
-#carto .tool{font-size:6.5px;letter-spacing:-.3px;background:#126438;color:#fff;border:1.5px solid rgba(255,255,255,.6);box-shadow:0 8px 18px -9px rgba(0,0,0,.6)}
-#carto .tool.armed{background:var(--lime);color:#073D25;border:1.5px solid #fff;box-shadow:0 0 0 3px rgba(128,201,54,.45)}
+#carto .tool{font-size:6.5px;letter-spacing:-.3px;background:var(--lime);color:#fff;border:1.5px solid rgba(255,255,255,.6);box-shadow:0 8px 18px -9px rgba(0,0,0,.6)}
+#carto .tool.armed{background:#126438;color:#fff;border:1.5px solid #fff;box-shadow:0 0 0 3px rgba(128,201,54,.45)}
 #freeBar{border-radius:16px;border:1.5px solid var(--lime);background:var(--paper)}
 #freeBar .fic{background:var(--soft);color:var(--d1);border-radius:10px}
 #freeBar .ftx b{color:var(--d1);font-weight:800}
@@ -1149,6 +1151,7 @@ body.sc-vis #scBack.on,body.sc-vis #scFrame{background:#faf6ec!important}
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>
           <span data-t>GREENS</span>
       </button>
+      <div id="greengrp">
       <button class="tool" id="bCarto" title="Greens">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         <span data-t>GREEN</span>
@@ -1157,6 +1160,7 @@ body.sc-vis #scBack.on,body.sc-vis #scFrame{background:#faf6ec!important}
         <button class="tool" id="bDetect" data-t>DÉTECTER</button>
         <button class="tool" id="bDraw" data-t>TRACER</button>
         <button class="tool" id="bPoint" data-t>POINTER</button>
+      </div>
       </div>
     </div>
 
@@ -6161,7 +6165,7 @@ window.__moteur = { S, measure, pickClub, elevations, uR, refresh, sizeMap, veil
 })();
 </script>
 <script src="voix/eveil.js?v=16"></script>
-<script src="voix/langues.js?v=29"></script>
-<script src="voix/voix.js?v=31"></script>
+<script src="voix/langues.js?v=30"></script>
+<script src="voix/voix.js?v=32"></script>
 </body>
 </html>

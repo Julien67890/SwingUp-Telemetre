@@ -13,6 +13,7 @@ window.__voixScore = (function(){
   const noms = () => partie() ? S.players.map(p => p.name) : [];
   function agir(c){
     if (!pret()) return { erreur:"attente" };
+    if (c.nouvelle) return nouvelle(c);
     if (!partie()) return { erreur:"aucune" };
     const j = c.joueur ? c.joueur - 1 : 0;
     if (j >= S.players.length) return { erreur:"joueur", nb:S.players.length };
@@ -74,6 +75,20 @@ window.__voixScore = (function(){
     }
     rafraichir();
     return Object.assign({ fait:c.efface ? "efface" : "note", trou:h + 1, par, coups, ancien, suivant, parSuivant:suivant ? S.pars[suivant - 1] : 0, joueur:j, plusieurs:S.players.length > 1 }, bilan(j));
+  }
+  /* Démarre une partie avec les réglages de la page « Nouvelle partie » (golf, noms).
+     Une partie déjà ouverte n'est jamais remplacée sans confirmation. */
+  function nouvelle(c){
+    if (partie() && !c.confirme){
+      let dernier = 0;
+      for (let k = 0; k < S.holes; k++) if (S.players.some(p => p.scores[k] !== null)) dernier = k + 1;
+      return { fait:"remplacer", trou:Math.min(S.holes, dernier + 1) };
+    }
+    const remplis = [...document.querySelectorAll("#names input")].slice(1).filter(i => i.value.trim()).length;
+    if (c.nb){ nHoles = c.nb; if (layoutSel && layoutSel.holes !== c.nb) layoutSel = null; }
+    setPlayers(c.joueurs || 1 + remplis);
+    document.querySelector("#btnStart").click();
+    return { fait:"nouvelle", trous:S.holes, nb:S.players.length, par:S.pars[0] };
   }
   function rafraichir(){
     save();

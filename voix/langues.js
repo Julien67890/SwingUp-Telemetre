@@ -103,7 +103,16 @@ window.SwingVoixLangues = {
    "voice": "vocales",
    "yes": "oui",
    "no": "non",
-   "stop": "stop"
+   "stop": "stop",
+   "start": "démarre",
+   "new": "nouvelle",
+   "round": "partie",
+   "game": "partie",
+   "holes": "trous",
+   "players": "joueurs",
+   "start a new round": "démarre une nouvelle partie",
+   "resume": "reprendre",
+   "continue": "reprendre"
   },
   "t": {
    "Vent": "Wind",
@@ -285,9 +294,21 @@ window.SwingVoixLangues = {
    "Je n'ai pas compris. Dis « oui, enregistre » ou « non, annule ».": "I didn't understand. Answer yes or no.",
    "Touche le i en haut à droite de l'écran noir : toutes les commandes y sont.": "Tap the i at the top right of the black screen: all the commands are there.",
    "On passe au trou {0}, par {1}": "Moving on to hole {0}, par {1}",
-   "Rien de noté. Dis par exemple : note cinq coups pour Ethan au trou 2.": "Nothing recorded. Say for example: score five strokes for Ethan on hole 2."
+   "Rien de noté. Dis par exemple : note cinq coups pour Ethan au trou 2.": "Nothing recorded. Say for example: score five strokes for Ethan on hole 2.",
+   "Installation du moteur vocal…": "Installing the voice engine…",
+   "Téléchargement : {0} % · {1} Mo/s": "Downloading: {0} % · {1} MB/s",
+   "Une partie est en cours au trou {0}. Est-ce que je l'efface pour en démarrer une nouvelle ? Réponds « oui, démarre » ou « non, annule ».": "A round is in progress on hole {0}. Shall I erase it and start a new one? Answer yes or no.",
+   "Nouvelle partie : {0} trous, {1} joueurs. Trou 1, par {2}.": "New round: {0} holes, {1} players. Hole 1, par {2}.",
+   "Nouvelle partie : {0} trous, {1} joueur. Trou 1, par {2}.": "New round: {0} holes, {1} player. Hole 1, par {2}.",
+   "Aucune partie en cours. Dis « démarre une nouvelle partie ».": "No round in progress. Say “start a new round”.",
+   "Aucune partie n'est lancée. Pour noter les scores, dis « SwingUp », puis « démarre une nouvelle partie ».": "No round has been started. To record scores, say “SwingUp”, then “start a new round”.",
+   "La partie en cours est conservée.": "The current round is kept.",
+   "Je n'ai pas compris. Dis « oui, démarre » ou « non, annule ».": "I didn't understand. Answer yes or no.",
+   "aucune information n'est cochée dans l'onglet Voix": "no information is ticked in the Voice tab",
+   "Une partie est en cours. Dis « reprendre la partie » ou « nouvelle partie ».": "A round is in progress. Say “resume” or “new round”.",
+   "Aucune partie en cours. Dis « nouvelle partie » pour en démarrer une.": "No round in progress. Say “new round” to start one."
   },
-  "aide": "<h2>Say “SwingUp”, wait for the beep</h2><p><b>“What are the voice commands”</b></p><p>To cut the answer short: “SwingUp”, then “stop”.</p><h3>Distances</h3><p><b>“What is the distance to hole 4”</b><br><b>“What is the front and back distance of hole 4”</b><br><b>“What is the elevation of hole 4”</b></p><h3>Club and layup</h3><p><b>“Which club for hole 4”</b><br><b>“What is the distance to the layup on hole 4”</b></p><p>For distances and club, “current hole” can replace “hole 4”.</p><h3>Wind</h3><p><b>“What is the wind speed”</b></p><h3>Scorecard</h3><p><b>“Score five strokes for Ethan on hole 2”</b><br>No name: it's you<br>No hole: next empty hole</p><p><b>“What is my score”</b><br><b>“Summarize the scorecard”</b><br><b>“What is the current hole”</b><br><b>“What is the par”</b><br><b>“Change hole 4 to par 5”</b><br><b>“Delete hole 4”</b></p>",
+  "aide": "<h2>Say “SwingUp”, wait for the beep</h2><p><b>“What are the voice commands”</b></p><p>“Resume”</p><p>“Start a new round” (if needed: “nine holes”, “two players”)</p><p>To cut the answer short: “SwingUp”, then “stop”.</p><h3>Distances</h3><p><b>“What is the distance to hole 4”</b><br><b>“What is the front and back distance of hole 4”</b><br><b>“What is the elevation of hole 4”</b></p><h3>Club and layup</h3><p><b>“Which club for hole 4”</b><br><b>“What is the distance to the layup on hole 4”</b></p><p>For distances and club, “current hole” can replace “hole 4”.</p><h3>Wind</h3><p><b>“What is the wind speed”</b></p><h3>Scorecard</h3><p><b>“Score five strokes for Ethan on hole 2”</b><br>No name: it's you<br>No hole: next empty hole</p><p><b>“What is my score”</b><br><b>“Summarize the scorecard”</b><br><b>“What is the current hole”</b><br><b>“What is the par”</b><br><b>“Change hole 4 to par 5”</b><br><b>“Delete hole 4”</b></p>",
   "guide": "<p class=\"flabel\">Everything you can say</p><div class=\"vx-card\"><p style=\"margin:0\">Say “SwingUp”, wait for the beep, then:<br><br><b>Help</b><br>“What are the voice commands”<br><br><b>Distances</b><br>“What is the distance to hole 4”<br>“What is the front and back distance of hole 4”<br>“What is the elevation of hole 4”<br><br><b>Club and layup</b><br>“Which club for hole 4”<br>“What is the distance to the layup on hole 4”<br><br>For distances and club, “current hole” can replace “hole 4”.<br><br><b>Wind</b><br>“What is the wind speed”<br><br><b>Exit</b>: swipe the screen upwards.</p></div><p class=\"flabel\">Scorecard by voice</p><div class=\"vx-card\"><p><b>1.</b> Before playing, start a round in the Scorecard tab.<br><b>2.</b> Turn voice mode on, say “SwingUp”, wait for the beep, then give your score.<br><b>3.</b> Listen to the confirmation.</p><p><b>Hole, player, score, in one go:</b><br>“Score five strokes for Ethan on hole 2”<br>No name: it's you<br>No hole: next empty hole<br>“What is my score”<br>“Summarize the scorecard”<br>“What is the current hole”<br>“What is the par”<br>“Change hole 4 to par 5”<br>“Delete hole 4”</p><p style=\"margin:0\">A mistake? Say the hole again with the right score.</p></div>"
  },
  "es": {
@@ -398,7 +419,16 @@ window.SwingVoixLangues = {
    "sí": "oui",
    "no": "non",
    "stop": "stop",
-   "basta": "stop"
+   "basta": "stop",
+   "empieza": "démarre",
+   "empezar": "démarre",
+   "comienza": "démarre",
+   "nueva": "nouvelle",
+   "partida": "partie",
+   "hoyos": "trous",
+   "jugadores": "joueurs",
+   "reanudar": "reprendre",
+   "continuar": "reprendre"
   },
   "t": {
    "Vent": "Viento",
@@ -580,9 +610,21 @@ window.SwingVoixLangues = {
    "Je n'ai pas compris. Dis « oui, enregistre » ou « non, annule ».": "No he entendido. Responde sí o no.",
    "Touche le i en haut à droite de l'écran noir : toutes les commandes y sont.": "Toca la i arriba a la derecha de la pantalla negra: ahí están todos los comandos.",
    "On passe au trou {0}, par {1}": "Pasamos al hoyo {0}, par {1}",
-   "Rien de noté. Dis par exemple : note cinq coups pour Ethan au trou 2.": "No se ha anotado nada. Di por ejemplo: anota cinco golpes para Ethan en el hoyo 2."
+   "Rien de noté. Dis par exemple : note cinq coups pour Ethan au trou 2.": "No se ha anotado nada. Di por ejemplo: anota cinco golpes para Ethan en el hoyo 2.",
+   "Installation du moteur vocal…": "Instalando el motor de voz…",
+   "Téléchargement : {0} % · {1} Mo/s": "Descarga: {0} % · {1} MB/s",
+   "Une partie est en cours au trou {0}. Est-ce que je l'efface pour en démarrer une nouvelle ? Réponds « oui, démarre » ou « non, annule ».": "Hay una partida en curso en el hoyo {0}. ¿La borro para empezar una nueva? Responde sí o no.",
+   "Nouvelle partie : {0} trous, {1} joueurs. Trou 1, par {2}.": "Nueva partida: {0} hoyos, {1} jugadores. Hoyo 1, par {2}.",
+   "Nouvelle partie : {0} trous, {1} joueur. Trou 1, par {2}.": "Nueva partida: {0} hoyos, {1} jugador. Hoyo 1, par {2}.",
+   "Aucune partie en cours. Dis « démarre une nouvelle partie ».": "No hay ninguna partida. Di «empieza una nueva partida».",
+   "Aucune partie n'est lancée. Pour noter les scores, dis « SwingUp », puis « démarre une nouvelle partie ».": "No hay ninguna partida. Para anotar, di «SwingUp» y luego «empieza una nueva partida».",
+   "La partie en cours est conservée.": "Se conserva la partida en curso.",
+   "Je n'ai pas compris. Dis « oui, démarre » ou « non, annule ».": "No he entendido. Responde sí o no.",
+   "aucune information n'est cochée dans l'onglet Voix": "no hay ninguna información marcada en la pestaña Voz",
+   "Une partie est en cours. Dis « reprendre la partie » ou « nouvelle partie ».": "Hay una partida en curso. Di «reanudar» o «nueva partida».",
+   "Aucune partie en cours. Dis « nouvelle partie » pour en démarrer une.": "No hay ninguna partida. Di «nueva partida» para empezar una."
   },
-  "aide": "<h2>Di «SwingUp», espera el pitido</h2><p><b>«Cuáles son los comandos de voz»</b></p><p>Para cortar la respuesta: «SwingUp» y luego «stop».</p><h3>Distancias</h3><p><b>«Cuál es la distancia del hoyo 4»</b><br><b>«Cuál es la distancia delante y detrás del hoyo 4»</b><br><b>«Cuál es el desnivel del hoyo 4»</b></p><h3>Palo y zona</h3><p><b>«Qué palo usar en el hoyo 4»</b><br><b>«A qué distancia está la zona del hoyo 4»</b></p><p>Para distancias y palo, «hoyo actual» puede sustituir a «hoyo 4».</p><h3>Viento</h3><p><b>«Cuál es la velocidad del viento»</b></p><h3>Tarjeta</h3><p><b>«Anota cinco golpes para Ethan en el hoyo 2»</b><br>Sin nombre: eres tú<br>Sin hoyo: el siguiente vacío</p><p><b>«Cuál es mi resultado»</b><br><b>«Resume la tarjeta»</b><br><b>«Cuál es el hoyo actual»</b><br><b>«Cuál es el par»</b><br><b>«Cambia el hoyo 4 a par 5»</b><br><b>«Borra el hoyo 4»</b></p>",
+  "aide": "<h2>Di «SwingUp», espera el pitido</h2><p><b>«Cuáles son los comandos de voz»</b></p><p>«Reanudar»</p><p>«Empieza una nueva partida» (si hace falta: «nueve hoyos», «dos jugadores»)</p><p>Para cortar la respuesta: «SwingUp» y luego «stop».</p><h3>Distancias</h3><p><b>«Cuál es la distancia del hoyo 4»</b><br><b>«Cuál es la distancia delante y detrás del hoyo 4»</b><br><b>«Cuál es el desnivel del hoyo 4»</b></p><h3>Palo y zona</h3><p><b>«Qué palo usar en el hoyo 4»</b><br><b>«A qué distancia está la zona del hoyo 4»</b></p><p>Para distancias y palo, «hoyo actual» puede sustituir a «hoyo 4».</p><h3>Viento</h3><p><b>«Cuál es la velocidad del viento»</b></p><h3>Tarjeta</h3><p><b>«Anota cinco golpes para Ethan en el hoyo 2»</b><br>Sin nombre: eres tú<br>Sin hoyo: el siguiente vacío</p><p><b>«Cuál es mi resultado»</b><br><b>«Resume la tarjeta»</b><br><b>«Cuál es el hoyo actual»</b><br><b>«Cuál es el par»</b><br><b>«Cambia el hoyo 4 a par 5»</b><br><b>«Borra el hoyo 4»</b></p>",
   "guide": "<p class=\"flabel\">Todo lo que puedes decir</p><div class=\"vx-card\"><p style=\"margin:0\">Di «SwingUp», espera el pitido y luego:<br><br><b>Ayuda</b><br>«Cuáles son los comandos de voz»<br><br><b>Distancias</b><br>«Cuál es la distancia del hoyo 4»<br>«Cuál es la distancia delante y detrás del hoyo 4»<br>«Cuál es el desnivel del hoyo 4»<br><br><b>Palo y zona</b><br>«Qué palo usar en el hoyo 4»<br>«A qué distancia está la zona del hoyo 4»<br><br>Para distancias y palo, «hoyo actual» puede sustituir a «hoyo 4».<br><br><b>Viento</b><br>«Cuál es la velocidad del viento»<br><br><b>Salir</b>: desliza la pantalla hacia arriba.</p></div><p class=\"flabel\">La tarjeta por voz</p><div class=\"vx-card\"><p><b>1.</b> Antes de jugar, empieza una partida en la pestaña Tarjeta.<br><b>2.</b> Activa el modo voz, di «SwingUp», espera el pitido y da tu resultado.<br><b>3.</b> Escucha la confirmación.</p><p><b>Hoyo, jugador, golpes, de una vez:</b><br>«Anota cinco golpes para Ethan en el hoyo 2»<br>Sin nombre: eres tú<br>Sin hoyo: el siguiente vacío<br>«Cuál es mi resultado»<br>«Resume la tarjeta»<br>«Cuál es el hoyo actual»<br>«Cuál es el par»<br>«Cambia el hoyo 4 a par 5»<br>«Borra el hoyo 4»</p><p style=\"margin:0\">¿Un error? Repite el hoyo con el resultado correcto.</p></div>"
  },
  "de": {
@@ -713,7 +755,14 @@ window.SwingVoixLangues = {
    "stopp": "stop",
    "stop": "stop",
    "welchen schläge": "quel club",
-   "welchen schlag": "quel club"
+   "welchen schlag": "quel club",
+   "starte": "démarre",
+   "starten": "démarre",
+   "beginne": "démarre",
+   "neue": "nouvelle",
+   "runde": "partie",
+   "löcher": "trous",
+   "fortsetzen": "reprendre"
   },
   "t": {
    "Vent": "Wind",
@@ -895,9 +944,21 @@ window.SwingVoixLangues = {
    "Je n'ai pas compris. Dis « oui, enregistre » ou « non, annule ».": "Nicht verstanden. Antworte ja oder nein.",
    "Touche le i en haut à droite de l'écran noir : toutes les commandes y sont.": "Tippe oben rechts auf dem schwarzen Bildschirm auf das i: Dort stehen alle Befehle.",
    "On passe au trou {0}, par {1}": "Weiter zu Loch {0}, Par {1}",
-   "Rien de noté. Dis par exemple : note cinq coups pour Ethan au trou 2.": "Nichts gespeichert. Sag zum Beispiel: Notiere fünf Schläge für Ethan an Loch 2."
+   "Rien de noté. Dis par exemple : note cinq coups pour Ethan au trou 2.": "Nichts gespeichert. Sag zum Beispiel: Notiere fünf Schläge für Ethan an Loch 2.",
+   "Installation du moteur vocal…": "Sprachmodul wird installiert…",
+   "Téléchargement : {0} % · {1} Mo/s": "Download: {0} % · {1} MB/s",
+   "Une partie est en cours au trou {0}. Est-ce que je l'efface pour en démarrer une nouvelle ? Réponds « oui, démarre » ou « non, annule ».": "Eine Runde läuft an Loch {0}. Soll ich sie löschen und eine neue starten? Antworte ja oder nein.",
+   "Nouvelle partie : {0} trous, {1} joueurs. Trou 1, par {2}.": "Neue Runde: {0} Löcher, {1} Spieler. Loch 1, Par {2}.",
+   "Nouvelle partie : {0} trous, {1} joueur. Trou 1, par {2}.": "Neue Runde: {0} Löcher, {1} Spieler. Loch 1, Par {2}.",
+   "Aucune partie en cours. Dis « démarre une nouvelle partie ».": "Keine Runde läuft. Sag „starte eine neue Runde“.",
+   "Aucune partie n'est lancée. Pour noter les scores, dis « SwingUp », puis « démarre une nouvelle partie ».": "Keine Runde gestartet. Zum Notieren sag „SwingUp“, dann „starte eine neue Runde“.",
+   "La partie en cours est conservée.": "Die laufende Runde bleibt erhalten.",
+   "Je n'ai pas compris. Dis « oui, démarre » ou « non, annule ».": "Nicht verstanden. Antworte ja oder nein.",
+   "aucune information n'est cochée dans l'onglet Voix": "im Tab Sprache ist keine Information ausgewählt",
+   "Une partie est en cours. Dis « reprendre la partie » ou « nouvelle partie ».": "Eine Runde läuft. Sag „fortsetzen“ oder „neue Runde“.",
+   "Aucune partie en cours. Dis « nouvelle partie » pour en démarrer une.": "Keine Runde läuft. Sag „neue Runde“, um eine zu starten."
   },
-  "aide": "<h2>Sag „SwingUp“, warte auf den Ton</h2><p><b>„Welche Sprachbefehle gibt es“</b></p><p>Um die Antwort abzubrechen: „SwingUp“, dann „stopp“.</p><h3>Entfernungen</h3><p><b>„Wie weit ist Loch 4“</b><br><b>„Entfernung vorne und hinten an Loch 4“</b><br><b>„Wie groß ist das Gefälle an Loch 4“</b></p><h3>Schläger und Zone</h3><p><b>„Welchen Schläger soll ich an Loch 4 nehmen“</b><br><b>„Wie weit ist die Zone an Loch 4“</b></p><p>Für Entfernungen und Schläger kann „aktuelles Loch“ statt „Loch 4“ gesagt werden.</p><h3>Wind</h3><p><b>„Wie stark ist der Wind“</b></p><h3>Scorekarte</h3><p><b>„Notiere fünf Schläge für Ethan an Loch 2“</b><br>Ohne Namen: du<br>Ohne Loch: das nächste freie</p><p><b>„Was ist mein Ergebnis“</b><br><b>„Zusammenfassung“</b><br><b>„Was ist das aktuelle Loch“</b><br><b>„Was ist das Par“</b><br><b>„Ändere Loch 4 auf Par 5“</b><br><b>„Lösche Loch 4“</b></p>",
+  "aide": "<h2>Sag „SwingUp“, warte auf den Ton</h2><p><b>„Welche Sprachbefehle gibt es“</b></p><p>„Fortsetzen“</p><p>„Starte eine neue Runde“ (bei Bedarf: „neun Löcher“, „zwei Spieler“)</p><p>Um die Antwort abzubrechen: „SwingUp“, dann „stopp“.</p><h3>Entfernungen</h3><p><b>„Wie weit ist Loch 4“</b><br><b>„Entfernung vorne und hinten an Loch 4“</b><br><b>„Wie groß ist das Gefälle an Loch 4“</b></p><h3>Schläger und Zone</h3><p><b>„Welchen Schläger soll ich an Loch 4 nehmen“</b><br><b>„Wie weit ist die Zone an Loch 4“</b></p><p>Für Entfernungen und Schläger kann „aktuelles Loch“ statt „Loch 4“ gesagt werden.</p><h3>Wind</h3><p><b>„Wie stark ist der Wind“</b></p><h3>Scorekarte</h3><p><b>„Notiere fünf Schläge für Ethan an Loch 2“</b><br>Ohne Namen: du<br>Ohne Loch: das nächste freie</p><p><b>„Was ist mein Ergebnis“</b><br><b>„Zusammenfassung“</b><br><b>„Was ist das aktuelle Loch“</b><br><b>„Was ist das Par“</b><br><b>„Ändere Loch 4 auf Par 5“</b><br><b>„Lösche Loch 4“</b></p>",
   "guide": "<p class=\"flabel\">Alles, was du sagen kannst</p><div class=\"vx-card\"><p style=\"margin:0\">Sag „SwingUp“, warte auf den Ton, dann:<br><br><b>Hilfe</b><br>„Welche Sprachbefehle gibt es“<br><br><b>Entfernungen</b><br>„Wie weit ist Loch 4“<br>„Entfernung vorne und hinten an Loch 4“<br>„Wie groß ist das Gefälle an Loch 4“<br><br><b>Schläger und Zone</b><br>„Welchen Schläger soll ich an Loch 4 nehmen“<br>„Wie weit ist die Zone an Loch 4“<br><br>Für Entfernungen und Schläger kann „aktuelles Loch“ statt „Loch 4“ gesagt werden.<br><br><b>Wind</b><br>„Wie stark ist der Wind“<br><br><b>Beenden</b>: nach oben wischen.</p></div><p class=\"flabel\">Scorekarte per Sprache</p><div class=\"vx-card\"><p><b>1.</b> Starte vor dem Spiel eine Runde im Reiter Scorekarte.<br><b>2.</b> Aktiviere den Sprachmodus, sag „SwingUp“, warte auf den Ton und nenne dein Ergebnis.<br><b>3.</b> Hör dir die Bestätigung an.</p><p><b>Loch, Spieler, Schläge, in einem Zug:</b><br>„Notiere fünf Schläge für Ethan an Loch 2“<br>Ohne Namen: du<br>Ohne Loch: das nächste freie<br>„Was ist mein Ergebnis“<br>„Zusammenfassung“<br>„Was ist das aktuelle Loch“<br>„Was ist das Par“<br>„Ändere Loch 4 auf Par 5“<br>„Lösche Loch 4“</p><p style=\"margin:0\">Ein Fehler? Nenne das Loch erneut mit dem richtigen Ergebnis.</p></div>"
  }
 };
