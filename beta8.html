@@ -3706,7 +3706,7 @@ function composerGreens(osm){
   osm = [];   /* plus de greens préchargés (OpenStreetMap) : chaque joueur détecte ou trace les siens */
   const dessines = S.greens && S.greens.length
     ? S.greens.filter(g => g.src === "draw")
-    : readCustom().filter(g => greenCourseId(g) === parcoursId());
+    : readCustom().filter(g => greenProche(g));
   S.greens = osm.filter(g => S.over.hidden.indexOf(g.id) < 0).map(g => ({ ...g })).concat(dessines);
   for (const g of S.greens) if (S.over.names[g.id]) g.name = S.over.names[g.id];
 }
@@ -3718,7 +3718,7 @@ function preafficherDernier(){
     const id = parcoursId(l.lat, l.lon), cache = lireOsm(id);
     const osm = [];   /* plus de greens préchargés */
     S.greens = osm.filter(g => S.over.hidden.indexOf(g.id) < 0).map(g => ({ ...g }))
-      .concat(readCustom().filter(g => greenCourseId(g) === id));
+      .concat(readCustom().filter(g => greenProche(g, l)));
     for (const g of S.greens) if (S.over.names[g.id]) g.name = S.over.names[g.id];
     if (S.greens.length){
       $("courseName").textContent = L_("Parcours chargés") + (cache && cache.name ? " · " + cache.name : "");
@@ -4420,9 +4420,10 @@ function writeCustom(supprime){
      chaque sauvegarde. On les préserve et on ne remplace que ceux du
      parcours courant. */
   try{
-    const ici = parcoursId();
     const affiches = new Set(S.greens.map(g => g.id));
-    const autres = readCustom().filter(g => greenCourseId(g) !== ici && g.id !== supprime && !affiches.has(g.id));
+    const avant = readCustom();
+    for (const g of avant) if (g.id === supprime) cellulesTouchees.add(greenCourseId(g));
+    const autres = avant.filter(g => g.id !== supprime && !affiches.has(g.id));
     const tout = JSON.stringify(autres.concat(serialiserGreens()));
     Store.set(cleGreens(), tout);
     /* Stockage plein : le dire, au lieu de perdre le green à la fermeture. */
@@ -4550,7 +4551,7 @@ window.reprendreInvite = async () => {
   const ajout = (Array.isArray(aG) ? aG : []).filter(g => g && g.coords && !vus.has(g.id));
   if (ajout.length) Store.set(cleGreens(), JSON.stringify(miens.concat(ajout)));
   const ici = parcoursId(), affiches = new Set(S.greens.map(g => g.id));
-  for (const g of ajout) if (greenCourseId(g) === ici && !affiches.has(g.id)) S.greens.push({ ...g, src:"draw", mk:g.mk||"draw" });
+  for (const g of ajout) if (greenProche(g) && !affiches.has(g.id)) S.greens.push({ ...g, src:"draw", mk:g.mk||"draw" });
   for (const [id, z] of Object.entries(aZ||{})) if (!S.zones[id]) S.zones[id] = z;
   storeZones();
   if (aO){
@@ -4595,6 +4596,19 @@ function parcoursId(lat, lon){
    toute synchro déclenchée depuis un parcours A pousse aussi les greens
    des parcours B, C, D... dans le document de A (c'était le bug —
    un document a fini par peser 1,3 Mo pour seulement 3 greens réels). */
+/* Un parcours déborde souvent du carré de 2 km : on affiche tout ce qui est à moins de 2,5 km. */
+function greenProche(g, ici){
+  const ref = ici || S.ailleurs || S.pos, c = g.coords && g.coords[0];
+  if (!ref || !c) return false;
+  return Math.hypot((c[0] - ref.lat) * 111320, (c[1] - ref.lon) * 111320 * Math.cos(ref.lat * D2R)) < 2500;
+}
+const cellulesTouchees = new Set();   /* carrés d'où un green vient d'être supprimé : à renvoyer au cloud */
+/* Documents cloud à lire : le carré courant et ses voisins. */
+function cellulesAutour(){
+  const ref = S.ailleurs || S.pos, i = Math.round(ref.lat * 50), j = Math.round(ref.lon * 50), l = [];
+  for (let a = -1; a <= 1; a++) for (let b = -2; b <= 2; b++) l.push("c" + (i + a) + "_" + (j + b));
+  return l;
+}
 function greenCourseId(g){
   const c = g.coords && g.coords[0];
   return c ? parcoursId(c[0], c[1]) : parcoursId();
@@ -4619,10 +4633,12 @@ function pushGreens(){
          du cloud à la prochaine ouverture. */
       const groupes = new Map();
       groupes.set(ici, []);
-      for (const g of serialiserGreens()){
-        const cid = greenCourseId(g);
-        if (!groupes.has(cid)) groupes.set(cid, []);
-        groupes.get(cid).push({ ...g, coords: ptsOut(g.coords) });
+      for (const cid of cellulesTouchees) groupes.set(cid, []);
+      for (const g of serialiserGreens()) if (!groupes.has(greenCourseId(g))) groupes.set(greenCourseId(g), []);
+      /* set() remplace le tableau du carré : on envoie TOUS ses greens gardés, pas seulement ceux à l'écran. */
+      for (const g of readCustom()){
+        const l = groupes.get(greenCourseId(g));
+        if (l) l.push({ id:g.id, name:g.name, mk:g.mk||"draw", c:g.c||null, r:g.r||null, coords: ptsOut(g.coords) });
       }
       for (const [cid, greens] of groupes){
         const payload = { greens, updated:Date.now() };
@@ -4664,23 +4680,26 @@ async function pullGreens(){
        greens de tous les parcours jamais visités, ce qui expliquait le
        ralentissement persistant même après suppression locale — au
        redémarrage tout revenait d'un coup depuis le cloud. */
-    const doc = await fs.collection("users").doc(currentUser.uid)
-      .collection("courses").doc(demande).get();
+    const col = fs.collection("users").doc(currentUser.uid).collection("courses");
+    const docs = await Promise.all(cellulesAutour().map(id => col.doc(id).get()));
+    const doc = docs.find(d => d.id === demande) || { data:() => null };
     if (parcoursId() !== demande) return;
-    const g = (doc.data()||{}).greens;
-    const dist = Array.isArray(g) ? g.map(x => ({ ...x, coords: ptsIn(x.coords) })) : [];
+    const dist = docs.flatMap(d => { const g = (d.data()||{}).greens; return Array.isArray(g) ? g.map(x => ({ ...x, coords: ptsIn(x.coords) })) : []; });
     if (dist.length){
       /* Fusion par identifiant : le local gagne, le cloud complète. */
-      const vus = new Set(S.greens.map(g => g.id));
+      const gardes = readCustom();
+      const vus = new Set(S.greens.concat(gardes).map(g => g.id));
       let ajout = 0;
-      for (const g of dist) if (!vus.has(g.id)){ S.greens.push({ ...g, src:"draw", mk:g.mk||"draw" }); ajout++; }
+      for (const g of dist) if (!vus.has(g.id)){
+        gardes.push({ ...g, src:"draw", mk:g.mk||"draw" }); ajout++;
+        if (greenProche(g)) S.greens.push({ ...g, src:"draw", mk:g.mk||"draw" });
+      }
       if (ajout){
         /* Ne remplace que les greens du parcours courant dans le cache local :
            ceux des autres parcours y restent, pour s'afficher sans attendre. */
         try{
-          const ici = parcoursId();
-          const autres = readCustom().filter(g => greenCourseId(g) !== ici);
-          Store.set(cleGreens(), JSON.stringify(autres.concat(serialiserGreens())));
+          const affiches = new Set(S.greens.map(g => g.id));
+          Store.set(cleGreens(), JSON.stringify(gardes.filter(g => !affiches.has(g.id)).concat(serialiserGreens())));
         }catch(e){}
         drawGreens(); refresh();
         toast(L_("Greens synchronisés"));
@@ -5676,7 +5695,7 @@ window.changementCompte = () => {
   S.bag = loadBag();
   if (typeof renderBag === "function") renderBag();
   S.greens = S.greens.filter(g => g.src !== "draw")
-    .concat(readCustom().filter(g => greenCourseId(g) === parcoursId()));
+    .concat(readCustom().filter(g => greenProche(g)));
   S.sel = null;
   if (map){ drawGreens(); refresh(); }
 };
