@@ -811,13 +811,15 @@ async function entrer(){
   horloge = setInterval(battement, 150); deplace = setInterval(bouger, 30000);
   veilleOn(); majVent(false);
   /* À l'entrée : on propose de reprendre la partie ou d'en démarrer une. « SwingUp » coupe l'annonce. */
+  /* « Mode vocal activé » est dit tout de suite : la carte de score peut tarder à charger avec peu de réseau. */
+  etat = "reponse";
+  montrer(tr("Mode vocal activé."));
+  if (!await annoncer(tr("Mode vocal activé.")) || !actif) return;
   etat = "reponse";
   const api = await cadreScore(); if (!actif) return;
   const suite = !api ? "" : api.noms().length ? tr("Une partie est en cours. Dis « reprendre la partie » ou « nouvelle partie ».")
     : tr("Aucune partie en cours. Dis « nouvelle partie » pour en démarrer une.");
-  const t = [tr("Mode vocal activé."), suite].filter(Boolean).join(" ");
-  montrer(t);
-  if (!await annoncer(t) || !actif) return;
+  if (suite){ montrer(suite); if (!await annoncer(suite) || !actif) return; }
   repos(); vif(1500);
   if (!suite) return reprendre();
   /* La réponse se dit sans « SwingUp » ; seuls ces deux choix sont alors acceptés. */
